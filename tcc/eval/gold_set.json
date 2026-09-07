@@ -1,0 +1,83 @@
+{
+  "description": "Consultas de teste para avaliacao de recuperacao (known-item). Cada consulta e uma parafrase em linguagem natural de um caso clinico de uma nota especifica; 'relevant_note_ids' e o gabarito. Todas as notas de gabarito estao no subconjunto embedado.",
+  "methodology": {
+    "relevance_granularity": "note_id (uma nota clinica = varios chunks de secao)",
+    "derived_from_section": "Discharge Diagnosis",
+    "annotator": "autor (Gabriel Coelho) — curadoria manual sobre casos reais",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "Bleeding into the right flank muscle in a patient with factor VIII deficiency",
+      "relevant_note_ids": ["10000248-DS-10"],
+      "rationale": "Hematoma muscular agudo em flanco direito + hemofilia (deficiencia de fator VIII)."
+    },
+    {
+      "id": "q02",
+      "query": "Management of an exposed craniotomy wound requiring hardware removal and a skin graft to the scalp",
+      "relevant_note_ids": ["10001186-DS-9"],
+      "rationale": "Ferida de craniotomia exposta, remocao de hardware, enxerto de pele no couro cabeludo."
+    },
+    {
+      "id": "q03",
+      "query": "Abdominopelvic abscess with Bacteroides fragilis and Citrobacter bloodstream infection after bladder cancer surgery",
+      "relevant_note_ids": ["10001401-DS-18"],
+      "rationale": "Cancer de bexiga, ileo pos-operatorio, bacteremia por Citrobacter koseri, abscesso por Bacteroides fragilis."
+    },
+    {
+      "id": "q04",
+      "query": "Transient slurred speech that was not caused by a stroke or TIA, together with low vitamin B12",
+      "relevant_note_ids": ["10001667-DS-10"],
+      "rationale": "Disartria transitoria nao secundaria a AVC/AIT + deficiencia de vitamina B12."
+    },
+    {
+      "id": "q05",
+      "query": "Diabetic foot ulcer complicated by ketoacidosis in an insulin-dependent patient",
+      "relevant_note_ids": ["10002013-DS-12"],
+      "rationale": "Ulcera de pe diabetico + cetoacidose diabetica em diabetes insulino-dependente."
+    },
+    {
+      "id": "q06",
+      "query": "ST-elevation myocardial infarction in a patient with a suspected bronchoalveolar lung carcinoma",
+      "relevant_note_ids": ["10002155-DS-8"],
+      "rationale": "Infarto com supra de ST (STEMI) + presumido carcinoma broncoalveolar."
+    },
+    {
+      "id": "q07",
+      "query": "Stage IV metastatic gastric cancer with a urethral stricture",
+      "relevant_note_ids": ["10001919-DS-20"],
+      "rationale": "Cancer gastrico metastatico estagio IV + estenose uretral."
+    },
+    {
+      "id": "q08",
+      "query": "Clostridium difficile colitis with sepsis and a pleural effusion drained by a pigtail catheter",
+      "relevant_note_ids": ["10002428-DS-16"],
+      "rationale": "Colite por C. difficile e sepse + derrame pleural com cateter pigtail."
+    },
+    {
+      "id": "q09",
+      "query": "Pulmonary embolism occurring together with superficial thrombophlebitis",
+      "relevant_note_ids": ["10002221-DS-8"],
+      "rationale": "Embolia pulmonar + tromboflebite superficial."
+    },
+    {
+      "id": "q10",
+      "query": "Difficulty swallowing with a sensation of a foreign body in the throat attributed to reflux",
+      "relevant_note_ids": ["10000117-DS-21"],
+      "rationale": "Disfagia e sensacao de corpo estranho + DRGE (GERD)."
+    },
+    {
+      "id": "q11",
+      "query": "Weakness and nausea caused by tumor burden from metastatic cancer of unknown primary",
+      "relevant_note_ids": ["10000935-DS-20"],
+      "rationale": "Doenca metastatica de primario desconhecido; fraqueza e nausea por carga tumoral."
+    },
+    {
+      "id": "q12",
+      "query": "Recurrent diverticulitis complicated by a post-operative wound infection and fever",
+      "relevant_note_ids": ["10001338-DS-6"],
+      "rationale": "Diverticulite recorrente + celulite de ferida pos-op + febre pos-op."
+    }
+  ]
+}

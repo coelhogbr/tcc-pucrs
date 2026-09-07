@@ -1,0 +1,17 @@
+# Fase 0 (setup): conexao com MongoDB + carregamento de .env
+pymongo==4.11.1
+python-dotenv==1.0.1
+
+# Fase 1 (ingestao): progress bar para loops longos
+tqdm==4.67.1
+
+# Fase 2 (embeddings): torch CPU-only + sentence-transformers.
+# torch precisa do index https://download.pytorch.org/whl/cpu para evitar baixar
+# wheels com CUDA. sentence-transformers traz transformers/tokenizers/hf-hub.
+torch==2.5.1
+sentence-transformers==3.3.1
+
+# Fase 3 (RAG pipeline): SDK oficial Groq (API compativel com OpenAI).
+# A camada em src/tcc_rag/llm.py abstrai o provider via Protocol — trocar de
+# Groq pra OpenAI/Anthropic/local fica restrito a adicionar outra impl.
+groq==1.2.0
