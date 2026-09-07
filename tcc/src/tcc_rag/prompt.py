@@ -41,8 +41,13 @@ def build_messages(
     query: str,
     chunks: list[RetrievedChunk],
     answer_language: str = "en",
+    style: str = "clinical",
 ) -> list[Message]:
-    """Monta as mensagens no formato OpenAI/Groq chat."""
+    """Monta as mensagens no formato OpenAI/Groq chat.
+
+    style="plain" pede resposta em linguagem leiga (sem jargao, sem tags de
+    citacao no texto); "clinical" mantem o tom tecnico + citacoes.
+    """
     context = format_context(chunks) if chunks else "(no relevant excerpts found)"
 
     lang_hint = {
@@ -50,11 +55,23 @@ def build_messages(
         "pt": "Responda em portugues do Brasil.",
     }.get(answer_language, "Answer in English.")
 
+    if style == "plain":
+        style_hint = (
+            "Explain in plain, everyday language for a non-specialist reader. Avoid medical "
+            "jargon; if a technical term is unavoidable, add a short parenthesis explaining it. "
+            "Write a short flowing summary; if you list items, put each on one line starting with "
+            "'- ' as 'Label: explanation'. Do NOT use headings, markdown (**, ##) or tables. "
+            "Do NOT include bracket citation tags in the text (the sources are shown separately). "
+            "Still answer ONLY from the context and say plainly if it is insufficient."
+        )
+    else:
+        style_hint = "Use the citation format [note_id#section] for every clinical claim."
+
     user = (
         f"Question: {query}\n\n"
         f"Context excerpts (top {len(chunks)} matches from vector search):\n\n"
         f"{context}\n\n"
-        f"{lang_hint} Use the citation format [note_id#section] for every clinical claim."
+        f"{lang_hint} {style_hint}"
     )
 
     return [
