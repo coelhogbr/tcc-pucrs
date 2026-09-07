@@ -1,0 +1,28 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# env e segredos
+.env
+*.key
+
+# dataset bruto MIMIC (dados sensíveis)
+dataset/
+
+# artefatos locais
+data/
+*.parquet
+*.jsonl
+*.bin
+embeddings_cache/
+
+# docker / mongo
+.mongodb/
+
+# IDE
+.vscode/
