@@ -52,6 +52,24 @@ python scripts/create_vector_index.py --wait
 HF_HUB_OFFLINE=1 python scripts/ask.py "What was the management of DKA?" -k 5
 ```
 
+## Interface web
+
+`tcc-front-end/` é uma interface estática (sem etapa de build) que consulta o
+pipeline pelo servidor HTTP em `scripts/serve_api.py`.
+
+```bash
+# terminal 1 — API do RAG (carrega embedder, Mongo e LLM uma vez no startup)
+HF_HUB_OFFLINE=1 python scripts/serve_api.py --port 8000
+
+# terminal 2 — a interface
+./tcc-front-end/run.sh          # http://localhost:5173
+```
+
+A API expõe `POST /query` com `{"question": ..., "history": [...]}` e devolve
+`text`, `bullets`, `closing` e `sources`. O contrato completo e as opções de
+`serve_api.py` (`-k`, `--lang`, `--style`, `--case`) estão descritos em
+`tcc-front-end/README.md` e no `--help` do script.
+
 ## Avaliação
 
 ```bash
