@@ -1,0 +1,417 @@
+/**
+ * app.js — estado da interface, renderização e ligação de eventos.
+ *
+ * O estado vive em `state`; toda alteração é seguida de uma chamada de renderização.
+ * Não há framework aqui de propósito: a aplicação inteira são três arquivos, sem
+ * etapa de build.
+ */
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * Estado
+   * ------------------------------------------------------------------ */
+
+  const state = {
+    sessions: window.MOCK.sessions.map((s) => ({ ...s, messages: [...s.messages] })),
+    activeId: null,     // null = consulta nova, ainda não salva
+    pending: false,     // true enquanto aguarda o RAG
+  };
+
+  const el = {
+    sessionList: document.getElementById('session-list'),
+    transcript: document.getElementById('transcript'),
+    scrollArea: document.getElementById('scroll-area'),
+    sessionTitle: document.getElementById('session-title'),
+    sessionSubtitle: document.getElementById('session-subtitle'),
+    composer: document.getElementById('composer'),
+    input: document.getElementById('prompt-input'),
+    sendBtn: document.getElementById('send-btn'),
+    newBtn: document.getElementById('new-session-btn'),
+    statusDot: document.getElementById('status-dot'),
+    statusLabel: document.getElementById('status-label'),
+  };
+
+  const activeSession = () => state.sessions.find((s) => s.id === state.activeId) || null;
+  const activeMessages = () => (activeSession() ? activeSession().messages : []);
+
+  /* ------------------------------------------------------------------ *
+   * Auxiliares
+   * ------------------------------------------------------------------ */
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function titleFrom(question) {
+    const clean = question.replace(/\s+/g, ' ').trim();
+    return clean.length > 52 ? clean.slice(0, 52).trimEnd() + '…' : clean;
+  }
+
+  function scrollToBottom(smooth = true) {
+    el.scrollArea.scrollTo({
+      top: el.scrollArea.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+  }
+
+  function autosize() {
+    el.input.style.height = 'auto';
+    el.input.style.height = Math.min(el.input.scrollHeight, 192) + 'px';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Renderização — barra lateral
+   * ------------------------------------------------------------------ */
+
+  function renderSessions() {
+    if (!state.sessions.length) {
+      el.sessionList.innerHTML =
+        '<p class="px-2 text-xs text-slate-400">Nenhuma sessão ainda.</p>';
+      return;
+    }
+
+    el.sessionList.innerHTML = state.sessions
+      .map((s) => {
+        const isActive = s.id === state.activeId;
+        const wrapper = isActive
+          ? 'bg-slate-50 border-slate-200'
+          : 'border-transparent hover:bg-slate-50 hover:border-slate-100';
+        const icon = isActive ? 'text-sky-600' : 'text-slate-400 group-hover:text-sky-600';
+        return `
+          <a href="#" data-session-id="${escapeHtml(s.id)}"
+             class="group flex items-start space-x-3 p-3 rounded-lg border ${wrapper} transition-colors">
+            <iconify-icon icon="lucide:message-square" class="mt-1 ${icon} transition-colors flex-shrink-0"></iconify-icon>
+            <div class="overflow-hidden">
+              <p class="text-sm font-medium text-slate-800 truncate">${escapeHtml(s.title)}</p>
+              <span class="text-[10px] text-slate-400 uppercase tracking-wider">${escapeHtml(s.relativeTime)}</span>
+            </div>
+          </a>`;
+      })
+      .join('');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Renderização — mensagens
+   * ------------------------------------------------------------------ */
+
+  function userMessageHtml(content) {
+    return `
+      <div class="flex justify-end items-start space-x-4 message-in">
+        <div class="max-w-[85%]">
+          <div class="bg-sky-600 text-white rounded-2xl rounded-tr-none px-6 py-4 shadow-sm shadow-sky-100">
+            <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(content)}</p>
+          </div>
+        </div>
+        <div class="w-8 h-8 rounded-lg bg-slate-200 flex-shrink-0 flex items-center justify-center text-slate-600 mt-1">
+          <iconify-icon icon="lucide:user"></iconify-icon>
+        </div>
+      </div>`;
+  }
+
+  function bulletsHtml(bullets) {
+    if (!bullets || !bullets.length) return '';
+    return `
+      <ul class="space-y-3">
+        ${bullets
+          .map(
+            (b) => `
+          <li class="flex items-start space-x-3">
+            <div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal-500 flex-shrink-0"></div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              ${b.label ? `<span class="font-bold text-slate-900">${escapeHtml(b.label)}:</span> ` : ''}${escapeHtml(b.text)}
+            </p>
+          </li>`
+          )
+          .join('')}
+      </ul>`;
+  }
+
+  function sourcesHtml(sources) {
+    if (!sources || !sources.length) return '';
+    return `
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-3">
+          <iconify-icon icon="lucide:library" class="text-teal-600 text-lg"></iconify-icon>
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Fontes Recuperadas (${sources.length})</h4>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${sources
+            .map(
+              (s, i) => `
+            <a href="${escapeHtml(s.url || '#')}" title="${escapeHtml(s.snippet || s.title)}"
+               class="group p-3 border border-slate-100 rounded-lg hover:bg-slate-50 hover:border-slate-200 transition-all flex items-start space-x-3">
+              <span class="text-[10px] font-bold text-teal-600 bg-teal-50 w-5 h-5 flex-shrink-0 flex items-center justify-center rounded border border-teal-100 group-hover:bg-teal-600 group-hover:text-white transition-colors">${i + 1}</span>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-semibold text-slate-800 line-clamp-1">${escapeHtml(s.title)}</p>
+                <p class="text-[10px] text-slate-400 uppercase tracking-tighter mt-0.5">${escapeHtml(s.meta)}</p>
+              </div>
+            </a>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  }
+
+  function assistantMessageHtml(answer) {
+    return `
+      <div class="flex justify-start items-start space-x-4 message-in">
+        <div class="w-8 h-8 rounded-lg bg-teal-600 flex-shrink-0 flex items-center justify-center text-white mt-1 shadow-sm">
+          <iconify-icon icon="lucide:bot"></iconify-icon>
+        </div>
+        <div class="max-w-[85%] space-y-6 min-w-0">
+          <div class="bg-slate-50 border border-slate-100 rounded-2xl rounded-tl-none px-6 py-5 space-y-4">
+            <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(answer.text)}</p>
+            ${bulletsHtml(answer.bullets)}
+            ${answer.closing ? `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(answer.closing)}</p>` : ''}
+          </div>
+          ${sourcesHtml(answer.sources)}
+        </div>
+      </div>`;
+  }
+
+  function errorMessageHtml(message) {
+    return `
+      <div class="flex justify-start items-start space-x-4 message-in">
+        <div class="w-8 h-8 rounded-lg bg-rose-500 flex-shrink-0 flex items-center justify-center text-white mt-1 shadow-sm">
+          <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+        </div>
+        <div class="max-w-[85%]">
+          <div class="bg-rose-50 border border-rose-100 rounded-2xl rounded-tl-none px-6 py-4">
+            <p class="text-sm font-semibold text-rose-900 mb-1">Falha na recuperação</p>
+            <p class="text-sm text-rose-800 leading-relaxed">${escapeHtml(message)}</p>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function emptyStateHtml() {
+    return `
+      <div class="flex flex-col items-center justify-center text-center py-16 message-in">
+        <div class="w-16 h-16 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 mb-5">
+          <iconify-icon icon="lucide:stethoscope" class="text-3xl"></iconify-icon>
+        </div>
+        <h3 class="font-display text-2xl font-bold text-slate-900">Consulte o corpus MIMIC</h3>
+        <p class="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
+          As perguntas são respondidas a partir de notas clínicas, tabelas laboratoriais e literatura de
+          referência indexadas localmente. Toda resposta cita os trechos que a fundamentaram.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-8 w-full max-w-2xl">
+          ${window.MOCK.suggestions
+            .map(
+              (s) => `
+            <button type="button" data-suggestion="${escapeHtml(s)}"
+              class="group text-left p-4 border border-slate-200 rounded-xl hover:border-sky-200 hover:bg-sky-50/50 transition-all flex items-start space-x-3">
+              <iconify-icon icon="lucide:sparkles" class="text-teal-600 mt-0.5 flex-shrink-0"></iconify-icon>
+              <span class="text-sm text-slate-700 group-hover:text-slate-900 leading-snug">${escapeHtml(s)}</span>
+            </button>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  }
+
+  function typingIndicatorHtml() {
+    return `
+      <div id="typing-indicator" class="flex justify-start items-start space-x-4 message-in">
+        <div class="w-8 h-8 rounded-lg bg-teal-600 flex-shrink-0 flex items-center justify-center text-white mt-1 shadow-sm">
+          <iconify-icon icon="lucide:bot"></iconify-icon>
+        </div>
+        <div class="bg-slate-50 border border-slate-100 rounded-2xl rounded-tl-none px-6 py-5">
+          <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-1.5">
+              <span class="typing-dot w-2 h-2 rounded-full bg-teal-500 inline-block"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-teal-500 inline-block"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-teal-500 inline-block"></span>
+            </div>
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Consultando o índice MIMIC</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Renderização — página
+   * ------------------------------------------------------------------ */
+
+  function renderTranscript() {
+    const messages = activeMessages();
+
+    if (!messages.length) {
+      el.transcript.innerHTML = emptyStateHtml();
+      return;
+    }
+
+    el.transcript.innerHTML = messages
+      .map((m) => {
+        if (m.role === 'user') return userMessageHtml(m.content);
+        if (m.role === 'error') return errorMessageHtml(m.content);
+        return assistantMessageHtml(m.content);
+      })
+      .join('');
+  }
+
+  function renderHeader() {
+    const session = activeSession();
+    el.sessionTitle.textContent = session ? session.title : 'Nova Consulta';
+
+    if (!session) {
+      el.sessionSubtitle.textContent =
+        'Consultas com geração aumentada por recuperação sobre o corpus clínico MIMIC';
+      return;
+    }
+
+    const count = session.messages.filter((m) => m.role === 'user').length;
+    const label = count === 1 ? 'pergunta' : 'perguntas';
+    el.sessionSubtitle.textContent = `${count} ${label} · ${session.relativeTime}`;
+  }
+
+  function renderStatus() {
+    const isMock = window.RAG.mode === 'mock';
+    el.statusDot.className = `w-2 h-2 rounded-full ${isMock ? 'bg-amber-400' : 'bg-teal-500'}`;
+    el.statusLabel.textContent = isMock ? 'Modo Simulado' : 'RAG Conectado';
+  }
+
+  function render() {
+    renderSessions();
+    renderTranscript();
+    renderHeader();
+    renderStatus();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Ações
+   * ------------------------------------------------------------------ */
+
+  function setPending(pending) {
+    state.pending = pending;
+    el.sendBtn.disabled = pending;
+    el.input.disabled = pending;
+  }
+
+  function openSession(id) {
+    state.activeId = id;
+    render();
+    scrollToBottom(false);
+    el.input.focus();
+  }
+
+  function newSession() {
+    state.activeId = null;
+    el.input.value = '';
+    autosize();
+    render();
+    el.input.focus();
+  }
+
+  async function submitQuestion(question) {
+    if (!question.trim() || state.pending) return;
+
+    // Uma pergunta feita em uma consulta em branco cria a sessão.
+    if (!activeSession()) {
+      const session = {
+        id: 'sess-' + Date.now(),
+        title: titleFrom(question),
+        relativeTime: 'Agora mesmo',
+        messages: [],
+      };
+      state.sessions.unshift(session);
+      state.activeId = session.id;
+    }
+
+    const session = activeSession();
+    session.messages.push({ role: 'user', content: question });
+
+    setPending(true);
+    render();
+    scrollToBottom();
+
+    // O indicador de digitação fica fora de `messages` para nunca entrar no histórico.
+    el.transcript.insertAdjacentHTML('beforeend', typingIndicatorHtml());
+    scrollToBottom();
+
+    try {
+      const history = session.messages
+        .filter((m) => m.role === 'user' || m.role === 'assistant')
+        .map((m) => ({
+          role: m.role,
+          content: typeof m.content === 'string' ? m.content : m.content.text,
+        }));
+
+      const answer = await window.RAG.ask(question, { history });
+      session.messages.push({ role: 'assistant', content: answer });
+    } catch (err) {
+      session.messages.push({
+        role: 'error',
+        content:
+          (err && err.message ? err.message : String(err)) +
+          '. Verifique se o serviço RAG está em execução e se RAG.endpoint está correto.',
+      });
+    } finally {
+      setPending(false);
+      render();
+      scrollToBottom();
+      el.input.focus();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Eventos
+   * ------------------------------------------------------------------ */
+
+  el.composer.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const question = el.input.value;
+    el.input.value = '';
+    autosize();
+    submitQuestion(question);
+  });
+
+  el.input.addEventListener('input', autosize);
+
+  el.input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      el.composer.requestSubmit();
+    }
+  });
+
+  el.newBtn.addEventListener('click', newSession);
+
+  el.sessionList.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-session-id]');
+    if (!link) return;
+    e.preventDefault();
+    openSession(link.dataset.sessionId);
+  });
+
+  el.transcript.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-suggestion]');
+    if (!chip) return;
+    submitQuestion(chip.dataset.suggestion);
+  });
+
+  // Ctrl/Cmd+K inicia uma nova consulta.
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      newSession();
+    }
+  });
+
+  /* ------------------------------------------------------------------ *
+   * Inicialização
+   * ------------------------------------------------------------------ */
+
+  render();
+  autosize();
+  el.input.focus();
+
+  // Exposto para uso no console: RAG.mode = 'api' alterna para o backend real.
+  window.__app = { state, render };
+})();
