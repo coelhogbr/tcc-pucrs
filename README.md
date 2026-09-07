@@ -1,0 +1,61 @@
+# TCC — Sistema RAG sobre o MIMIC-IV
+
+Pipeline de Retrieval-Augmented Generation sobre notas de alta (discharge
+summaries) de-identificadas do MIMIC-IV, com MongoDB Atlas Vector Search e
+geração via Groq.
+
+## Requisitos
+
+- Python 3.12
+- Docker (para o MongoDB Atlas Local)
+- Dados do MIMIC-IV (`discharge.csv.gz`) — sob DUA do PhysioNet, não incluídos
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Crie um `.env` na raiz:
+
+```bash
+MONGO_URI=mongodb://localhost:27017/?directConnection=true
+MONGO_DB=tcc_rag
+MIMIC_NOTES_DIR=./dataset/mimic-iv-note/2.2/note
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+GROQ_API_KEY=sua_chave_aqui
+GROQ_MODEL=llama-3.1-8b-instant
+```
+
+Suba o MongoDB:
+
+```bash
+docker compose up -d
+python scripts/smoke_mongo.py   # health check
+```
+
+## Pipeline
+
+```bash
+# 1. Ingestão: quebra as notas em seções e grava no Mongo
+python scripts/ingest_discharge.py --limit 1000
+
+# 2. Embeddings dos chunks
+HF_HUB_OFFLINE=1 python scripts/embed_notes.py
+
+# 3. Índice de vetores
+python scripts/create_vector_index.py --wait
+
+# 4. Consulta RAG ponta a ponta
+HF_HUB_OFFLINE=1 python scripts/ask.py "What was the management of DKA?" -k 5
+```
+
+## Avaliação
+
+```bash
+HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py --out eval/results.json
+```
+
+Calcula Recall@K e MRR sobre o conjunto de teste em `eval/gold_set.json`.
