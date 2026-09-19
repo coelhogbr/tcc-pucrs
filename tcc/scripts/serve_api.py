@@ -196,7 +196,7 @@ class RagHandler(BaseHTTPRequestHandler):
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
         print(f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  note={note}  {elapsed:.0f} ms")
-        return build_answer(resp.text, chunks)
+        return build_answer(resp.text, chunks, style=a.style)
 
     def log_message(self, *_args) -> None:  # silencia o log padrão por request
         pass

@@ -8,9 +8,7 @@ Três responsabilidades:
 
 - montar o payload (`build_answer`, `no_results_answer`);
 - separar o texto do modelo em abertura, bullets e encerramento
-  (`split_answer`), tirando markdown e citação — hoje a linha que contém uma
-  tag `[note_id#section]` é descartada inteira, comportamento preservado aqui
-  tal como estava;
+  (`split_answer`), tirando markdown e, no estilo leigo, as tags de citação;
 - escolher a nota que ancora a resposta no modo caso (`choose_case_note`).
 """
 
@@ -36,56 +34,59 @@ MAX_SNIPPET_CHARS = 240  # recorte do trecho mostrado no painel de fontes
 
 _CITE_INLINE = re.compile(r"\s*\[[^\]]*\d{3,}-[A-Za-z]{1,4}-\d+[^\]]*\]")
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(.*)$")
-_NOTE_ID = re.compile(r"\d{3,}-[A-Za-z]{1,4}-\d+")
+_MD_RULE = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,}|={3,})\s*$")  # régua: marcação, não conteúdo
+
+
+def strip_citations(line: str) -> str:
+    """Tira as tags `[note_id#section]` da linha e devolve a linha — nunca a elimina."""
+    return _CITE_INLINE.sub("", line).strip()
 
 
 def clean_md(s: str) -> str:
-    s = _CITE_INLINE.sub("", s)              # tira citações [note_id#section] inline
     s = re.sub(r"^#{1,6}\s*", "", s)          # tira marcador de título markdown
     s = re.sub(r"\*\*(.*?)\*\*", r"\1", s)
     s = re.sub(r"\*(.*?)\*", r"\1", s)
     return s.replace("`", "").strip()
 
 
-def _is_citation_line(line: str) -> bool:
-    """Linha que é tag de citação / cabeçalho de fontes (o painel já mostra isso)."""
-    s = line.strip().lower()
-    return bool(_NOTE_ID.search(s)) or s.startswith(
-        ("fonte", "source", "referê", "refere", "---", "===", "citaç", "citac")
-    )
-
-
-def split_answer(text: str) -> dict:
+def split_answer(text: str, style: str = "clinical") -> dict:
     """Separa a resposta do LLM em abertura + bullets (markdown) + encerramento.
 
-    Faz o texto render bem na UI; se não houver bullets, tudo vai em `text`.
-    Descarta linhas de citação/fontes (mostradas à parte no painel de fontes).
+    Faz o texto render bem na UI: sem bullets, a resposta inteira vai em `text`;
+    começando por bullets, `text` sai vazio em vez de virar um parágrafo em branco.
+    Nenhuma linha gerada pelo modelo é descartada. No estilo leigo (`plain`) as
+    tags `[note_id#section]` saem do corpo — as fontes aparecem no painel —;
+    no estilo clínico elas ficam, que é onde a citação é o ponto.
     """
+    tirar_citacao = style == "plain"
+
+    def clean(line: str) -> str:
+        return clean_md(strip_citations(line) if tirar_citacao else line)
+
     opening: list[str] = []
     bullets: list[dict] = []
     closing: list[str] = []
     stage = "open"
     for line in text.strip().splitlines():
-        if _is_citation_line(line):
+        if _MD_RULE.match(line):  # régua horizontal: marcação, não conteúdo
             continue
         m = _BULLET.match(line)
+        item = clean(m.group(1) if m else line)
+        if not item:  # sobrou nada depois da limpeza (linha vazia, bullet que era só tag)
+            continue
         if m:
             stage = "bullets"
-            item = clean_md(m.group(1))
             head, sep, rest = item.partition(": ")
             if sep and len(head) <= 40:
                 bullets.append({"label": head, "text": rest.strip()})
             else:
                 bullets.append({"label": "", "text": item})
-        elif line.strip():
-            (opening if stage == "open" else closing).append(clean_md(line))
+        else:
+            (opening if stage == "open" else closing).append(item)
             if stage == "bullets":
                 stage = "closing"
-    text_out = " ".join(opening)
-    if not text_out and not bullets:  # resposta sem estrutura -> tudo em text
-        text_out = clean_md(text.strip())
     return {
-        "text": text_out,
+        "text": " ".join(opening),
         "bullets": bullets,
         "closing": " ".join(closing),
     }
@@ -100,9 +101,13 @@ def chunk_to_source(ch: RetrievedChunk) -> dict:
     }
 
 
-def build_answer(model_text: str, chunks: list[RetrievedChunk]) -> dict:
-    """Payload da resposta: texto do modelo estruturado + as seções que o alimentaram."""
-    out = split_answer(model_text)
+def build_answer(model_text: str, chunks: list[RetrievedChunk], style: str = "clinical") -> dict:
+    """Payload da resposta: texto do modelo estruturado + as seções que o alimentaram.
+
+    `style` é o mesmo que foi ao prompt (`tcc_rag.prompt.build_messages`): decide
+    se as tags de citação ficam no corpo ou só no painel de fontes.
+    """
+    out = split_answer(model_text, style=style)
     out["sources"] = [chunk_to_source(ch) for ch in chunks]
     return out
 

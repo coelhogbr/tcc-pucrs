@@ -166,7 +166,7 @@
         </div>
         <div class="max-w-[85%] space-y-6 min-w-0">
           <div class="bg-slate-50 border border-slate-100 rounded-2xl rounded-tl-none px-6 py-5 space-y-4">
-            <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(answer.text)}</p>
+            ${answer.text ? `<p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(answer.text)}</p>` : ''}
             ${bulletsHtml(answer.bullets)}
             ${answer.closing ? `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(answer.closing)}</p>` : ''}
           </div>
