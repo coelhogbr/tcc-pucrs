@@ -3,6 +3,7 @@
 Expõe `POST /query` com `{"question": ..., "history": [...]}` e devolve o JSON
 que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources`.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
+Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 
 Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py            # porta 8000
@@ -25,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
+from tcc_rag.answer import build_answer, choose_case_note, no_results_answer  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import load_llm  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
@@ -39,14 +41,6 @@ CASE_SECTIONS = (
     "Discharge Diagnosis",
 )
 MAX_SEC_CHARS = 2000  # corta seções longas (ex: Brief Hospital Course) no contexto
-
-# Seções que caracterizam o caso ATUAL (evita escolher a nota por Family/Past History).
-PRIMARY_SECTIONS = (
-    "Discharge Diagnosis",
-    "History of Present Illness",
-    "Brief Hospital Course",
-    "Chief Complaint",
-)
 
 # Perguntas do tipo "me fale sobre um paciente / caso" -> modo caso.
 _CASE_RE = re.compile(r"\b(patient|paciente|case|caso)\b|tell me about|fale sobre|descrev|resum|hist[óo]ria", re.I)
@@ -78,74 +72,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--num-candidates", type=int, default=200)
     p.add_argument("--index", default="notes_vector_index")
     return p.parse_args()
-
-
-_CITE_INLINE = re.compile(r"\s*\[[^\]]*\d{3,}-[A-Za-z]{1,4}-\d+[^\]]*\]")
-
-
-def clean_md(s: str) -> str:
-    s = _CITE_INLINE.sub("", s)              # tira citações [note_id#section] inline
-    s = re.sub(r"^#{1,6}\s*", "", s)          # tira marcador de título markdown
-    s = re.sub(r"\*\*(.*?)\*\*", r"\1", s)
-    s = re.sub(r"\*(.*?)\*", r"\1", s)
-    return s.replace("`", "").strip()
-
-
-_BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(.*)$")
-_NOTE_ID = re.compile(r"\d{3,}-[A-Za-z]{1,4}-\d+")
-
-
-def _is_citation_line(line: str) -> bool:
-    """Linha que é tag de citação / cabeçalho de fontes (o painel já mostra isso)."""
-    s = line.strip().lower()
-    return bool(_NOTE_ID.search(s)) or s.startswith(
-        ("fonte", "source", "referê", "refere", "---", "===", "citaç", "citac")
-    )
-
-
-def split_answer(text: str) -> dict:
-    """Separa a resposta do LLM em abertura + bullets (markdown) + encerramento.
-
-    Faz o texto render bem na UI; se não houver bullets, tudo vai em `text`.
-    Descarta linhas de citação/fontes (mostradas à parte no painel de fontes).
-    """
-    opening: list[str] = []
-    bullets: list[dict] = []
-    closing: list[str] = []
-    stage = "open"
-    for line in text.strip().splitlines():
-        if _is_citation_line(line):
-            continue
-        m = _BULLET.match(line)
-        if m:
-            stage = "bullets"
-            item = clean_md(m.group(1))
-            head, sep, rest = item.partition(": ")
-            if sep and len(head) <= 40:
-                bullets.append({"label": head, "text": rest.strip()})
-            else:
-                bullets.append({"label": "", "text": item})
-        elif line.strip():
-            (opening if stage == "open" else closing).append(clean_md(line))
-            if stage == "bullets":
-                stage = "closing"
-    text_out = " ".join(opening)
-    if not text_out and not bullets:  # resposta sem estrutura -> tudo em text
-        text_out = clean_md(text.strip())
-    return {
-        "text": text_out,
-        "bullets": bullets,
-        "closing": " ".join(closing),
-    }
-
-
-def chunk_to_source(ch) -> dict:
-    return {
-        "title": f"{ch.section} — {ch.note_id}",
-        "meta": f"MIMIC-IV discharge • {ch.section} • score {ch.score:.3f}",
-        "url": "#",
-        "snippet": ch.text.strip().replace("\n", " ")[:240],
-    }
 
 
 class RagHandler(BaseHTTPRequestHandler):
@@ -220,17 +146,9 @@ class RagHandler(BaseHTTPRequestHandler):
             num_candidates=a.num_candidates,
             index_name=a.index,
         )
-        if not top:
+        best = choose_case_note(top)
+        if best is None:
             return []
-        best = next((c for c in top if c.section in PRIMARY_SECTIONS), top[0])
-        # Prefere ancorar no Discharge Diagnosis (o "veredito" da internação) quando
-        # ele estiver a menos de 0.03 do melhor score — evita nota onde o termo é
-        # só menção de passagem (ex: "diabetes" no histórico).
-        dx = next(
-            (c for c in top if c.section == "Discharge Diagnosis" and c.score >= best.score - 0.03),
-            None,
-        )
-        best = dx or best
         note_id, score = best.note_id, best.score
         docs = list(
             self.coll.find(
@@ -272,19 +190,13 @@ class RagHandler(BaseHTTPRequestHandler):
                 index_name=a.index,
             )
         if not chunks:
-            return {
-                "text": "Nenhum trecho relevante foi recuperado no índice para essa consulta.",
-                "bullets": [],
-                "sources": [],
-            }
+            return no_results_answer()
         messages = build_messages(question, chunks, answer_language=a.lang, style=a.style)
         resp = self.llm.complete(messages=messages)
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
         print(f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  note={note}  {elapsed:.0f} ms")
-        out = split_answer(resp.text)
-        out["sources"] = [chunk_to_source(ch) for ch in chunks]
-        return out
+        return build_answer(resp.text, chunks)
 
     def log_message(self, *_args) -> None:  # silencia o log padrão por request
         pass
