@@ -3,6 +3,8 @@
 Expõe `POST /query` com `{"question": ..., "history": [...]}` e devolve o JSON
 que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources` e
 `incomplete` (a geração bateu no teto de tokens e a resposta está pela metade).
+Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
+etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
 Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 
@@ -19,6 +21,7 @@ import os
 import re
 import sys
 import time
+from collections.abc import Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -27,9 +30,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
-from tcc_rag.answer import build_answer, choose_case_note, no_results_answer  # noqa: E402
+from tcc_rag.answer import (  # noqa: E402
+    GENERATION,
+    RETRIEVAL,
+    build_answer,
+    choose_case_note,
+    failure_answer,
+    no_results_answer,
+)
 from tcc_rag.embeddings import load_embedder  # noqa: E402
-from tcc_rag.llm import generate, load_llm  # noqa: E402
+from tcc_rag.llm import ProviderConfigError, generate, load_llm  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
 from tcc_rag.style import STYLES  # noqa: E402
@@ -46,6 +56,22 @@ MAX_SEC_CHARS = 2000  # corta seções longas (ex: Brief Hospital Course) no con
 
 # Perguntas do tipo "me fale sobre um paciente / caso" -> modo caso.
 _CASE_RE = re.compile(r"\b(patient|paciente|case|caso)\b|tell me about|fale sobre|descrev|resum|hist[óo]ria", re.I)
+
+# Código HTTP por etapa que falhou: geração é falha do provider, que está do
+# outro lado de uma chamada — 502; o resto é problema daqui.
+STAGE_STATUS = {GENERATION: 502, RETRIEVAL: 500}
+
+
+class PipelineFailure(Exception):
+    """Uma etapa do pipeline falhou, com o que as etapas anteriores produziram."""
+
+    def __init__(
+        self, stage: str, message: str, chunks: Sequence[RetrievedChunk] = ()
+    ) -> None:
+        super().__init__(message)
+        self.stage = stage
+        self.message = message
+        self.chunks = list(chunks)
 
 
 def parse_args() -> argparse.Namespace:
@@ -70,7 +96,7 @@ def parse_args() -> argparse.Namespace:
         "--embedding-model",
         default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
     )
-    p.add_argument("--llm-model", default=None, help="Sobrescreve GROQ_MODEL.")
+    p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
     p.add_argument("--num-candidates", type=int, default=200)
     p.add_argument("--index", default="notes_vector_index")
     return p.parse_args()
@@ -126,8 +152,14 @@ class RagHandler(BaseHTTPRequestHandler):
         try:
             answer = self._answer(question)
             self._json(200, answer)
+        except PipelineFailure as exc:
+            # A UI precisa saber qual etapa falhou e ver as fontes que sobraram.
+            self._json(
+                STAGE_STATUS.get(exc.stage, 500),
+                failure_answer(exc.stage, exc.message, exc.chunks),
+            )
         except Exception as exc:  # noqa: BLE001 — devolve o erro pra UI mostrar
-            self._json(500, {"text": f"Falha no pipeline RAG: {exc}"})
+            self._json(500, failure_answer(None, f"Falha no pipeline RAG: {exc}", []))
 
     def _want_case(self, question: str) -> bool:
         if self.args.case == "always":
@@ -179,22 +211,30 @@ class RagHandler(BaseHTTPRequestHandler):
         a = self.args
         t0 = time.perf_counter()
         mode = "case" if self._want_case(question) else "chunks"
-        chunks = self._retrieve_case(question) if mode == "case" else []
-        if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
-            mode = "chunks"
-            chunks = retrieve(
-                coll=self.coll,
-                query=question,
-                embedder=self.embedder,
-                k=a.k,
-                embedding_model=a.embedding_model,
-                num_candidates=a.num_candidates,
-                index_name=a.index,
-            )
+        try:
+            chunks = self._retrieve_case(question) if mode == "case" else []
+            if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
+                mode = "chunks"
+                chunks = retrieve(
+                    coll=self.coll,
+                    query=question,
+                    embedder=self.embedder,
+                    k=a.k,
+                    embedding_model=a.embedding_model,
+                    num_candidates=a.num_candidates,
+                    index_name=a.index,
+                )
+        except Exception as exc:  # noqa: BLE001 — Mongo fora, índice ausente, embedder
+            raise PipelineFailure(RETRIEVAL, str(exc)) from exc
         if not chunks:
             return no_results_answer()
         messages = build_messages(question, chunks, answer_language=a.lang, style=a.style)
-        resp = generate(self.llm, messages)  # conteudo vazio sobe como falha de geração
+        try:
+            # Conteúdo vazio e limite de taxa insistente sobem como falha de geração;
+            # as seções recuperadas vão junto, porque a recuperação funcionou.
+            resp = generate(self.llm, messages)
+        except Exception as exc:  # noqa: BLE001
+            raise PipelineFailure(GENERATION, str(exc), chunks) from exc
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
         print(
@@ -217,13 +257,20 @@ def main() -> int:
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
     client: MongoClient = MongoClient(uri, serverSelectionTimeoutMS=5_000)
 
+    try:
+        llm = load_llm(model=args.llm_model)
+    except ProviderConfigError as exc:  # configuração, não bug: não vira traceback
+        print(f"[!] {exc}")
+        return 2
+
     print(f"[*] Embedder: {args.embedding_model}")
     RagHandler.embedder = load_embedder(args.embedding_model)
     RagHandler.coll = client[db_name]["notes"]
-    RagHandler.llm = load_llm(model=args.llm_model)
+    RagHandler.llm = llm
     RagHandler.args = args
 
     server = ThreadingHTTPServer((args.host, args.port), RagHandler)
+    print(f"[*] LLM: {llm.name} / {llm.model}")
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")
     print("     Ctrl+C para parar.")
     try:

@@ -20,6 +20,11 @@
  * podem ser omitidos. `incomplete: true` diz que a geração bateu no teto de
  * tokens e a resposta está pela metade — a interface avisa antes do texto.
  * Se o seu backend devolver uma string simples, `normalize()` também dá conta.
+ *
+ * Em falha, o backend responde com código de erro e o mesmo formato acrescido de
+ * `stage` ('retrieval' ou 'generation') e `error`. `ask()` levanta um Error com
+ * essas duas informações e com as `sources` que a recuperação tinha encontrado —
+ * uma falha na geração não apaga o resultado da recuperação.
  */
 window.RAG = (function () {
   'use strict';
@@ -52,6 +57,8 @@ window.RAG = (function () {
       // Só a marca explícita do backend conta: a ausência do campo não é sinal
       // de que a resposta veio inteira, e sim de que ninguém disse nada.
       incomplete: raw.incomplete === true,
+      // Qual etapa falhou, quando alguma falhou. Ausente = ninguém falhou.
+      stage: raw.stage || null,
       sources: Array.isArray(raw.sources)
         ? raw.sources.map((s, i) => ({
             title: s.title || s.source || `Fonte ${i + 1}`,
@@ -74,7 +81,8 @@ window.RAG = (function () {
    * @param {object} [opts]
    * @param {(partial: string) => void} [opts.onToken] chamado conforme o texto chega
    * @param {Array}  [opts.history] mensagens anteriores, para backends que usam contexto de conversa
-   * @returns {Promise<{text, bullets, closing, incomplete, sources}>}
+   * @returns {Promise<{text, bullets, closing, incomplete, stage, sources}>}
+   * @throws {Error} com `stage` e `sources` quando uma etapa do pipeline falha
    */
   async function ask(question, opts = {}) {
     const { onToken, history = [] } = opts;
@@ -92,7 +100,16 @@ window.RAG = (function () {
         body: JSON.stringify({ question, history }),
       });
       if (!res.ok) {
-        throw new Error(`O serviço RAG respondeu ${res.status} ${res.statusText}`);
+        // O corpo do erro é o que diz qual etapa falhou e o que a recuperação
+        // achou antes. Descartá-lo deixaria só o código HTTP na tela.
+        const failure = await res.json().catch(() => null);
+        const error = new Error(
+          (failure && (failure.error || failure.text)) ||
+            `O serviço RAG respondeu ${res.status} ${res.statusText}`
+        );
+        error.stage = (failure && failure.stage) || null;
+        error.sources = failure ? normalize(failure).sources : [];
+        throw error;
       }
       answer = normalize(await res.json());
     }

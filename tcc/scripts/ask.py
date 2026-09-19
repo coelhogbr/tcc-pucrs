@@ -27,6 +27,7 @@ from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import (  # noqa: E402
     DEFAULT_MAX_TOKENS,
     GenerationError,
+    ProviderConfigError,
     generate,
     is_truncated,
     load_llm,
@@ -47,7 +48,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--llm-model",
         default=None,
-        help="Sobrescreve GROQ_MODEL (default lido do .env).",
+        help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL (default lido do .env).",
     )
     p.add_argument("--temperature", type=float, default=0.1)
     p.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
@@ -111,8 +112,13 @@ def main() -> int:
             print("[!] Nenhum chunk recuperado — pulando LLM.")
         return 0
 
-    print(f"=== Gerando resposta (LLM: {args.llm_model or os.environ.get('GROQ_MODEL', '?')}) ===\n")
-    llm = load_llm(model=args.llm_model)
+    try:
+        llm = load_llm(model=args.llm_model)
+    except ProviderConfigError as exc:  # configuração, não bug: não vira traceback
+        print(f"[!] {exc}")
+        return 2
+
+    print(f"=== Gerando resposta (LLM: {llm.name} / {llm.model}) ===\n")
     messages = build_messages(args.query, chunks, answer_language=args.lang)
 
     t0 = time.perf_counter()

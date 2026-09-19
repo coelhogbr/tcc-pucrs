@@ -7,7 +7,15 @@ recuperadas, qual payload sai. Nada de Mongo, rede ou chave de API.
 import re
 import unittest
 
-from tcc_rag.answer import build_answer, choose_case_note, no_results_answer, split_answer
+from tcc_rag.answer import (
+    GENERATION,
+    RETRIEVAL,
+    build_answer,
+    choose_case_note,
+    failure_answer,
+    no_results_answer,
+    split_answer,
+)
 
 # Remocao de tag independente da producao: a invariante nao pode se apoiar na
 # funcao que ela verifica.
@@ -406,6 +414,44 @@ class IncompleteAnswerTest(unittest.TestCase):
             {k: v for k, v in cut.items() if k != "incomplete"},
             {k: v for k, v in whole.items() if k != "incomplete"},
         )
+
+
+class FailureAnswerTest(unittest.TestCase):
+    """Falhar na geracao nao apaga o que a recuperacao encontrou."""
+
+    def test_a_generation_failure_keeps_the_retrieved_sections(self):
+        chunks = [chunk("Discharge Diagnosis", 0.81), chunk("Chief Complaint", 0.77)]
+
+        out = failure_answer(GENERATION, "O provider recusou a chamada.", chunks)
+
+        self.assertEqual(len(out["sources"]), 2)
+        self.assertEqual(out["sources"][0]["title"], "Discharge Diagnosis — 10000032-DS-21")
+
+    def test_the_payload_names_the_stage_that_failed(self):
+        """A UI distingue 'nao achei nada no corpus' de 'o provider recusou'."""
+        generation = failure_answer(GENERATION, "429 sem tregua.", [chunk("Chief Complaint", 0.7)])
+        retrieval = failure_answer(RETRIEVAL, "Mongo fora do ar.", [])
+
+        self.assertEqual(generation["stage"], "generation")
+        self.assertEqual(retrieval["stage"], "retrieval")
+        self.assertNotEqual(generation["stage"], retrieval["stage"])
+
+    def test_the_failure_reason_reaches_the_payload(self):
+        out = failure_answer(GENERATION, "429 sem tregua.", [])
+
+        self.assertIn("429 sem tregua.", out["error"])
+
+    def test_a_failure_carries_no_answer_text(self):
+        """Nada de texto inventado na bolha: o que falhou nao respondeu."""
+        out = failure_answer(GENERATION, "429 sem tregua.", [chunk("Chief Complaint", 0.7)])
+
+        self.assertEqual(out["text"], "")
+        self.assertEqual(out["bullets"], [])
+
+    def test_a_successful_answer_reports_no_failed_stage(self):
+        out = build_answer("Uma resposta inteira.", [chunk("Chief Complaint", 0.7)])
+
+        self.assertIsNone(out.get("stage"))
 
 
 if __name__ == "__main__":

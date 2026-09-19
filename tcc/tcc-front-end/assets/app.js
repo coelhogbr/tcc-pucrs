@@ -217,17 +217,42 @@
       </div>`;
   }
 
-  function errorMessageHtml(message) {
+  /**
+   * Título e explicação por etapa que falhou. Culpar a recuperação quando quem
+   * recusou a chamada foi o provider de geração manda o pesquisador procurar o
+   * problema no lugar errado — e some com as fontes que ele já podia ler.
+   */
+  const STAGE_FAILURES = {
+    retrieval: {
+      title: 'Falha na recuperação',
+      hint: 'A busca no corpus não completou — nenhuma seção chegou a ser recuperada.',
+    },
+    generation: {
+      title: 'Falha na geração',
+      hint: 'A recuperação funcionou: as fontes abaixo são o que foi encontrado. ' +
+        'Quem falhou foi o provider do modelo — refaça a pergunta em instantes.',
+    },
+  };
+
+  const UNKNOWN_FAILURE = {
+    title: 'Falha no sistema',
+    hint: 'Verifique se o serviço RAG está em execução e se RAG.endpoint está correto.',
+  };
+
+  function errorMessageHtml(info) {
+    const stage = STAGE_FAILURES[info.stage] || UNKNOWN_FAILURE;
     return `
       <div class="flex justify-start items-start space-x-4 message-in">
         <div class="w-8 h-8 rounded-lg bg-rose-500 flex-shrink-0 flex items-center justify-center text-white mt-1 shadow-sm">
           <iconify-icon icon="lucide:alert-circle"></iconify-icon>
         </div>
-        <div class="max-w-[85%]">
-          <div class="bg-rose-50 border border-rose-100 rounded-2xl rounded-tl-none px-6 py-4">
-            <p class="text-sm font-semibold text-rose-900 mb-1">Falha na recuperação</p>
-            <p class="text-sm text-rose-800 leading-relaxed">${escapeHtml(message)}</p>
+        <div class="max-w-[85%] space-y-6 min-w-0">
+          <div class="bg-rose-50 border border-rose-100 rounded-2xl rounded-tl-none px-6 py-4 space-y-2">
+            <p class="text-sm font-semibold text-rose-900">${escapeHtml(stage.title)}</p>
+            <p class="text-sm text-rose-800 leading-relaxed">${escapeHtml(info.message || '')}</p>
+            <p class="text-xs text-rose-700 leading-relaxed">${escapeHtml(stage.hint)}</p>
           </div>
+          ${sourcesHtml(info.sources)}
         </div>
       </div>`;
   }
@@ -390,9 +415,11 @@
     } catch (err) {
       session.messages.push({
         role: 'error',
-        content:
-          (err && err.message ? err.message : String(err)) +
-          '. Verifique se o serviço RAG está em execução e se RAG.endpoint está correto.',
+        content: {
+          message: err && err.message ? err.message : String(err),
+          stage: (err && err.stage) || null,
+          sources: (err && err.sources) || [],
+        },
       });
     } finally {
       setPending(false);

@@ -7,7 +7,7 @@ recupera, chama o LLM e delega tudo o que é transformação de resposta para c�
 
 Três responsabilidades:
 
-- montar o payload (`build_answer`, `no_results_answer`);
+- montar o payload (`build_answer`, `no_results_answer`, `failure_answer`);
 - separar o texto do modelo em abertura, bullets e encerramento
   (`split_answer`), tirando markdown e, no estilo leigo, as tags de citação;
 - escolher a nota que ancora a resposta no modo caso (`choose_case_note`).
@@ -16,6 +16,7 @@ Três responsabilidades:
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from tcc_rag.llm import is_truncated
@@ -35,6 +36,13 @@ PRIMARY_SECTIONS = (
 DX_SCORE_MARGIN = 0.03
 
 MAX_SNIPPET_CHARS = 240  # recorte do trecho mostrado no painel de fontes
+
+# Estagios do pipeline que podem falhar, como o payload os nomeia para a UI. Um
+# erro de geracao nao e um erro de recuperacao: a diferenca entre "nao achei
+# nada no corpus" e "o provider recusou a chamada" e o que o pesquisador precisa
+# ler na tela.
+RETRIEVAL = "retrieval"
+GENERATION = "generation"
 
 _CITE_INLINE = re.compile(r"\s*\[[^\]]*\d{3,}-[A-Za-z]{1,4}-\d+[^\]]*\]")
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(.*)$")
@@ -126,6 +134,29 @@ def build_answer(
     out["incomplete"] = is_truncated(finish_reason)
     out["sources"] = [chunk_to_source(ch) for ch in chunks]
     return out
+
+
+def failure_answer(
+    stage: str | None, message: str, chunks: Sequence[RetrievedChunk]
+) -> dict:
+    """Payload de uma etapa que falhou, com o que as etapas anteriores produziram.
+
+    Falhar na geração não apaga o trabalho da recuperação: as seções recuperadas
+    sobem em `sources` e o painel lateral as exibe do mesmo jeito. `stage` diz
+    qual etapa falhou (`RETRIEVAL` ou `GENERATION`), ou é `None` quando a falha
+    não é de nenhuma das duas; `error` traz a mensagem do provider. O corpo fica
+    vazio de propósito — o que falhou não respondeu, e texto inventado aqui seria
+    pior do que bolha em branco.
+    """
+    return {
+        "text": "",
+        "bullets": [],
+        "closing": "",
+        "incomplete": False,
+        "stage": stage,
+        "error": message,
+        "sources": [chunk_to_source(ch) for ch in chunks],
+    }
 
 
 def no_results_answer() -> dict:
