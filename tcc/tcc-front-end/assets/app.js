@@ -158,6 +158,46 @@
       </div>`;
   }
 
+  /** Tarja de aviso dentro da bolha da resposta: o que o texto abaixo não diz. */
+  function noticeHtml(icon, lead, body) {
+    return `
+      <div class="flex items-start space-x-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+        <iconify-icon icon="${icon}" class="text-amber-600 mt-0.5 flex-shrink-0"></iconify-icon>
+        <p class="text-xs text-amber-900 leading-relaxed">
+          <span class="font-bold">${lead}</span> ${body}
+        </p>
+      </div>`;
+  }
+
+  /** Cortada pelo limite de tokens: o aviso vem acima do texto que ele corta. */
+  function incompleteNoticeHtml() {
+    return noticeHtml(
+      'lucide:scissors',
+      'Resposta incompleta.',
+      'A geração parou no limite de tokens — o texto abaixo está cortado. ' +
+        'Refaça a pergunta de forma mais estreita.'
+    );
+  }
+
+  /**
+   * Bolha sem texto, sem bullets e sem encerramento nunca fica em branco.
+   * Conteúdo vazio do provider vira falha de geração antes de chegar aqui; o que
+   * sobra para esta guarda é a resposta que só tinha marcação e não sobreviveu
+   * à montagem.
+   */
+  function noContentHtml() {
+    return noticeHtml(
+      'lucide:file-question',
+      'O modelo não gerou resposta.',
+      'A recuperação rodou — as fontes abaixo, quando houver, são o que foi ' +
+        'encontrado. Refaça a pergunta.'
+    );
+  }
+
+  function hasContent(answer) {
+    return Boolean(answer.text || answer.closing || (answer.bullets && answer.bullets.length));
+  }
+
   function assistantMessageHtml(answer) {
     return `
       <div class="flex justify-start items-start space-x-4 message-in">
@@ -166,6 +206,8 @@
         </div>
         <div class="max-w-[85%] space-y-6 min-w-0">
           <div class="bg-slate-50 border border-slate-100 rounded-2xl rounded-tl-none px-6 py-5 space-y-4">
+            ${!hasContent(answer) ? noContentHtml() : ''}
+            ${answer.incomplete ? incompleteNoticeHtml() : ''}
             ${answer.text ? `<p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(answer.text)}</p>` : ''}
             ${bulletsHtml(answer.bullets)}
             ${answer.closing ? `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(answer.closing)}</p>` : ''}

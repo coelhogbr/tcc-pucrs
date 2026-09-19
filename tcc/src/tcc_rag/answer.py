@@ -1,8 +1,9 @@
 """Montagem da resposta: do texto do modelo ao payload que o front consome.
 
 Funções puras, no mesmo contrato do módulo de avaliação: não conhecem Mongo,
-HTTP nem o SDK de nenhum provider. O servidor HTTP recupera, chama o LLM e
-delega tudo o que é transformação de resposta para cá.
+HTTP nem o SDK de nenhum provider — `tcc_rag.llm`, de onde vem a leitura do
+motivo de parada, também não importa SDK nenhum no topo. O servidor HTTP
+recupera, chama o LLM e delega tudo o que é transformação de resposta para cá.
 
 Três responsabilidades:
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from tcc_rag.llm import is_truncated
 from tcc_rag.style import CLINICAL, cites
 
 if TYPE_CHECKING:  # evita puxar pymongo (via retrieval) para dentro do módulo puro
@@ -103,13 +105,25 @@ def chunk_to_source(ch: RetrievedChunk) -> dict:
     }
 
 
-def build_answer(model_text: str, chunks: list[RetrievedChunk], style: str = CLINICAL) -> dict:
+def build_answer(
+    model_text: str,
+    chunks: list[RetrievedChunk],
+    style: str = CLINICAL,
+    finish_reason: str | None = None,
+) -> dict:
     """Payload da resposta: texto do modelo estruturado + as seções que o alimentaram.
 
     `style` é o mesmo que foi ao prompt (`tcc_rag.prompt.build_messages`): decide
     se as tags de citação ficam no corpo ou só no painel de fontes.
+
+    `finish_reason` é o motivo de parada que o provider devolveu. Quando ele diz
+    que a geração bateu no teto de tokens, o payload sobe marcado como
+    `incomplete` e o front avisa — em vez de apresentar meia resposta como se
+    estivesse pronta. Sem motivo de parada a resposta não é marcada: não saber
+    que foi cortada não é o mesmo que saber que foi.
     """
     out = split_answer(model_text, style=style)
+    out["incomplete"] = is_truncated(finish_reason)
     out["sources"] = [chunk_to_source(ch) for ch in chunks]
     return out
 
@@ -119,6 +133,7 @@ def no_results_answer() -> dict:
     return {
         "text": "Nenhum trecho relevante foi recuperado no índice para essa consulta.",
         "bullets": [],
+        "incomplete": False,
         "sources": [],
     }
 

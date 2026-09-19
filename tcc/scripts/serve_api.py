@@ -1,7 +1,8 @@
 """Servidor HTTP do pipeline RAG para a interface web (tcc-front-end).
 
 Expõe `POST /query` com `{"question": ..., "history": [...]}` e devolve o JSON
-que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources`.
+que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources` e
+`incomplete` (a geração bateu no teto de tokens e a resposta está pela metade).
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
 Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 
@@ -28,7 +29,7 @@ from pymongo import MongoClient  # noqa: E402
 
 from tcc_rag.answer import build_answer, choose_case_note, no_results_answer  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
-from tcc_rag.llm import load_llm  # noqa: E402
+from tcc_rag.llm import generate, load_llm  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
 from tcc_rag.style import STYLES  # noqa: E402
@@ -193,11 +194,16 @@ class RagHandler(BaseHTTPRequestHandler):
         if not chunks:
             return no_results_answer()
         messages = build_messages(question, chunks, answer_language=a.lang, style=a.style)
-        resp = self.llm.complete(messages=messages)
+        resp = generate(self.llm, messages)  # conteudo vazio sobe como falha de geração
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
-        print(f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  note={note}  {elapsed:.0f} ms")
-        return build_answer(resp.text, chunks, style=a.style)
+        print(
+            f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  note={note}  "
+            f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
+        )
+        return build_answer(
+            resp.text, chunks, style=a.style, finish_reason=resp.finish_reason
+        )
 
     def log_message(self, *_args) -> None:  # silencia o log padrão por request
         pass

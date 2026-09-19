@@ -24,7 +24,13 @@ from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
 from tcc_rag.embeddings import load_embedder  # noqa: E402
-from tcc_rag.llm import load_llm  # noqa: E402
+from tcc_rag.llm import (  # noqa: E402
+    DEFAULT_MAX_TOKENS,
+    GenerationError,
+    generate,
+    is_truncated,
+    load_llm,
+)
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import retrieve  # noqa: E402
 
@@ -44,7 +50,7 @@ def parse_args() -> argparse.Namespace:
         help="Sobrescreve GROQ_MODEL (default lido do .env).",
     )
     p.add_argument("--temperature", type=float, default=0.1)
-    p.add_argument("--max-tokens", type=int, default=1024)
+    p.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
     p.add_argument(
         "--lang",
         choices=["en", "pt"],
@@ -110,15 +116,24 @@ def main() -> int:
     messages = build_messages(args.query, chunks, answer_language=args.lang)
 
     t0 = time.perf_counter()
-    resp = llm.complete(
-        messages=messages,
-        temperature=args.temperature,
-        max_tokens=args.max_tokens,
-    )
+    try:
+        resp = generate(
+            llm,
+            messages,
+            temperature=args.temperature,
+            max_tokens=args.max_tokens,
+        )
+    except GenerationError as exc:
+        print(f"[!] Falha na geracao: {exc}")
+        print("    A recuperacao funcionou — os chunks acima sao o que foi encontrado.")
+        return 1
     t_llm = time.perf_counter() - t0
 
     print(resp.text)
     print()
+    if is_truncated(resp.finish_reason):
+        print(f"[!] Resposta INCOMPLETA: a geracao bateu no teto de {args.max_tokens} tokens.")
+        print()
     print(
         f"--- meta: model={resp.model}  finish={resp.finish_reason}  "
         f"tokens={resp.prompt_tokens}->{resp.completion_tokens} "
@@ -157,6 +172,7 @@ def main() -> int:
                 "latency_ms": round(t_llm * 1000, 1),
                 "text": resp.text,
                 "finish_reason": resp.finish_reason,
+                "incomplete": is_truncated(resp.finish_reason),
                 "prompt_tokens": resp.prompt_tokens,
                 "completion_tokens": resp.completion_tokens,
                 "total_tokens": resp.total_tokens,

@@ -293,6 +293,7 @@ class BuildAnswerTest(unittest.TestCase):
                 "text": "Abertura.",
                 "bullets": [{"label": "Achado", "text": "relevante"}],
                 "closing": "Encerramento.",
+                "incomplete": False,
                 "sources": [
                     {
                         "title": "Discharge Diagnosis — 10000032-DS-21",
@@ -369,6 +370,42 @@ class ChooseCaseNoteTest(unittest.TestCase):
 
     def test_no_candidates_means_no_note(self):
         self.assertIsNone(choose_case_note([]))
+
+
+class IncompleteAnswerTest(unittest.TestCase):
+    """O motivo de parada do provider decide se a resposta sobe marcada."""
+
+    def test_a_generation_cut_by_the_token_limit_is_marked_incomplete(self):
+        for reason in ("length", "max_tokens"):
+            with self.subTest(finish_reason=reason):
+                out = build_answer("O paciente internou por", [], finish_reason=reason)
+
+                self.assertTrue(out["incomplete"])
+
+    def test_a_finished_generation_is_not_marked_incomplete(self):
+        for reason in ("stop", "end_turn"):
+            with self.subTest(finish_reason=reason):
+                out = build_answer("Resposta inteira.", [], finish_reason=reason)
+
+                self.assertFalse(out["incomplete"])
+
+    def test_without_a_finish_reason_the_answer_is_not_marked_incomplete(self):
+        """Nao saber que foi cortada nao e o mesmo que saber que foi."""
+        out = build_answer("Resposta inteira.", [])
+
+        self.assertFalse(out["incomplete"])
+
+    def test_the_mark_does_not_change_the_rest_of_the_payload(self):
+        model_text = "Abertura.\n- Achado: relevante\nEncerramento."
+        chunks = [chunk("Discharge Diagnosis", 0.912)]
+
+        cut = build_answer(model_text, chunks, finish_reason="length")
+        whole = build_answer(model_text, chunks, finish_reason="stop")
+
+        self.assertEqual(
+            {k: v for k, v in cut.items() if k != "incomplete"},
+            {k: v for k, v in whole.items() if k != "incomplete"},
+        )
 
 
 if __name__ == "__main__":

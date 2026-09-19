@@ -11,11 +11,14 @@
  *   "text":    "Parágrafo de abertura da resposta.",
  *   "bullets": [ { "label": "Achado", "text": "Detalhe." } ],
  *   "closing": "Parágrafo de encerramento (opcional).",
+ *   "incomplete": false,
  *   "sources": [ { "title": "...", "meta": "Periódico • Tipo de fonte",
  *                  "url": "https://...", "snippet": "..." } ]
  * }
  *
- * Apenas `text` é obrigatório. `bullets`, `closing` e `sources` podem ser omitidos.
+ * Apenas `text` é obrigatório. `bullets`, `closing`, `incomplete` e `sources`
+ * podem ser omitidos. `incomplete: true` diz que a geração bateu no teto de
+ * tokens e a resposta está pela metade — a interface avisa antes do texto.
  * Se o seu backend devolver uma string simples, `normalize()` também dá conta.
  */
 window.RAG = (function () {
@@ -46,6 +49,9 @@ window.RAG = (function () {
       text: raw.text || raw.answer || raw.response || '',
       bullets: Array.isArray(raw.bullets) ? raw.bullets : [],
       closing: raw.closing || '',
+      // Só a marca explícita do backend conta: a ausência do campo não é sinal
+      // de que a resposta veio inteira, e sim de que ninguém disse nada.
+      incomplete: raw.incomplete === true,
       sources: Array.isArray(raw.sources)
         ? raw.sources.map((s, i) => ({
             title: s.title || s.source || `Fonte ${i + 1}`,
@@ -68,7 +74,7 @@ window.RAG = (function () {
    * @param {object} [opts]
    * @param {(partial: string) => void} [opts.onToken] chamado conforme o texto chega
    * @param {Array}  [opts.history] mensagens anteriores, para backends que usam contexto de conversa
-   * @returns {Promise<{text, bullets, closing, sources}>}
+   * @returns {Promise<{text, bullets, closing, incomplete, sources}>}
    */
   async function ask(question, opts = {}) {
     const { onToken, history = [] } = opts;
