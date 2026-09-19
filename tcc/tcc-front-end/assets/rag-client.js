@@ -13,18 +13,24 @@
  *   "closing": "Parágrafo de encerramento (opcional).",
  *   "incomplete": false,
  *   "sources": [ { "title": "...", "meta": "Periódico • Tipo de fonte",
- *                  "url": "https://...", "snippet": "..." } ]
+ *                  "url": "https://...", "snippet": "..." } ],
+ *   "neighbors": [ { "note_id": "...", "section": "...", "score": 0.91,
+ *                    "text": "trecho inteiro", "used": true } ]
  * }
  *
- * Apenas `text` é obrigatório. `bullets`, `closing`, `incomplete` e `sources`
- * podem ser omitidos. `incomplete: true` diz que a geração bateu no teto de
- * tokens e a resposta está pela metade — a interface avisa antes do texto.
+ * Apenas `text` é obrigatório. `bullets`, `closing`, `incomplete`, `sources` e
+ * `neighbors` podem ser omitidos. `incomplete: true` diz que a geração bateu no
+ * teto de tokens e a resposta está pela metade — a interface avisa antes do texto.
+ * `neighbors` são todos os candidatos que a busca vetorial devolveu, e `used` diz
+ * quais entraram no contexto enviado ao modelo; `sources` continua sendo só o
+ * contexto, e os vizinhos são o superconjunto que inclui os descartados. O trecho
+ * vem inteiro, porque a expansão no painel não chama o backend de novo.
  * Se o seu backend devolver uma string simples, `normalize()` também dá conta.
  *
  * Em falha, o backend responde com código de erro e o mesmo formato acrescido de
  * `stage` ('retrieval' ou 'generation') e `error`. `ask()` levanta um Error com
- * essas duas informações e com as `sources` que a recuperação tinha encontrado —
- * uma falha na geração não apaga o resultado da recuperação.
+ * essas duas informações e com as `sources` e os `neighbors` que a recuperação
+ * tinha encontrado — uma falha na geração não apaga o resultado da recuperação.
  */
 window.RAG = (function () {
   'use strict';
@@ -67,6 +73,18 @@ window.RAG = (function () {
             snippet: s.snippet || s.content || s.text || '',
           }))
         : [],
+      // Os vizinhos: o ranking inteiro do $vectorSearch, usados e descartados.
+      // Como em `incomplete`, só a marca explícita do backend conta — sem
+      // `used: true` o vizinho conta como descartado.
+      neighbors: Array.isArray(raw.neighbors)
+        ? raw.neighbors.map((n) => ({
+            noteId: n.note_id || n.noteId || '',
+            section: n.section || '',
+            score: typeof n.score === 'number' ? n.score : null,
+            text: n.text || n.snippet || '',
+            used: n.used === true,
+          }))
+        : [],
     };
   }
 
@@ -81,8 +99,8 @@ window.RAG = (function () {
    * @param {object} [opts]
    * @param {(partial: string) => void} [opts.onToken] chamado conforme o texto chega
    * @param {Array}  [opts.history] mensagens anteriores, para backends que usam contexto de conversa
-   * @returns {Promise<{text, bullets, closing, incomplete, stage, sources}>}
-   * @throws {Error} com `stage` e `sources` quando uma etapa do pipeline falha
+   * @returns {Promise<{text, bullets, closing, incomplete, stage, sources, neighbors}>}
+   * @throws {Error} com `stage`, `sources` e `neighbors` quando uma etapa falha
    */
   async function ask(question, opts = {}) {
     const { onToken, history = [] } = opts;
@@ -107,8 +125,10 @@ window.RAG = (function () {
           (failure && (failure.error || failure.text)) ||
             `O serviço RAG respondeu ${res.status} ${res.statusText}`
         );
+        const recovered = failure ? normalize(failure) : null;
         error.stage = (failure && failure.stage) || null;
-        error.sources = failure ? normalize(failure).sources : [];
+        error.sources = recovered ? recovered.sources : [];
+        error.neighbors = recovered ? recovered.neighbors : [];
         throw error;
       }
       answer = normalize(await res.json());

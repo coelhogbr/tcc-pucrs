@@ -10,7 +10,9 @@ Três responsabilidades:
 - montar o payload (`build_answer`, `no_results_answer`, `failure_answer`);
 - separar o texto do modelo em abertura, bullets e encerramento
   (`split_answer`), tirando markdown e, no estilo leigo, as tags de citação;
-- escolher a nota que ancora a resposta no modo caso (`choose_case_note`).
+- escolher a nota que ancora a resposta no modo caso (`choose_case_note`);
+- listar os vizinhos que a busca vetorial devolveu, marcando quais entraram no
+  contexto e quais foram descartados (`build_neighbors`).
 """
 
 from __future__ import annotations
@@ -113,11 +115,46 @@ def chunk_to_source(ch: RetrievedChunk) -> dict:
     }
 
 
+def chunk_to_neighbor(ch: RetrievedChunk, used: bool) -> dict:
+    """Um vizinho como o painel o audita: identificação, score, trecho e marca.
+
+    O trecho vai inteiro, não recortado como em `chunk_to_source`: a expansão no
+    front lê daqui, e ir buscar o resto exigiria uma segunda chamada ao backend
+    para um texto que já estava na mão.
+    """
+    return {
+        "note_id": ch.note_id,
+        "section": ch.section,
+        "score": ch.score,
+        "text": ch.text.strip(),
+        "used": used,
+    }
+
+
+def build_neighbors(
+    candidates: Sequence[RetrievedChunk], used: Sequence[RetrievedChunk]
+) -> list[dict]:
+    """Os candidatos do `$vectorSearch`, na ordem do ranking, marcados um a um.
+
+    Vizinho é candidato devolvido pela busca, tenha ele entrado no contexto ou
+    não — é justamente o descartado que torna a escolha auditável. `used` são as
+    seções que foram ao prompt; no modo caso elas vêm de uma nota só, e todo
+    candidato das outras notas cai como descartado. A marca é por seção, não por
+    nota: a seção de uma nota vencedora que não entrou no contexto (o modo caso
+    envia só as narrativas) também foi descartada.
+    """
+    in_context = {(ch.note_id, ch.section) for ch in used}
+    return [
+        chunk_to_neighbor(ch, (ch.note_id, ch.section) in in_context) for ch in candidates
+    ]
+
+
 def build_answer(
     model_text: str,
-    chunks: list[RetrievedChunk],
+    chunks: Sequence[RetrievedChunk],
     style: str = CLINICAL,
     finish_reason: str | None = None,
+    candidates: Sequence[RetrievedChunk] = (),
 ) -> dict:
     """Payload da resposta: texto do modelo estruturado + as seções que o alimentaram.
 
@@ -129,15 +166,24 @@ def build_answer(
     `incomplete` e o front avisa — em vez de apresentar meia resposta como se
     estivesse pronta. Sem motivo de parada a resposta não é marcada: não saber
     que foi cortada não é o mesmo que saber que foi.
+
+    `candidates` são os vizinhos que a busca vetorial devolveu, dos quais
+    `chunks` é o subconjunto que alimentou o prompt. Eles sobem em `neighbors`,
+    ao lado de `sources` — que continua sendo só o contexto, no formato que o
+    front já consome.
     """
     out = split_answer(model_text, style=style)
     out["incomplete"] = is_truncated(finish_reason)
     out["sources"] = [chunk_to_source(ch) for ch in chunks]
+    out["neighbors"] = build_neighbors(candidates, chunks)
     return out
 
 
 def failure_answer(
-    stage: str | None, message: str, chunks: Sequence[RetrievedChunk]
+    stage: str | None,
+    message: str,
+    chunks: Sequence[RetrievedChunk],
+    candidates: Sequence[RetrievedChunk] = (),
 ) -> dict:
     """Payload de uma etapa que falhou, com o que as etapas anteriores produziram.
 
@@ -146,7 +192,8 @@ def failure_answer(
     qual etapa falhou (`RETRIEVAL` ou `GENERATION`), ou é `None` quando a falha
     não é de nenhuma das duas; `error` traz a mensagem do provider. O corpo fica
     vazio de propósito — o que falhou não respondeu, e texto inventado aqui seria
-    pior do que bolha em branco.
+    pior do que bolha em branco. Os vizinhos sobem pelo mesmo motivo que as
+    fontes: quando quem falhou foi a geração, o ranking segue auditável.
     """
     return {
         "text": "",
@@ -156,6 +203,7 @@ def failure_answer(
         "stage": stage,
         "error": message,
         "sources": [chunk_to_source(ch) for ch in chunks],
+        "neighbors": build_neighbors(candidates, chunks),
     }
 
 
@@ -166,6 +214,7 @@ def no_results_answer() -> dict:
         "bullets": [],
         "incomplete": False,
         "sources": [],
+        "neighbors": [],
     }
 
 

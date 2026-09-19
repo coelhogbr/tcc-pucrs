@@ -310,6 +310,7 @@ class BuildAnswerTest(unittest.TestCase):
                         "snippet": "Heart failure with reduced EF",
                     }
                 ],
+                "neighbors": [],
             },
         )
 
@@ -414,6 +415,127 @@ class IncompleteAnswerTest(unittest.TestCase):
             {k: v for k, v in cut.items() if k != "incomplete"},
             {k: v for k, v in whole.items() if k != "incomplete"},
         )
+
+
+class NeighborsTest(unittest.TestCase):
+    """Todo candidato do $vectorSearch sobe no payload, usado ou descartado.
+
+    No modo caso o pipeline ancora a resposta numa nota so: os candidatos das
+    outras notas sao descartados depois da escolha e hoje somem sem deixar
+    rastro. O painel de vizinhos audita essa escolha, entao eles precisam
+    chegar ate a UI marcados como nao usados.
+    """
+
+    def test_discarded_candidates_reach_the_payload_marked_unused(self):
+        used = chunk("Discharge Diagnosis", 0.91, note_id="note-winner")
+        candidates = [
+            used,
+            chunk("Chief Complaint", 0.88, note_id="note-other"),
+            chunk("Family History", 0.71, note_id="note-winner"),
+        ]
+
+        out = build_answer("Resposta.", [used], candidates=candidates)
+
+        self.assertEqual(
+            [(n["note_id"], n["section"], n["used"]) for n in out["neighbors"]],
+            [
+                ("note-winner", "Discharge Diagnosis", True),
+                ("note-other", "Chief Complaint", False),
+                ("note-winner", "Family History", False),
+            ],
+        )
+
+    def test_a_neighbor_carries_note_section_score_and_the_whole_excerpt(self):
+        text = "Heart failure with reduced EF. " + "detalhe " * 60
+
+        out = build_answer(
+            "Resposta.",
+            [],
+            candidates=[chunk("Discharge Diagnosis", 0.9123, text=text)],
+        )
+
+        self.assertEqual(
+            out["neighbors"],
+            [
+                {
+                    "note_id": "10000032-DS-21",
+                    "section": "Discharge Diagnosis",
+                    "score": 0.9123,
+                    "text": text.strip(),
+                    "used": False,
+                }
+            ],
+        )
+
+    def test_the_excerpt_of_a_neighbor_is_not_cut_at_the_snippet_limit(self):
+        """A expansao le o trecho inteiro do payload, sem nova chamada ao backend."""
+        long_text = "a" * 720
+        ch = chunk("Pertinent Results", 0.5, text=long_text)
+
+        out = build_answer("Resposta.", [ch], candidates=[ch])
+
+        self.assertEqual(out["neighbors"][0]["text"], long_text)
+        self.assertEqual(out["sources"][0]["snippet"], "a" * 240)
+
+    def test_neighbors_keep_the_order_the_search_returned(self):
+        candidates = [chunk("Chief Complaint", s, note_id=f"note-{i}") for i, s in enumerate((0.9, 0.8, 0.7))]
+
+        out = build_answer("Resposta.", [], candidates=candidates)
+
+        self.assertEqual([n["note_id"] for n in out["neighbors"]], ["note-0", "note-1", "note-2"])
+
+    def test_every_retrieved_section_is_used_when_nothing_was_discarded(self):
+        """Fora do modo caso o contexto e a propria lista de candidatos."""
+        chunks = [chunk("Chief Complaint", 0.9), chunk("Brief Hospital Course", 0.8)]
+
+        out = build_answer("Resposta.", chunks, candidates=chunks)
+
+        self.assertTrue(all(n["used"] for n in out["neighbors"]))
+
+    def test_without_candidates_the_payload_has_no_neighbors(self):
+        out = build_answer("Resposta.", [chunk("Chief Complaint", 0.9)])
+
+        self.assertEqual(out["neighbors"], [])
+
+    def test_sources_keep_their_shape_alongside_the_neighbors(self):
+        """`sources` e contrato com o front: os vizinhos entram ao lado, nao no lugar."""
+        used = chunk("Discharge Diagnosis", 0.912, text="Heart failure")
+        discarded = chunk("Chief Complaint", 0.4, note_id="note-other")
+
+        with_candidates = build_answer("Resposta.", [used], candidates=[used, discarded])
+        without = build_answer("Resposta.", [used])
+
+        self.assertEqual(with_candidates["sources"], without["sources"])
+        self.assertEqual(
+            with_candidates["sources"],
+            [
+                {
+                    "title": "Discharge Diagnosis — 10000032-DS-21",
+                    "meta": "MIMIC-IV discharge • Discharge Diagnosis • score 0.912",
+                    "url": "#",
+                    "snippet": "Heart failure",
+                }
+            ],
+        )
+
+    def test_a_generation_failure_keeps_the_neighbors(self):
+        """A recuperacao funcionou: o ranking segue auditavel mesmo sem resposta."""
+        used = chunk("Discharge Diagnosis", 0.81)
+        discarded = chunk("Chief Complaint", 0.77, note_id="note-other")
+
+        out = failure_answer(GENERATION, "429 sem tregua.", [used], [used, discarded])
+
+        self.assertEqual([n["used"] for n in out["neighbors"]], [True, False])
+
+    def test_a_failure_without_candidates_has_no_neighbors(self):
+        out = failure_answer(RETRIEVAL, "Mongo fora do ar.", [])
+
+        self.assertEqual(out["neighbors"], [])
+
+    def test_a_retrieval_without_results_has_no_neighbors(self):
+        out = no_results_answer()
+
+        self.assertEqual(out["neighbors"], [])
 
 
 class FailureAnswerTest(unittest.TestCase):

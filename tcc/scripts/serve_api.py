@@ -1,8 +1,10 @@
 """Servidor HTTP do pipeline RAG para a interface web (tcc-front-end).
 
 Expõe `POST /query` com `{"question": ..., "history": [...]}` e devolve o JSON
-que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources` e
-`incomplete` (a geração bateu no teto de tokens e a resposta está pela metade).
+que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources`,
+`incomplete` (a geração bateu no teto de tokens e a resposta está pela metade)
+e `neighbors` (todos os candidatos que o `$vectorSearch` devolveu, marcados
+como usados no contexto ou descartados, para o painel de auditoria).
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
@@ -66,12 +68,17 @@ class PipelineFailure(Exception):
     """Uma etapa do pipeline falhou, com o que as etapas anteriores produziram."""
 
     def __init__(
-        self, stage: str, message: str, chunks: Sequence[RetrievedChunk] = ()
+        self,
+        stage: str,
+        message: str,
+        chunks: Sequence[RetrievedChunk] = (),
+        candidates: Sequence[RetrievedChunk] = (),
     ) -> None:
         super().__init__(message)
         self.stage = stage
         self.message = message
         self.chunks = list(chunks)
+        self.candidates = list(candidates)
 
 
 def parse_args() -> argparse.Namespace:
@@ -156,7 +163,7 @@ class RagHandler(BaseHTTPRequestHandler):
             # A UI precisa saber qual etapa falhou e ver as fontes que sobraram.
             self._json(
                 STAGE_STATUS.get(exc.stage, 500),
-                failure_answer(exc.stage, exc.message, exc.chunks),
+                failure_answer(exc.stage, exc.message, exc.chunks, exc.candidates),
             )
         except Exception as exc:  # noqa: BLE001 — devolve o erro pra UI mostrar
             self._json(500, failure_answer(None, f"Falha no pipeline RAG: {exc}", []))
@@ -168,8 +175,15 @@ class RagHandler(BaseHTTPRequestHandler):
             return False
         return bool(_CASE_RE.search(question))
 
-    def _retrieve_case(self, question: str) -> list:
-        """Acha o melhor paciente e devolve as seções narrativas só daquela nota."""
+    def _retrieve_case(
+        self, question: str
+    ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
+        """Acha o melhor paciente e devolve as seções narrativas só daquela nota.
+
+        Devolve também os vizinhos — os dez candidatos que a busca vetorial
+        considerou antes da escolha. Eles não vão ao prompt, mas sobem ao painel:
+        sem os descartados a escolha da nota é invisível.
+        """
         a = self.args
         top = retrieve(
             coll=self.coll,
@@ -182,7 +196,7 @@ class RagHandler(BaseHTTPRequestHandler):
         )
         best = choose_case_note(top)
         if best is None:
-            return []
+            return [], top
         note_id, score = best.note_id, best.score
         docs = list(
             self.coll.find(
@@ -205,14 +219,16 @@ class RagHandler(BaseHTTPRequestHandler):
                     score=score,
                 )
             )
-        return chunks
+        return chunks, top
 
     def _answer(self, question: str) -> dict:
         a = self.args
         t0 = time.perf_counter()
         mode = "case" if self._want_case(question) else "chunks"
         try:
-            chunks = self._retrieve_case(question) if mode == "case" else []
+            chunks, candidates = (
+                self._retrieve_case(question) if mode == "case" else ([], [])
+            )
             if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
                 mode = "chunks"
                 chunks = retrieve(
@@ -224,6 +240,12 @@ class RagHandler(BaseHTTPRequestHandler):
                     num_candidates=a.num_candidates,
                     index_name=a.index,
                 )
+                # Fora do modo caso não há escolha de nota: todo vizinho recuperado
+                # entra no contexto, e nenhum é descartado. Os candidatos do modo
+                # caso, se houve tentativa, ficam para trás de propósito: o painel
+                # audita a busca que produziu o contexto, e misturar duas buscas
+                # numa lista só daria um ranking que nunca existiu.
+                candidates = chunks
         except Exception as exc:  # noqa: BLE001 — Mongo fora, índice ausente, embedder
             raise PipelineFailure(RETRIEVAL, str(exc)) from exc
         if not chunks:
@@ -234,15 +256,20 @@ class RagHandler(BaseHTTPRequestHandler):
             # as seções recuperadas vão junto, porque a recuperação funcionou.
             resp = generate(self.llm, messages)
         except Exception as exc:  # noqa: BLE001
-            raise PipelineFailure(GENERATION, str(exc), chunks) from exc
+            raise PipelineFailure(GENERATION, str(exc), chunks, candidates) from exc
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
         print(
-            f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  note={note}  "
+            f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  "
+            f"{len(candidates)} vizinhos  note={note}  "
             f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
         )
         return build_answer(
-            resp.text, chunks, style=a.style, finish_reason=resp.finish_reason
+            resp.text,
+            chunks,
+            style=a.style,
+            finish_reason=resp.finish_reason,
+            candidates=candidates,
         )
 
     def log_message(self, *_args) -> None:  # silencia o log padrão por request

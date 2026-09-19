@@ -158,6 +158,73 @@
       </div>`;
   }
 
+  /**
+   * Painel de vizinhos: o ranking que a busca vetorial devolveu, inteiro.
+   *
+   * `sources` mostra o que o modelo leu; isto mostra o que o sistema considerou
+   * e o que ele deixou de fora — no modo caso a resposta ancora numa nota só, e
+   * sem os descartados essa escolha é invisível. Cada linha abre no trecho
+   * completo, que já veio no payload: expandir não chama o backend.
+   */
+  function neighborsHtml(neighbors) {
+    if (!neighbors || !neighbors.length) return '';
+    // Quantos VIZINHOS entraram no contexto — não o tamanho do contexto. No modo
+    // caso ele é montado a partir da nota escolhida e inclui seções que a busca
+    // nunca rankeou; essas aparecem em `sources`, não aqui.
+    const used = neighbors.filter((n) => n.used).length;
+    return `
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2 min-w-0">
+            <iconify-icon icon="lucide:list-ordered" class="text-sky-600 text-lg"></iconify-icon>
+            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider truncate">Vizinhos Considerados (${neighbors.length})</h4>
+          </div>
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex-shrink-0">
+            ${used} de ${neighbors.length} no contexto · ${neighbors.length - used} descartados
+          </p>
+        </div>
+        <div class="space-y-1.5 max-h-[30rem] overflow-y-auto custom-scrollbar pr-1">
+          ${neighbors.map(neighborRowHtml).join('')}
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          Ordem e score como o $vectorSearch devolveu. Clique em um vizinho para ler o trecho inteiro.
+          No modo caso o contexto traz também as seções da nota escolhida que não estavam entre os
+          vizinhos — a contagem acima é de vizinhos, e as seções lidas estão em Fontes Recuperadas.
+        </p>
+      </div>`;
+  }
+
+  /** Uma linha do painel: fechada cabe numa linha, aberta mostra o trecho todo. */
+  function neighborRowHtml(n, i) {
+    const tone = n.used
+      ? { box: 'border-teal-200 bg-teal-50/60', badge: 'bg-teal-600 text-white', icon: 'lucide:check', label: 'No contexto' }
+      : { box: 'border-slate-200 bg-white', badge: 'bg-slate-100 text-slate-500', icon: 'lucide:minus', label: 'Descartado' };
+    const excerpt = n.text
+      ? escapeHtml(n.text)
+      : '<span class="italic text-slate-400">Sem trecho no payload.</span>';
+    return `
+      <details class="neighbor-row border ${tone.box} rounded-lg">
+        <summary class="flex items-center gap-2 px-3 py-2 cursor-pointer select-none">
+          <span class="w-4 flex-shrink-0 text-right text-[10px] font-bold text-slate-400">${i + 1}</span>
+          <span class="flex-shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${tone.badge}">
+            <iconify-icon icon="${tone.icon}"></iconify-icon>${tone.label}
+          </span>
+          <span class="flex-1 min-w-0 truncate text-xs text-slate-700">
+            <span class="font-semibold text-slate-900">${escapeHtml(n.section)}</span>
+            <span class="text-slate-400"> · ${escapeHtml(n.noteId)}</span>
+          </span>
+          <span class="flex-shrink-0 text-[11px] font-mono text-slate-500" title="Score de similaridade">${scoreLabel(n.score)}</span>
+          <iconify-icon icon="lucide:chevron-down" class="neighbor-chevron flex-shrink-0 text-slate-400"></iconify-icon>
+        </summary>
+        <p class="mx-3 mb-3 mt-1 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-600 whitespace-pre-wrap">${excerpt}</p>
+      </details>`;
+  }
+
+  /** Score com três casas; ausente vira travessão em vez de "null" na tela. */
+  function scoreLabel(score) {
+    return typeof score === 'number' ? score.toFixed(3) : '—';
+  }
+
   /** Tarja de aviso dentro da bolha da resposta: o que o texto abaixo não diz. */
   function noticeHtml(icon, lead, body) {
     return `
@@ -213,6 +280,7 @@
             ${answer.closing ? `<p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(answer.closing)}</p>` : ''}
           </div>
           ${sourcesHtml(answer.sources)}
+          ${neighborsHtml(answer.neighbors)}
         </div>
       </div>`;
   }
@@ -253,6 +321,7 @@
             <p class="text-xs text-rose-700 leading-relaxed">${escapeHtml(stage.hint)}</p>
           </div>
           ${sourcesHtml(info.sources)}
+          ${neighborsHtml(info.neighbors)}
         </div>
       </div>`;
   }
@@ -419,6 +488,7 @@
           message: err && err.message ? err.message : String(err),
           stage: (err && err.stage) || null,
           sources: (err && err.sources) || [],
+          neighbors: (err && err.neighbors) || [],
         },
       });
     } finally {

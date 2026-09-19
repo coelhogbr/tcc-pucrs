@@ -52,6 +52,20 @@
   overflow: hidden;
 }
 
+/* ---- Painel de vizinhos: a seta nativa do <details> cede lugar ao chevron ---- */
+.neighbor-row > summary {
+  list-style: none;
+}
+.neighbor-row > summary::-webkit-details-marker {
+  display: none;
+}
+.neighbor-chevron {
+  transition: transform 160ms ease;
+}
+.neighbor-row[open] .neighbor-chevron {
+  transform: rotate(180deg);
+}
+
 /* ---- Cursor de digitação ---- */
 .stream-caret::after {
   content: '';
@@ -71,5 +85,8 @@
 @media (prefers-reduced-motion: reduce) {
   .message-in, .typing-dot, .stream-caret::after {
     animation: none;
+  }
+  .neighbor-chevron {
+    transition: none;
   }
 }
