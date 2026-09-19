@@ -31,6 +31,7 @@ from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import load_llm  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
+from tcc_rag.style import STYLES  # noqa: E402
 
 # Seções narrativas de uma nota, em ordem de leitura (usadas no modo "caso").
 CASE_SECTIONS = (
@@ -54,7 +55,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--lang", choices=["pt", "en"], default="pt", help="Idioma da resposta.")
     p.add_argument(
         "--style",
-        choices=["plain", "clinical"],
+        choices=list(STYLES),
         default="plain",
         help="'plain' = linguagem leiga sem jargao; 'clinical' = tecnico com citacoes.",
     )

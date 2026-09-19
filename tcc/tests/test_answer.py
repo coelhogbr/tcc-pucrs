@@ -11,7 +11,7 @@ from tcc_rag.answer import build_answer, choose_case_note, no_results_answer, sp
 
 # Remocao de tag independente da producao: a invariante nao pode se apoiar na
 # funcao que ela verifica.
-_SEM_TAG = re.compile(r"\[[^\]]*\]")
+_ANY_TAG = re.compile(r"\[[^\]]*\]")
 from tcc_rag.retrieval import RetrievedChunk
 
 
@@ -29,7 +29,7 @@ def chunk(section: str, score: float, note_id: str = "10000032-DS-21", text: str
 
 
 class SplitAnswerTest(unittest.TestCase):
-    def test_separa_abertura_bullets_e_encerramento(self):
+    def test_splits_opening_bullets_and_closing(self):
         out = split_answer(
             "O paciente foi internado por insuficiencia cardiaca.\n"
             "\n"
@@ -49,47 +49,47 @@ class SplitAnswerTest(unittest.TestCase):
         )
         self.assertEqual(out["closing"], "O contexto nao cobre o seguimento ambulatorial.")
 
-    def test_abertura_de_varias_linhas_vira_um_paragrafo(self):
+    def test_multiline_opening_becomes_one_paragraph(self):
         out = split_answer("Primeira linha.\nSegunda linha.\n\n- Um achado")
 
         self.assertEqual(out["text"], "Primeira linha. Segunda linha.")
         self.assertEqual(out["closing"], "")
 
-    def test_resposta_sem_bullets_vai_inteira_no_texto(self):
+    def test_answer_without_bullets_goes_whole_into_text(self):
         out = split_answer("Uma resposta curta, em prosa corrida, sem nenhuma lista.")
 
         self.assertEqual(out["text"], "Uma resposta curta, em prosa corrida, sem nenhuma lista.")
         self.assertEqual(out["bullets"], [])
         self.assertEqual(out["closing"], "")
 
-    def test_marcadores_de_bullet_aceitos(self):
-        for linha, esperado in (
+    def test_accepted_bullet_markers(self):
+        for line, expected in (
             ("- travessao", "travessao"),
             ("* asterisco", "asterisco"),
             ("• ponto", "ponto"),
             ("1. numero com ponto", "numero com ponto"),
             ("2) numero com parentese", "numero com parentese"),
         ):
-            with self.subTest(linha=linha):
-                out = split_answer(f"Abertura.\n{linha}")
-                self.assertEqual(out["bullets"], [{"label": "", "text": esperado}])
+            with self.subTest(line=line):
+                out = split_answer(f"Abertura.\n{line}")
+                self.assertEqual(out["bullets"], [{"label": "", "text": expected}])
 
-    def test_rotulo_longo_demais_nao_vira_label(self):
-        rotulo = "Um rotulo bem mais longo do que quarenta caracteres"
-        out = split_answer(f"- {rotulo}: detalhe")
+    def test_label_longer_than_the_limit_is_not_a_label(self):
+        label = "Um rotulo bem mais longo do que quarenta caracteres"
+        out = split_answer(f"- {label}: detalhe")
 
-        self.assertEqual(out["bullets"], [{"label": "", "text": f"{rotulo}: detalhe"}])
+        self.assertEqual(out["bullets"], [{"label": "", "text": f"{label}: detalhe"}])
 
-    def test_markdown_de_enfase_e_titulo_sai_do_texto(self):
+    def test_emphasis_and_heading_markdown_leave_the_text(self):
         out = split_answer("## Resumo\nO paciente tem **diabetes** e *hipertensao*.")
 
         self.assertEqual(out["text"], "Resumo O paciente tem diabetes e hipertensao.")
 
 
-class CitacaoTest(unittest.TestCase):
+class CitationTest(unittest.TestCase):
     """A remocao de citacao opera sobre a tag e devolve a linha limpa."""
 
-    def test_estilo_clinico_com_citacao_em_toda_linha_preserva_os_bullets(self):
+    def test_clinical_style_with_a_citation_on_every_line_keeps_the_bullets(self):
         out = split_answer(
             "O paciente de 52 anos internou por descompensacao [10000032-DS-21#Brief Hospital Course].\n"
             "\n"
@@ -110,7 +110,7 @@ class CitacaoTest(unittest.TestCase):
         self.assertIn("128 mEq/L", out["bullets"][1]["text"])
         self.assertIn("Alta apos sete dias", out["bullets"][2]["text"])
 
-    def test_estilo_leigo_tira_a_tag_e_mantem_a_linha(self):
+    def test_plain_style_strips_the_tag_and_keeps_the_line(self):
         out = split_answer(
             "O paciente internou por falta de ar [10000032-DS-21#Chief Complaint].\n"
             "\n"
@@ -127,7 +127,7 @@ class CitacaoTest(unittest.TestCase):
         )
         self.assertEqual(out["closing"], "Nada no contexto fala do seguimento.")
 
-    def test_estilo_clinico_mantem_a_tag_no_corpo(self):
+    def test_clinical_style_keeps_the_tag_in_the_body(self):
         out = split_answer(
             "O paciente internou por falta de ar [10000032-DS-21#Chief Complaint].\n"
             "\n"
@@ -151,10 +151,10 @@ class CitacaoTest(unittest.TestCase):
         )
 
 
-class RespostaInteiraTest(unittest.TestCase):
+class WholeAnswerTest(unittest.TestCase):
     """Todo o texto do modelo chega ao payload, qualquer que seja o formato."""
 
-    def test_resposta_que_comeca_por_bullets_nao_tem_abertura(self):
+    def test_answer_starting_with_bullets_has_no_opening(self):
         out = split_answer(
             "- Diagnostico: insuficiencia cardiaca\n"
             "- Sodio: 128 mEq/L\n"
@@ -172,7 +172,7 @@ class RespostaInteiraTest(unittest.TestCase):
         )
         self.assertEqual(out["closing"], "O contexto nao cobre o seguimento.")
 
-    def test_dois_blocos_de_bullets_separados_por_prosa_nao_perdem_bullet(self):
+    def test_two_bullet_blocks_split_by_prose_lose_no_bullet(self):
         """Nenhum bullet se perde; a prosa do meio desce para o encerramento.
 
         Limitacao conhecida do contrato de tres campos (`text`/`bullets`/
@@ -209,7 +209,7 @@ class RespostaInteiraTest(unittest.TestCase):
             "O contexto nao cobre o seguimento.",
         )
 
-    def test_identificador_de_nota_em_prosa_corrente_nao_derruba_a_linha(self):
+    def test_note_id_in_running_prose_does_not_drop_the_line(self):
         out = split_answer(
             "Entre as notas recuperadas, so a 10000032-DS-21 registra dialise.\n"
             "- Achado: dialise intermitente tres vezes por semana\n"
@@ -226,13 +226,13 @@ class RespostaInteiraTest(unittest.TestCase):
         )
         self.assertEqual(out["closing"], "Fontes consultadas incluem a nota 10000032-DS-21.")
 
-    def test_nenhum_conteudo_do_modelo_e_descartado(self):
+    def test_no_model_content_is_discarded(self):
         """Invariante: toda palavra gerada pelo modelo reaparece no payload.
 
         Cobre os caminhos de montagem de uma so vez — abertura, bullets,
         encerramento, resposta sem estrutura — em vez de um caso por caminho.
         """
-        respostas = {
+        answers = {
             "so prosa": "Uma resposta em prosa corrida, sem lista nenhuma.",
             "so bullets": "- Um achado\n- Outro achado",
             "abertura e bullets": "Abertura.\n- Um achado\n- Outro achado",
@@ -246,25 +246,25 @@ class RespostaInteiraTest(unittest.TestCase):
             "nota citada em prosa": "A nota 10000032-DS-21 e a unica com dialise.",
         }
         for style in ("plain", "clinical"):
-            for nome, resposta in respostas.items():
-                with self.subTest(style=style, resposta=nome):
-                    out = split_answer(resposta, style=style)
+            for name, answer in answers.items():
+                with self.subTest(style=style, answer=name):
+                    out = split_answer(answer, style=style)
                     payload = " ".join(
                         [out["text"], out["closing"]]
                         + [f"{b['label']} {b['text']}" for b in out["bullets"]]
                     )
-                    gerado = resposta if style == "clinical" else _SEM_TAG.sub(" ", resposta)
-                    for palavra in re.findall(r"\w+", gerado):
-                        self.assertRegex(payload, rf"\b{re.escape(palavra)}\b")
+                    generated = answer if style == "clinical" else _ANY_TAG.sub(" ", answer)
+                    for word in re.findall(r"\w+", generated):
+                        self.assertRegex(payload, rf"\b{re.escape(word)}\b")
 
-    def test_regua_de_markdown_nao_vira_texto(self):
+    def test_markdown_rule_does_not_become_text(self):
         out = split_answer("Abertura.\n\n---\n\n- Um achado\n\n***\n\nEncerramento.")
 
         self.assertEqual(out["text"], "Abertura.")
         self.assertEqual(out["bullets"], [{"label": "", "text": "Um achado"}])
         self.assertEqual(out["closing"], "Encerramento.")
 
-    def test_bullet_que_era_so_citacao_nao_vira_bullet_vazio(self):
+    def test_bullet_that_was_only_a_citation_does_not_become_empty(self):
         out = split_answer(
             "Abertura.\n"
             "- Achado: relevante [10000032-DS-21#Discharge Diagnosis]\n"
@@ -274,14 +274,14 @@ class RespostaInteiraTest(unittest.TestCase):
 
         self.assertEqual(out["bullets"], [{"label": "Achado", "text": "relevante"}])
 
-    def test_texto_so_de_marcacao_nao_ressuscita_como_resposta(self):
+    def test_markup_only_text_does_not_come_back_as_an_answer(self):
         out = split_answer("---\n===")
 
         self.assertEqual(out, {"text": "", "bullets": [], "closing": ""})
 
 
 class BuildAnswerTest(unittest.TestCase):
-    def test_payload_tem_texto_bullets_encerramento_e_fontes(self):
+    def test_payload_has_text_bullets_closing_and_sources(self):
         out = build_answer(
             "Abertura.\n- Achado: relevante\nEncerramento.",
             [chunk("Discharge Diagnosis", 0.912, text="Heart failure\nwith reduced EF")],
@@ -304,70 +304,70 @@ class BuildAnswerTest(unittest.TestCase):
             },
         )
 
-    def test_trecho_da_fonte_e_cortado_em_240_caracteres(self):
+    def test_source_snippet_is_cut_at_240_chars(self):
         out = build_answer("Resposta.", [chunk("Pertinent Results", 0.5, text="a" * 400)])
 
         self.assertEqual(out["sources"][0]["snippet"], "a" * 240)
 
-    def test_sem_secoes_recuperadas_o_payload_tem_fontes_vazias(self):
+    def test_without_retrieved_sections_the_payload_has_no_sources(self):
         out = build_answer("Resposta.", [])
 
         self.assertEqual(out["sources"], [])
 
-    def test_payload_de_recuperacao_vazia_avisa_e_nao_tem_fontes(self):
+    def test_empty_retrieval_payload_warns_and_has_no_sources(self):
         out = no_results_answer()
 
         self.assertEqual(out["bullets"], [])
         self.assertEqual(out["sources"], [])
         self.assertTrue(out["text"])
 
-    def test_o_estilo_chega_ate_a_remocao_de_citacao(self):
-        modelo = "Abertura [10000032-DS-21#Chief Complaint].\n- Achado: relevante [10000032-DS-21#Discharge Diagnosis]"
+    def test_the_style_reaches_citation_removal(self):
+        model_text = "Abertura [10000032-DS-21#Chief Complaint].\n- Achado: relevante [10000032-DS-21#Discharge Diagnosis]"
 
-        leigo = build_answer(modelo, [], style="plain")
-        clinico = build_answer(modelo, [], style="clinical")
+        plain = build_answer(model_text, [], style="plain")
+        clinical = build_answer(model_text, [], style="clinical")
 
-        self.assertEqual(leigo["text"], "Abertura.")
-        self.assertEqual(leigo["bullets"], [{"label": "Achado", "text": "relevante"}])
-        self.assertEqual(clinico["text"], "Abertura [10000032-DS-21#Chief Complaint].")
+        self.assertEqual(plain["text"], "Abertura.")
+        self.assertEqual(plain["bullets"], [{"label": "Achado", "text": "relevante"}])
+        self.assertEqual(clinical["text"], "Abertura [10000032-DS-21#Chief Complaint].")
         self.assertEqual(
-            clinico["bullets"],
+            clinical["bullets"],
             [{"label": "Achado", "text": "relevante [10000032-DS-21#Discharge Diagnosis]"}],
         )
 
 
 class ChooseCaseNoteTest(unittest.TestCase):
-    def test_discharge_diagnosis_vence_dentro_da_margem(self):
-        melhor = chunk("History of Present Illness", 0.90, note_id="nota-hpi")
-        dx = chunk("Discharge Diagnosis", 0.88, note_id="nota-dx")
+    def test_discharge_diagnosis_wins_within_the_margin(self):
+        best = chunk("History of Present Illness", 0.90, note_id="note-hpi")
+        dx = chunk("Discharge Diagnosis", 0.88, note_id="note-dx")
 
-        for score, esperado in ((0.88, "nota-dx"), (0.87, "nota-dx"), (0.869, "nota-hpi"), (0.50, "nota-hpi")):
+        for score, expected in ((0.88, "note-dx"), (0.87, "note-dx"), (0.869, "note-hpi"), (0.50, "note-hpi")):
             with self.subTest(score=score):
                 dx.score = score
-                vencedor = choose_case_note([melhor, dx])
-                self.assertEqual(vencedor.note_id, esperado)
+                winner = choose_case_note([best, dx])
+                self.assertEqual(winner.note_id, expected)
 
-    def test_secao_fora_do_caso_atual_nao_ancora_a_resposta(self):
-        vencedor = choose_case_note(
+    def test_section_outside_the_current_case_does_not_anchor_the_answer(self):
+        winner = choose_case_note(
             [
-                chunk("Past Medical History", 0.95, note_id="nota-passado"),
-                chunk("Brief Hospital Course", 0.80, note_id="nota-curso"),
+                chunk("Past Medical History", 0.95, note_id="note-past"),
+                chunk("Brief Hospital Course", 0.80, note_id="note-course"),
             ]
         )
 
-        self.assertEqual(vencedor.note_id, "nota-curso")
+        self.assertEqual(winner.note_id, "note-course")
 
-    def test_sem_secao_do_caso_atual_ancora_no_melhor_score(self):
-        vencedor = choose_case_note(
+    def test_without_a_current_case_section_it_anchors_on_the_best_score(self):
+        winner = choose_case_note(
             [
-                chunk("Past Medical History", 0.95, note_id="nota-passado"),
-                chunk("Family History", 0.80, note_id="nota-familia"),
+                chunk("Past Medical History", 0.95, note_id="note-past"),
+                chunk("Family History", 0.80, note_id="note-family"),
             ]
         )
 
-        self.assertEqual(vencedor.note_id, "nota-passado")
+        self.assertEqual(winner.note_id, "note-past")
 
-    def test_sem_candidatos_nao_ha_nota(self):
+    def test_no_candidates_means_no_note(self):
         self.assertIsNone(choose_case_note([]))
 
 

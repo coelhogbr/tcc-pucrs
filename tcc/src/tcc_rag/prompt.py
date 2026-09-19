@@ -1,28 +1,51 @@
 """Template de prompt para RAG clinico sobre discharge notes do MIMIC-IV.
 
 Instrucoes em ingles (o contexto recuperado esta em ingles); o idioma da
-resposta final e controlado por `answer_language`. O system prompt exige
-resposta so com base no contexto, admissao de contexto insuficiente e citacao
-das fontes no formato `[note_id#section]`.
+resposta final e controlado por `answer_language`. O prompt de sistema exige
+resposta so com base no contexto, admissao de contexto insuficiente e trato dos
+marcadores de anonimizacao como desconhecido — em qualquer estilo. A citacao
+`[note_id#section]` e a unica regra que varia: ela so e emitida no estilo que
+pede citacao (`tcc_rag.style`), para que nenhuma mensagem mande citar e proiba
+citar ao mesmo tempo.
 """
 
 from __future__ import annotations
 
 from tcc_rag.llm import Message
 from tcc_rag.retrieval import RetrievedChunk
+from tcc_rag.style import CLINICAL, cites
 
 
-SYSTEM_PROMPT = """You are a clinical research assistant analyzing de-identified \
-discharge summaries from the MIMIC-IV dataset.
+PREAMBLE = """You are a clinical research assistant analyzing de-identified \
+discharge summaries from the MIMIC-IV dataset."""
 
-Rules you MUST follow:
-1. Answer ONLY based on the provided context excerpts. Do not use outside medical knowledge.
-2. If the context is insufficient to answer, say so explicitly. Do not speculate.
-3. Cite every clinical claim with the source tag in square brackets, e.g. [10029484-DS-12#Discharge Diagnosis].
-4. The notes contain `___` placeholders where PHI (names, dates, locations) was \
-removed for de-identification. Treat these as unknown, never as missing data to fill in.
-5. Be concise. Prefer bullet points for lists of findings or diagnoses.
-"""
+CONTEXT_ONLY_RULE = (
+    "Answer ONLY based on the provided context excerpts. Do not use outside medical knowledge."
+)
+INSUFFICIENT_RULE = "If the context is insufficient to answer, say so explicitly. Do not speculate."
+CITATION_RULE = (
+    "Cite every clinical claim with the source tag in square brackets, "
+    "e.g. [10029484-DS-12#Discharge Diagnosis]."
+)
+DEID_RULE = (
+    "The notes contain `___` placeholders where PHI (names, dates, locations) was removed "
+    "for de-identification. Treat these as unknown, never as missing data to fill in."
+)
+CONCISE_RULE = "Be concise. Prefer bullet points for lists of findings or diagnoses."
+
+
+def build_system_prompt(style: str = CLINICAL) -> str:
+    """Monta o prompt de sistema com as regras que valem para o estilo pedido.
+
+    A regra de citacao entra so quando o estilo cita; as demais valem sempre. A
+    numeracao acompanha as regras emitidas, sem buraco onde a citacao nao entrou.
+    """
+    rules = [CONTEXT_ONLY_RULE, INSUFFICIENT_RULE]
+    if cites(style):
+        rules.append(CITATION_RULE)
+    rules += [DEID_RULE, CONCISE_RULE]
+    numbered = "\n".join(f"{n}. {rule}" for n, rule in enumerate(rules, 1))
+    return f"{PREAMBLE}\n\nRules you MUST follow:\n{numbered}\n"
 
 
 def format_context(chunks: list[RetrievedChunk]) -> str:
@@ -41,12 +64,14 @@ def build_messages(
     query: str,
     chunks: list[RetrievedChunk],
     answer_language: str = "en",
-    style: str = "clinical",
+    style: str = CLINICAL,
 ) -> list[Message]:
     """Monta as mensagens no formato OpenAI/Groq chat.
 
-    style="plain" pede resposta em linguagem leiga (sem jargao, sem tags de
-    citacao no texto); "clinical" mantem o tom tecnico + citacoes.
+    O estilo atravessa as duas mensagens: style="plain" pede resposta em
+    linguagem leiga e proibe a tag no texto — e por isso o prompt de sistema
+    tambem sai sem a regra de citacao; "clinical" mantem o tom tecnico e a
+    citacao, pedida nos dois lados na mesma direcao.
     """
     context = format_context(chunks) if chunks else "(no relevant excerpts found)"
 
@@ -55,7 +80,9 @@ def build_messages(
         "pt": "Responda em portugues do Brasil.",
     }.get(answer_language, "Answer in English.")
 
-    if style == "plain":
+    if cites(style):
+        style_hint = "Use the citation format [note_id#section] for every clinical claim."
+    else:
         style_hint = (
             "Explain in plain, everyday language for a non-specialist reader. Avoid medical "
             "jargon; if a technical term is unavoidable, add a short parenthesis explaining it. "
@@ -64,8 +91,6 @@ def build_messages(
             "Do NOT include bracket citation tags in the text (the sources are shown separately). "
             "Still answer ONLY from the context and say plainly if it is insufficient."
         )
-    else:
-        style_hint = "Use the citation format [note_id#section] for every clinical claim."
 
     user = (
         f"Question: {query}\n\n"
@@ -75,6 +100,6 @@ def build_messages(
     )
 
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": build_system_prompt(style)},
         {"role": "user", "content": user},
     ]

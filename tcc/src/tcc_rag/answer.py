@@ -17,6 +17,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from tcc_rag.style import CLINICAL, cites
+
 if TYPE_CHECKING:  # evita puxar pymongo (via retrieval) para dentro do módulo puro
     from tcc_rag.retrieval import RetrievedChunk
 
@@ -49,7 +51,7 @@ def clean_md(s: str) -> str:
     return s.replace("`", "").strip()
 
 
-def split_answer(text: str, style: str = "clinical") -> dict:
+def split_answer(text: str, style: str = CLINICAL) -> dict:
     """Separa a resposta do LLM em abertura + bullets (markdown) + encerramento.
 
     Faz o texto render bem na UI: sem bullets, a resposta inteira vai em `text`;
@@ -58,10 +60,10 @@ def split_answer(text: str, style: str = "clinical") -> dict:
     tags `[note_id#section]` saem do corpo — as fontes aparecem no painel —;
     no estilo clínico elas ficam, que é onde a citação é o ponto.
     """
-    tirar_citacao = style == "plain"
+    drop_citations = not cites(style)
 
     def clean(line: str) -> str:
-        return clean_md(strip_citations(line) if tirar_citacao else line)
+        return clean_md(strip_citations(line) if drop_citations else line)
 
     opening: list[str] = []
     bullets: list[dict] = []
@@ -101,7 +103,7 @@ def chunk_to_source(ch: RetrievedChunk) -> dict:
     }
 
 
-def build_answer(model_text: str, chunks: list[RetrievedChunk], style: str = "clinical") -> dict:
+def build_answer(model_text: str, chunks: list[RetrievedChunk], style: str = CLINICAL) -> dict:
     """Payload da resposta: texto do modelo estruturado + as seções que o alimentaram.
 
     `style` é o mesmo que foi ao prompt (`tcc_rag.prompt.build_messages`): decide
