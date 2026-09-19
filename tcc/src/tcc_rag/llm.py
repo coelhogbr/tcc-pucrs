@@ -1,8 +1,8 @@
 """Camada LLM plugavel.
 
-Provider default: Groq (free tier, llama-3.x). Trocar de provider e adicionar
-outra implementacao da Protocol `LLMClient`; nenhum caller muda. Mensagens no
-formato OpenAI-compatible (`role`/`content`).
+Providers: Groq e Anthropic (Claude), escolhidos via env `LLM_PROVIDER`. Trocar
+de provider e adicionar outra implementacao da Protocol `LLMClient`; nenhum
+caller muda. Mensagens no formato `role`/`content`.
 """
 
 from __future__ import annotations
@@ -75,10 +75,55 @@ class GroqClient:
         )
 
 
+@dataclass
+class AnthropicClient:
+    """Wrapper sobre o SDK oficial `anthropic` (Claude). Thinking desligado e sem
+    temperatura: Sonnet 5 rejeita `temperature`, e a tarefa e resumo direto."""
+
+    name: str = "anthropic"
+    model: str = ""
+    _client: object = field(default=None, repr=False)
+
+    def complete(
+        self,
+        messages: list[Message],
+        temperature: float = 0.1,  # ignorado: Sonnet 5 nao aceita sampling
+        max_tokens: int = 1024,
+    ) -> LLMResponse:
+        # A API da Claude leva `system` separado; messages so tem user/assistant.
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        kwargs: dict = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "messages": [
+                {"role": m["role"], "content": m["content"]}
+                for m in messages
+                if m["role"] != "system"
+            ],
+            "thinking": {"type": "disabled"},
+        }
+        if system:
+            kwargs["system"] = system
+        resp = self._client.messages.create(**kwargs)
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        usage = getattr(resp, "usage", None)
+        pt = getattr(usage, "input_tokens", None)
+        ct = getattr(usage, "output_tokens", None)
+        return LLMResponse(
+            text=text,
+            model=resp.model,
+            prompt_tokens=pt,
+            completion_tokens=ct,
+            total_tokens=(pt + ct) if pt is not None and ct is not None else None,
+            finish_reason=resp.stop_reason,
+            raw=resp,
+        )
+
+
 def load_llm(
     provider: str | None = None,
     model: str | None = None,
-) -> GroqClient:
+) -> LLMClient:
     """Constroi um cliente LLM. Provider default vem de `LLM_PROVIDER` (ou 'groq')."""
 
     provider = (provider or os.environ.get("LLM_PROVIDER", "groq")).lower()
@@ -92,5 +137,15 @@ def load_llm(
             raise RuntimeError("GROQ_API_KEY nao definida no ambiente.")
         model_name = model or os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
         return GroqClient(model=model_name, _client=Groq(api_key=api_key))
+
+    if provider in ("anthropic", "claude"):
+        # Import local: so importa o SDK quando o provider anthropic e usado.
+        import anthropic
+
+        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        if not api_key:
+            raise RuntimeError("ANTHROPIC_API_KEY nao definida no ambiente.")
+        model_name = model or os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5")
+        return AnthropicClient(model=model_name, _client=anthropic.Anthropic(api_key=api_key))
 
     raise ValueError(f"Provider LLM desconhecido: {provider!r}")

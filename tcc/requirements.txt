@@ -15,3 +15,4 @@ sentence-transformers==3.3.1
 # A camada em src/tcc_rag/llm.py abstrai o provider via Protocol — trocar de
 # Groq pra OpenAI/Anthropic/local fica restrito a adicionar outra impl.
 groq==1.2.0
+anthropic==1.4.0
