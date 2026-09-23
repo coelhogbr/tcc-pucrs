@@ -1,13 +1,16 @@
-"""Cria (ou recria) o indice $vectorSearch sobre tcc_rag.notes.embedding.
+"""Cria (ou recria) o indice $vectorSearch de um braco sobre tcc_rag.notes.
 
 Uso:
-    python scripts/create_vector_index.py [--name notes_vector_index] [--dim 384] [--drop]
+    python scripts/create_vector_index.py [--arm NOME] [--drop] [--wait]
+
+Campo, nome do indice e dimensao vem do registro de bracos (`tcc_rag.arms`);
+sem `--arm`, vale `EMBEDDING_ARM` ou o braco legado.
 
 Notas:
 - O Atlas Local (mongodb-atlas-local) implementa createSearchIndex via mongot.
 - Indice e assincrono: depois do create, fica em status `pending` ate `ready`.
-- O campo `section` e adicionado como filter pra permitir busca segmentada
-  (ex: $vectorSearch + filter por section='Brief Hospital Course').
+- `section` e `note_id` entram como filter: busca segmentada por secao
+  (ex: section='Brief Hospital Course') e recorte por nota.
 """
 
 from __future__ import annotations
@@ -16,16 +19,24 @@ import argparse
 import os
 import sys
 import time
+from pathlib import Path
 
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.operations import SearchIndexModel
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from tcc_rag.arms import (  # noqa: E402
+    add_arm_argument,
+    resolve_arm,
+    vector_index_definition,
+)
+
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--name", default="notes_vector_index", help="Nome do indice.")
-    p.add_argument("--dim", type=int, default=384, help="Dimensao do vetor (default 384 = MiniLM).")
+    add_arm_argument(p)
     p.add_argument("--drop", action="store_true", help="Dropa o indice antes de recriar.")
     p.add_argument("--wait", action="store_true", help="Bloqueia ate ficar READY.")
     return p.parse_args()
@@ -34,6 +45,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     load_dotenv()
+    arm = resolve_arm(args.arm)
 
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
@@ -44,38 +56,36 @@ def main() -> int:
     existing = {idx["name"] for idx in coll.list_search_indexes()}
     print(f"[*] Indices de search existentes: {sorted(existing) or '(nenhum)'}")
 
-    if args.name in existing:
+    if arm.index in existing:
         if args.drop:
-            print(f"[*] Dropando indice {args.name}...")
-            coll.drop_search_index(args.name)
+            print(f"[*] Dropando indice {arm.index}...")
+            coll.drop_search_index(arm.index)
             # Aguarda some.
             for _ in range(30):
                 still = {i["name"] for i in coll.list_search_indexes()}
-                if args.name not in still:
+                if arm.index not in still:
                     break
                 time.sleep(1)
         else:
-            print(f"[!] Indice {args.name} ja existe. Use --drop pra recriar.")
+            print(f"[!] Indice {arm.index} ja existe. Use --drop pra recriar.")
             return 0
 
-    definition = {
-        "fields": [
-            {"type": "vector", "path": "embedding", "numDimensions": args.dim, "similarity": "cosine"},
-            {"type": "filter", "path": "section"},
-            {"type": "filter", "path": "embedding_model"},
-        ]
-    }
-    model = SearchIndexModel(definition=definition, name=args.name, type="vectorSearch")
-    print(f"[*] Criando indice {args.name} (dim={args.dim}, similarity=cosine)...")
+    model = SearchIndexModel(
+        definition=vector_index_definition(arm), name=arm.index, type="vectorSearch"
+    )
+    print(
+        f"[*] Criando indice {arm.index} do braco {arm.name} "
+        f"(campo={arm.field}, dim={arm.dim}, similarity=cosine)..."
+    )
     coll.create_search_index(model=model)
     print("[OK] create_search_index enviado.")
 
     if args.wait:
         print("[*] Aguardando READY...")
         for i in range(120):
-            idx = next((x for x in coll.list_search_indexes() if x["name"] == args.name), None)
+            idx = next((x for x in coll.list_search_indexes() if x["name"] == arm.index), None)
             if idx and idx.get("queryable"):
-                print(f"[OK] {args.name} esta READY apos {i*2}s.")
+                print(f"[OK] {arm.index} esta READY apos {i*2}s.")
                 return 0
             time.sleep(2)
         print("[!] Timeout esperando READY. Cheque depois com list_search_indexes().")

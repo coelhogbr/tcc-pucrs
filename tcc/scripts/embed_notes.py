@@ -1,11 +1,15 @@
-"""Gera embeddings para os chunks ja ingeridos no MongoDB.
+"""Gera os embeddings do braco legado para as secoes ja ingeridas no MongoDB.
 
 Uso:
-    python scripts/embed_notes.py [--model NAME] [--batch-size 16] [--limit N] [--force]
+    python scripts/embed_notes.py [--batch-size 16] [--limit N] [--force]
 
-Por default so embeda chunks sem embedding para o modelo atual (re-runs sao
-idempotentes); `--force` re-embeda tudo. Ignora secoes da blocklist e chunks
-com menos de MIN_CHARS caracteres.
+Por default so embeda chunks sem embedding (re-runs sao idempotentes);
+`--force` re-embeda tudo. Ignora secoes da blocklist e chunks com menos de
+MIN_CHARS caracteres.
+
+So escreve o braco legado. Trocar o modelo aqui gravaria por cima do campo
+legado e destruiria a linha de base (ADR-0003); os bracos do A/B chegam por
+lote, cada um no campo proprio.
 """
 
 from __future__ import annotations
@@ -22,6 +26,7 @@ from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient, UpdateOne  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
+from tcc_rag.arms import LEGACY  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 
 # Secoes que nao contribuem semanticamente pra retrieval clinico.
@@ -39,28 +44,20 @@ MIN_CHARS = 50
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument(
-        "--model",
-        default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
-        help="Modelo HuggingFace via sentence-transformers.",
-    )
     p.add_argument("--batch-size", type=int, default=16, help="Batch size do encode (default 16).")
     p.add_argument("--limit", type=int, default=None, help="Limite de chunks (debug).")
     p.add_argument("--force", action="store_true", help="Re-embeda tudo, ignorando embeddings existentes.")
     return p.parse_args()
 
 
-def build_query(model_name: str, force: bool) -> dict:
+def build_query(force: bool) -> dict:
     q: dict = {
         "section": {"$nin": list(BLOCKLIST_SECTIONS)},
         "char_count": {"$gte": MIN_CHARS},
     }
     if not force:
-        # Pula docs que ja tem embedding gerado por ESTE modelo.
-        q["$or"] = [
-            {"embedding": {"$exists": False}},
-            {"embedding_model": {"$ne": model_name}},
-        ]
+        # Pula docs que ja tem o vetor do braco legado.
+        q[LEGACY.field] = {"$exists": False}
     return q
 
 
@@ -73,13 +70,13 @@ def main() -> int:
 
     print(f"[*] Mongo : {uri}")
     print(f"[*] DB    : {db_name}")
-    print(f"[*] Modelo: {args.model}")
+    print(f"[*] Braco : {LEGACY.name} ({LEGACY.model}, campo {LEGACY.field})")
     print(f"[*] Batch : {args.batch_size}")
 
     client: MongoClient = MongoClient(uri, serverSelectionTimeoutMS=5_000)
     coll = client[db_name]["notes"]
 
-    query = build_query(args.model, args.force)
+    query = build_query(args.force)
     pending = coll.count_documents(query)
     if args.limit:
         pending = min(pending, args.limit)
@@ -90,7 +87,7 @@ def main() -> int:
 
     print("[*] Carregando modelo (pode baixar de HuggingFace na primeira vez)...")
     t0 = time.time()
-    embedder = load_embedder(args.model)
+    embedder = load_embedder(LEGACY)
     print(f"[OK] Modelo carregado em {time.time()-t0:.1f}s. dim={embedder.dim}")
 
     # Cursor projetado: so puxa o que precisamos (text + _id).
@@ -130,7 +127,7 @@ def flush(coll, embedder, ids: list, texts: list[str]) -> int:
         UpdateOne(
             {"_id": _id},
             {"$set": {
-                "embedding": vec.tolist(),
+                LEGACY.field: vec.tolist(),
                 "embedding_model": embedder.name,
                 "embedding_dim": embedder.dim,
             }},

@@ -6,6 +6,7 @@ retrieval vetorial de cada uma e computa as metricas.
 Uso:
     HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py
     HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py -k 1 3 5 10 --out eval/results.json
+    HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py --arm MiniLM@256
 
 `--pool` e quantos chunks o vectorSearch retorna antes de colapsar em notas
 unicas; precisa ser >= o maior K.
@@ -25,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
+from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.evaluation import aggregate, evaluate_query  # noqa: E402
 from tcc_rag.retrieval import retrieve  # noqa: E402
@@ -46,12 +48,8 @@ def parse_args() -> argparse.Namespace:
         default=50,
         help="Chunks retornados pelo vectorSearch antes de dedup por nota (>= maior K).",
     )
-    p.add_argument(
-        "--embedding-model",
-        default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
-    )
+    add_arm_argument(p)
     p.add_argument("--num-candidates", type=int, default=200)
-    p.add_argument("--index", default="notes_vector_index")
     p.add_argument("--out", default=None, help="Salva resultados detalhados em JSON.")
     return p.parse_args()
 
@@ -59,6 +57,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     load_dotenv()
+    arm = resolve_arm(args.arm)
 
     gold = json.loads(Path(args.gold).read_text(encoding="utf-8"))
     queries = gold["queries"]
@@ -73,10 +72,10 @@ def main() -> int:
     client: MongoClient = MongoClient(uri, serverSelectionTimeoutMS=5_000)
     coll = client[db_name]["notes"]
 
-    print(f"[*] Embedder: {args.embedding_model}")
-    embedder = load_embedder(args.embedding_model)
+    print(f"[*] Braco: {arm.name}  ({arm.model}@{arm.window}, campo {arm.field})")
+    embedder = load_embedder(arm)
     print(f"[*] Gold set: {args.gold}  ({len(queries)} consultas)")
-    print(f"[*] pool={args.pool}  K={k_values}  index={args.index}\n")
+    print(f"[*] pool={args.pool}  K={k_values}  index={arm.index}  device={embedder.device}\n")
 
     results = []
     t0 = time.perf_counter()
@@ -85,10 +84,9 @@ def main() -> int:
             coll=coll,
             query=q["query"],
             embedder=embedder,
+            arm=arm,
             k=args.pool,
-            embedding_model=args.embedding_model,
             num_candidates=args.num_candidates,
-            index_name=args.index,
         )
         retrieved_note_ids = [ch.note_id for ch in chunks]
         results.append(
@@ -127,8 +125,12 @@ def main() -> int:
         out = {
             "config": {
                 "gold": args.gold,
-                "embedding_model": args.embedding_model,
-                "index": args.index,
+                "arm": arm.name,
+                "embedding_model": arm.model,
+                "model_revision": arm.revision,
+                "window": arm.window,
+                "field": arm.field,
+                "index": arm.index,
                 "pool": args.pool,
                 "num_candidates": args.num_candidates,
                 "k_values": k_values,

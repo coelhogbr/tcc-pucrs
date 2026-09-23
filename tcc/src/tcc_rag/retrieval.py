@@ -2,6 +2,8 @@
 
 Usada pelo CLI de query, pelo pipeline RAG e pela avaliacao. O `Embedder` e
 injetado (nao construido aqui) e o resultado vem tipado como `RetrievedChunk`.
+Campo de vetor e indice vem do braco (`tcc_rag.arms`): este modulo nao sabe
+onde nenhum vetor mora.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from typing import Any
 
 from pymongo.collection import Collection
 
+from tcc_rag.arms import Arm
 from tcc_rag.embeddings import Embedder
 
 
@@ -35,36 +38,35 @@ def retrieve(
     coll: Collection,
     query: str,
     embedder: Embedder,
+    arm: Arm,
     k: int = 5,
     section: str | None = None,
-    embedding_model: str | None = None,
     num_candidates: int = 100,
-    index_name: str = "notes_vector_index",
 ) -> list[RetrievedChunk]:
-    """Embeda a query e roda $vectorSearch contra a colecao `notes`.
+    """Embeda a query e roda $vectorSearch no campo e no indice do braco.
 
-    `section` e `embedding_model` sao filtros opcionais que empilham no
-    $vectorSearch. `num_candidates` e o pool ANN antes do ranking.
+    `embedder` precisa ser o do mesmo braco: um vetor de outro modelo com a
+    mesma dimensao nao da erro, da vizinhos sem sentido. `section` e filtro
+    opcional no $vectorSearch; `num_candidates` e o pool ANN antes do ranking.
     """
+    if embedder.dim != arm.dim:
+        raise ValueError(
+            f"Embedder de {embedder.dim} dimensoes contra o braco {arm.name!r}, de {arm.dim}."
+        )
     qvec = embedder.encode([query])[0].tolist()
 
     vector_stage: dict[str, Any] = {
         "$vectorSearch": {
-            "index": index_name,
-            "path": "embedding",
+            "index": arm.index,
+            "path": arm.field,
             "queryVector": qvec,
             "numCandidates": num_candidates,
             "limit": k,
         }
     }
 
-    filters: dict[str, Any] = {}
     if section:
-        filters["section"] = section
-    if embedding_model:
-        filters["embedding_model"] = embedding_model
-    if filters:
-        vector_stage["$vectorSearch"]["filter"] = filters
+        vector_stage["$vectorSearch"]["filter"] = {"section": section}
 
     pipeline = [
         vector_stage,

@@ -13,6 +13,7 @@ Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py            # porta 8000
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --port 8000 -k 5 --lang pt
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --arm MiniLM@256   # ou EMBEDDING_ARM no .env
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ from tcc_rag.answer import (  # noqa: E402
     failure_answer,
     no_results_answer,
 )
+from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import ProviderConfigError, generate, load_llm  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
@@ -99,19 +101,16 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="Modo caso (narra 1 paciente): 'auto' detecta pela pergunta; 'always'/'off' forçam.",
     )
-    p.add_argument(
-        "--embedding-model",
-        default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
-    )
+    add_arm_argument(p)
     p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
     p.add_argument("--num-candidates", type=int, default=200)
-    p.add_argument("--index", default="notes_vector_index")
     return p.parse_args()
 
 
 class RagHandler(BaseHTTPRequestHandler):
     # atributos de classe preenchidos em main()
     args = None
+    arm = None
     coll = None
     embedder = None
     llm = None
@@ -189,10 +188,9 @@ class RagHandler(BaseHTTPRequestHandler):
             coll=self.coll,
             query=question,
             embedder=self.embedder,
+            arm=self.arm,
             k=10,
-            embedding_model=a.embedding_model,
             num_candidates=a.num_candidates,
-            index_name=a.index,
         )
         best = choose_case_note(top)
         if best is None:
@@ -235,10 +233,9 @@ class RagHandler(BaseHTTPRequestHandler):
                     coll=self.coll,
                     query=question,
                     embedder=self.embedder,
+                    arm=self.arm,
                     k=a.k,
-                    embedding_model=a.embedding_model,
                     num_candidates=a.num_candidates,
-                    index_name=a.index,
                 )
                 # Fora do modo caso não há escolha de nota: todo vizinho recuperado
                 # entra no contexto, e nenhum é descartado. Os candidatos do modo
@@ -279,6 +276,7 @@ class RagHandler(BaseHTTPRequestHandler):
 def main() -> int:
     args = parse_args()
     load_dotenv()
+    arm = resolve_arm(args.arm)
 
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
@@ -290,8 +288,12 @@ def main() -> int:
         print(f"[!] {exc}")
         return 2
 
-    print(f"[*] Embedder: {args.embedding_model}")
-    RagHandler.embedder = load_embedder(args.embedding_model)
+    RagHandler.embedder = load_embedder(arm)
+    print(
+        f"[*] Embedder: braco {arm.name} ({arm.model}@{arm.window}, "
+        f"campo {arm.field}, indice {arm.index}, {RagHandler.embedder.device})"
+    )
+    RagHandler.arm = arm
     RagHandler.coll = client[db_name]["notes"]
     RagHandler.llm = llm
     RagHandler.args = args
