@@ -50,15 +50,43 @@ def load_encoder():
 encoder = load_encoder()
 
 
+class FakeTokenizer:
+    """Um token por palavra, mais os dois especiais, cortado na janela — a
+    mesma chamada que o codificador faz ao tokenizer do SentenceTransformer."""
+
+    def __call__(self, texts, add_special_tokens=True, truncation=False, max_length=None):
+        ids = []
+        for t in texts:
+            n = len(t.split()) + (2 if add_special_tokens else 0)
+            if truncation and max_length is not None:
+                n = min(n, max_length)
+            ids.append(list(range(n)))
+        return {"input_ids": ids}
+
+
 class FakeModel:
     """Vetor tirado do próprio texto, sem normalizar: um vetor na seção errada
-    ou fora de ordem aparece na comparação com `expected_vector`."""
+    ou fora de ordem aparece na comparação com `expected_vector`.
 
-    def __init__(self, dim: int):
+    `calls` guarda os textos de cada lote que o modelo embedou de fato."""
+
+    def __init__(self, dim: int, window: int = 256):
         self.dim = dim
+        self.window = window
+        self.tokenizer = FakeTokenizer()
+        self.calls: list[list[str]] = []
 
     def encode(self, texts, **_kwargs):
+        self.calls.append(list(texts))
         return np.stack([self._raw(t) for t in texts]).astype(np.float64)
+
+    def tokens(self, texts) -> list[int]:
+        ids = self.tokenizer(texts, truncation=True, max_length=self.window)["input_ids"]
+        return [len(i) for i in ids]
+
+    @property
+    def encoded(self) -> list[str]:
+        return [t for batch in self.calls for t in batch]
 
     def _raw(self, text: str) -> np.ndarray:
         seed = int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "big")
@@ -276,6 +304,277 @@ class EncoderTest(unittest.TestCase):
             elif isinstance(node, ast.ImportFrom) and node.module:
                 imported.add(node.module.split(".")[0])
         self.assertNotIn("tcc_rag", imported)
+
+
+class OutOfMemoryModel(FakeModel):
+    """Levanta o erro de falta de memória da GPU sempre que o lote, com o
+    preenchimento até a seção mais longa dele, passa de `capacity` tokens."""
+
+    def __init__(self, dim: int, capacity: int, window: int = 256):
+        super().__init__(dim, window)
+        self.capacity = capacity
+        self.refused = 0
+
+    def encode(self, texts, **kwargs):
+        if len(texts) * max(self.tokens(texts)) > self.capacity:
+            self.refused += 1
+            raise RuntimeError("CUDA out of memory. Tried to allocate 2.00 GiB")
+        return super().encode(texts, **kwargs)
+
+
+class InterruptedModel(FakeModel):
+    """Embeda `batches` lotes e então é interrompido, como um Ctrl+C ou uma
+    queda de energia no meio da execução."""
+
+    def __init__(self, dim: int, batches: int, window: int = 256):
+        super().__init__(dim, window)
+        self.batches = batches
+
+    def encode(self, texts, **kwargs):
+        if len(self.calls) == self.batches:
+            raise KeyboardInterrupt
+        return super().encode(texts, **kwargs)
+
+
+def varied_corpus(n: int = 40) -> list[dict]:
+    """Seções de comprimentos bem diferentes, para que a ordenação e o
+    orçamento de tokens façam diferença."""
+    rng = random.Random(3)
+    words = ["insulin", "troponin", "amputation", "sepsis", "creatinine", "wound", "foot"]
+    return [
+        section(
+            f"20-DS-{i // 4}",
+            i % 4,
+            "Brief Hospital Course",
+            f"s{i}: " + " ".join(rng.choice(words) for _ in range(rng.randint(10, 200))),
+        )
+        for i in range(n)
+    ]
+
+
+class EncoderRunTest(unittest.TestCase):
+    """O codificador na GPU: lotes por orçamento de tokens, recuo por falta de
+    memória e retomada por checkpoint — tudo com modelos falsos, sem GPU."""
+
+    spec = encoder.ARMS["MiniLM@256"]
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.docs = varied_corpus()
+        self.input = self.tmp / "sections.jsonl"
+        with self.input.open("wb") as fh:
+            export_batch(self.docs, fh)
+        self.texts = [json.loads(line)["text"] for line in self.input.read_text().splitlines()]
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def encode(self, model, out="out", **kwargs):
+        kwargs.setdefault("token_budget", 600)
+        return encoder.encode_arm(
+            self.spec, self.input, self.tmp / out, model, device="cuda", device_name="Fake GPU", **kwargs
+        )
+
+    def result(self, arm_dir):
+        return json.loads((arm_dir / "ids.json").read_text()), np.load(arm_dir / "vectors.npy")
+
+    def reference(self):
+        """Uma execução sem interrupção nem falta de memória."""
+        return self.result(self.encode(FakeModel(self.spec.dim), out="reference"))
+
+    def assertSameResult(self, arm_dir):
+        ids, vectors = self.result(arm_dir)
+        ref_ids, ref_vectors = self.reference()
+        self.assertEqual(ids, ref_ids)
+        np.testing.assert_array_equal(vectors, ref_vectors)
+
+    def test_the_bge_m3_arms_are_in_the_encoder(self):
+        self.assertEqual(encoder.ARMS["bge-m3@256"].window, 256)
+        self.assertEqual(encoder.ARMS["bge-m3@8192"].window, 8192)
+        for name in ("bge-m3@256", "bge-m3@8192"):
+            self.assertEqual(encoder.ARMS[name].dim, 1024)
+
+    def test_embeds_the_longest_sections_first(self):
+        model = FakeModel(self.spec.dim)
+        self.encode(model)
+        lengths = model.tokens(model.encoded)
+        self.assertEqual(lengths, sorted(lengths, reverse=True))
+        self.assertEqual(sorted(model.encoded), sorted(self.texts))
+
+    def test_batches_fit_the_token_budget(self):
+        model = FakeModel(self.spec.dim)
+        self.encode(model, token_budget=600)
+        self.assertGreater(len(model.calls), 1)
+        for batch in model.calls:
+            with self.subTest(batch=len(batch)):
+                padded = len(batch) * max(model.tokens(batch))
+                self.assertTrue(padded <= 600 or len(batch) == 1)
+
+    def test_the_output_keeps_the_order_of_the_input(self):
+        ids, vectors = self.result(self.encode(FakeModel(self.spec.dim)))
+        by_id = {str(d["_id"]): d["text"] for d in self.docs}
+        self.assertEqual(ids, [json.loads(line)["id"] for line in self.input.read_text().splitlines()])
+        for i, _id in enumerate(ids):
+            np.testing.assert_allclose(vectors[i], expected_vector(by_id[_id], self.spec.dim), rtol=1e-5)
+
+    def test_out_of_memory_backs_off_to_smaller_batches_without_losing_work(self):
+        model = OutOfMemoryModel(self.spec.dim, capacity=250)
+        arm_dir = self.encode(model, token_budget=2000)
+        self.assertGreater(model.refused, 0)
+        # O que já foi embedado não é embedado de novo.
+        self.assertEqual(sorted(model.encoded), sorted(self.texts))
+        self.assertSameResult(arm_dir)
+
+    def test_a_section_that_alone_does_not_fit_stops_the_run_and_keeps_the_work(self):
+        class Exhausted(FakeModel):
+            """A GPU fica sem memória depois de três lotes, nem uma seção cabe."""
+
+            def encode(inner, texts, **kwargs):
+                if len(inner.calls) == 3:
+                    raise RuntimeError("CUDA out of memory. Tried to allocate 20.00 MiB")
+                return super().encode(texts, **kwargs)
+
+        tight = Exhausted(self.spec.dim)
+        with self.assertRaises(SystemExit) as ctx:
+            self.encode(tight, token_budget=600)
+        self.assertIn("tokens", str(ctx.exception))
+        self.assertEqual(len(tight.calls), 3)
+        self.assertFalse((self.tmp / "out" / self.spec.name / "manifest.json").exists())
+        done = len(tight.encoded)
+        # Numa GPU com mais memória, retoma e não refaz o que a primeira fez.
+        roomy = FakeModel(self.spec.dim)
+        arm_dir = self.encode(roomy)
+        self.assertEqual(len(roomy.encoded), len(self.texts) - done)
+        self.assertSameResult(arm_dir)
+
+    def test_a_resumed_run_keeps_the_smaller_budget_of_a_back_off(self):
+        # Recua, e é interrompido antes de o lote menor terminar: a retomada
+        # não pode voltar ao orçamento que já faltou memória.
+        class BackOffThenStop(FakeModel):
+            def encode(inner, texts, **kwargs):
+                if len(inner.calls) == 2:
+                    if not getattr(inner, "backed_off", False):
+                        inner.backed_off = True
+                        raise RuntimeError("CUDA out of memory. Tried to allocate 1.00 GiB")
+                    raise KeyboardInterrupt
+                return super().encode(texts, **kwargs)
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.encode(BackOffThenStop(self.spec.dim), token_budget=2000, checkpoint_every=10_000)
+        roomy = FakeModel(self.spec.dim)
+        arm_dir = self.encode(roomy, token_budget=2000)
+        first = roomy.calls[0]
+        self.assertLess(len(first) * max(roomy.tokens(first)), 2000 // 2 + 1)
+        manifest = json.loads((arm_dir / "manifest.json").read_text())
+        self.assertLess(manifest["final_token_budget"], manifest["token_budget"])
+        self.assertSameResult(arm_dir)
+
+    def test_a_cuda_error_is_not_taken_for_a_recoverable_out_of_memory(self):
+        # "CUDA error: out of memory" inutiliza o contexto: repetir não adianta.
+        class Broken(FakeModel):
+            def encode(inner, texts, **kwargs):
+                inner.calls.append(list(texts))
+                raise RuntimeError("CUDA error: out of memory")
+
+        model = Broken(self.spec.dim)
+        with self.assertRaises(RuntimeError):
+            self.encode(model)
+        self.assertEqual(len(model.calls), 1)
+
+    def test_an_interrupted_run_resumes_where_it_stopped(self):
+        first = InterruptedModel(self.spec.dim, batches=3)
+        with self.assertRaises(KeyboardInterrupt):
+            self.encode(first, checkpoint_every=1)
+        self.assertFalse((self.tmp / "out" / self.spec.name / "manifest.json").exists())
+        second = FakeModel(self.spec.dim)
+        arm_dir = self.encode(second, checkpoint_every=1)
+        self.assertEqual(set(first.encoded) & set(second.encoded), set())
+        self.assertEqual(sorted(first.encoded + second.encoded), sorted(self.texts))
+        self.assertSameResult(arm_dir)
+
+    def test_checkpoints_are_written_during_the_run(self):
+        # Uma queda de energia não passa pelo tratamento de exceção: o que
+        # conta é o que já estava em disco quando ela veio.
+        seen: list[int] = []
+
+        class Watching(FakeModel):
+            def encode(inner, texts, **kwargs):
+                seen.append(len(list(ckpt.glob("*.npy"))) if ckpt.exists() else 0)
+                return super().encode(texts, **kwargs)
+
+        ckpt = self.tmp / "out" / self.spec.name / "checkpoint"
+        self.encode(Watching(self.spec.dim), checkpoint_every=1)
+        self.assertEqual(seen[0], 0)
+        self.assertGreater(seen[-1], 0)
+
+    def test_a_finished_run_leaves_no_checkpoint(self):
+        arm_dir = self.encode(FakeModel(self.spec.dim), checkpoint_every=1)
+        self.assertEqual(sorted(p.name for p in arm_dir.iterdir()), ["ids.json", "manifest.json", "vectors.npy"])
+
+    def test_a_checkpoint_of_another_input_is_not_reused(self):
+        with self.assertRaises(KeyboardInterrupt):
+            self.encode(InterruptedModel(self.spec.dim, batches=3), checkpoint_every=1)
+        self.docs[0]["text"] += " edited"
+        with self.input.open("wb") as fh:
+            export_batch(self.docs, fh)
+        self.texts = [json.loads(line)["text"] for line in self.input.read_text().splitlines()]
+        model = FakeModel(self.spec.dim)
+        arm_dir = self.encode(model)
+        self.assertEqual(sorted(model.encoded), sorted(self.texts))
+        self.assertSameResult(arm_dir)
+
+    def test_a_finished_arm_is_not_encoded_again(self):
+        arm_dir = self.encode(FakeModel(self.spec.dim))
+        before = (arm_dir / "manifest.json").read_text()
+        again = FakeModel(self.spec.dim)
+        self.encode(again)
+        self.assertEqual(again.calls, [])
+        self.assertEqual((arm_dir / "manifest.json").read_text(), before)
+
+    def test_the_manifest_names_the_gpu(self):
+        arm_dir = self.encode(FakeModel(self.spec.dim))
+        manifest = json.loads((arm_dir / "manifest.json").read_text())
+        self.assertEqual(manifest["device"], "cuda")
+        self.assertEqual(manifest["device_name"], "Fake GPU")
+        self.assertEqual(manifest["token_budget"], 600)
+
+
+class BenchmarkTest(unittest.TestCase):
+    spec = encoder.ARMS["MiniLM@256"]
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.input = self.tmp / "sections.jsonl"
+        with self.input.open("wb") as fh:
+            export_batch(varied_corpus(500), fh)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_embeds_200_sections_and_estimates_the_whole_run(self):
+        model = FakeModel(self.spec.dim)
+        bench = encoder.benchmark_arm(self.spec, self.input, model, token_budget=2000)
+        self.assertEqual(bench.sections, 200)
+        self.assertEqual(bench.total_sections, 500)
+        self.assertGreater(bench.sections_per_second, 0)
+        self.assertAlmostEqual(bench.estimated_seconds, 500 / bench.sections_per_second)
+        self.assertLessEqual(len(set(model.encoded)), 200 + len(model.calls[0]))
+
+    def test_the_sample_spans_the_whole_input(self):
+        # As primeiras 200 linhas são as primeiras notas; a vazão depende do
+        # comprimento, e o comprimento varia ao longo do arquivo.
+        model = FakeModel(self.spec.dim)
+        bench = encoder.benchmark_arm(self.spec, self.input, model, token_budget=2000)
+        lines = self.input.read_text().splitlines()
+        last = json.loads(lines[-1])["text"]
+        self.assertIn(last, model.encoded)
+        self.assertEqual(bench.sections, 200)
+
+    def test_writes_no_output(self):
+        encoder.benchmark_arm(self.spec, self.input, FakeModel(self.spec.dim), token_budget=2000)
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["sections.jsonl"])
 
 
 class ImportTest(unittest.TestCase):
