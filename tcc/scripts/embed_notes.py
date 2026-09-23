@@ -4,8 +4,8 @@ Uso:
     python scripts/embed_notes.py [--batch-size 16] [--limit N] [--force]
 
 Por default so embeda chunks sem embedding (re-runs sao idempotentes);
-`--force` re-embeda tudo. Ignora secoes da blocklist e chunks com menos de
-MIN_CHARS caracteres.
+`--force` re-embeda tudo. Ignora secoes da blocklist e secoes curtas
+(`tcc_rag.batch.EMBEDDABLE_QUERY`, o mesmo criterio do lote).
 
 So escreve o braco legado. Trocar o modelo aqui gravaria por cima do campo
 legado e destruiria a linha de base (ADR-0003); os bracos do A/B chegam por
@@ -27,19 +27,8 @@ from pymongo import MongoClient, UpdateOne  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
 from tcc_rag.arms import LEGACY  # noqa: E402
+from tcc_rag.batch import EMBEDDABLE_QUERY  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
-
-# Secoes que nao contribuem semanticamente pra retrieval clinico.
-BLOCKLIST_SECTIONS: tuple[str, ...] = (
-    "Header",
-    "Service",
-    "Attending",
-    "Followup Instructions",
-    "Discharge Disposition",
-)
-
-# Comprimento minimo (em chars) pra um chunk ser embedado.
-MIN_CHARS = 50
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,10 +40,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def build_query(force: bool) -> dict:
-    q: dict = {
-        "section": {"$nin": list(BLOCKLIST_SECTIONS)},
-        "char_count": {"$gte": MIN_CHARS},
-    }
+    # O mesmo criterio da exportacao do lote: os bracos cobrem as mesmas secoes.
+    q: dict = dict(EMBEDDABLE_QUERY)
     if not force:
         # Pula docs que ja tem o vetor do braco legado.
         q[LEGACY.field] = {"$exists": False}
