@@ -8,12 +8,18 @@ antes de medir.
     Recall@K = |relevantes ∩ top-K notas| / |relevantes|
     RR       = 1 / rank da primeira nota relevante  (0 se nenhuma no pool)
     MRR      = media dos RR sobre todas as consultas
+
+Tambem monta a procedencia de todo arquivo de resultado (`result_config`) e o
+veredito de reproducao de um MRR publicado (`check_reproduction`).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from statistics import mean
+
+from tcc_rag.arms import Arm
+from tcc_rag.cuts import Cut
 
 
 def dedupe_preserving_order(note_ids: list[str]) -> list[str]:
@@ -111,3 +117,50 @@ def aggregate(results: list[QueryResult], k_values: list[int]) -> EvalReport:
         mrr=mean(r.reciprocal_rank for r in results),
         per_query=results,
     )
+
+
+def result_config(
+    arm: Arm,
+    gold: str,
+    cut: Cut,
+    pool: int,
+    num_candidates: int,
+    k_values: list[int],
+    exact: bool = False,
+) -> dict:
+    """A procedencia de um arquivo de resultado: braco, revisao do modelo, gold
+    set, recorte e parametros da busca. Sem ela, um numero do volume nao diz de
+    onde veio. Na busca exata nao ha pool de candidatos: `num_candidates` vai
+    nulo, para que o arquivo nao sugira um parametro que nao agiu."""
+    return {
+        "arm": arm.name,
+        "embedding_model": arm.model,
+        "model_revision": arm.revision,
+        "window": arm.window,
+        "field": arm.field,
+        "index": arm.index,
+        "gold": gold,
+        "cut": cut.describe(),
+        "pool": pool,
+        "exact": exact,
+        "num_candidates": None if exact else num_candidates,
+        "k_values": k_values,
+    }
+
+
+def check_reproduction(obtained: float, published: float, decimals: int = 3) -> dict:
+    """Se o MRR obtido reproduz o publicado na precisao em que foi publicado.
+
+    Publicado com tres casas, 0,812 cobre [0,8115; 0,8125]: o 0,8125 da
+    execucao de referencia arredonda para ele. A faixa nao prova que cada
+    consulta caiu no mesmo rank; isso se confere comparando por consulta.
+    """
+    tolerance = 0.5 * 10**-decimals
+    difference = obtained - published
+    return {
+        "published": published,
+        "obtained": obtained,
+        "difference": round(difference, decimals + 1),
+        # A folga absorve o erro de float: 0,8125 - 0,812 sai um fio acima de 0,0005.
+        "reproduced": abs(difference) <= tolerance + 1e-12,
+    }

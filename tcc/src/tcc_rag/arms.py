@@ -135,6 +135,13 @@ def add_arm_argument(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def filter_paths(arm: Arm) -> frozenset[str]:
+    """Os campos que o índice do braço aceita como filtro no `$vectorSearch`."""
+    return frozenset(
+        f["path"] for f in vector_index_definition(arm)["fields"] if f["type"] == "filter"
+    )
+
+
 def vector_index_definition(arm: Arm) -> dict:
     """Definição do índice `$vectorSearch` do braço: o campo e a dimensão dele,
     cosseno (os vetores saem normalizados) e `section`/`note_id` como filtros.

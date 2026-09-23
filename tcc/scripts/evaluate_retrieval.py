@@ -7,9 +7,20 @@ Uso:
     HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py
     HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py -k 1 3 5 10 --out eval/results.json
     HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py --arm MiniLM@256
+    HF_HUB_OFFLINE=1 python scripts/evaluate_retrieval.py --arm MiniLM@256 \
+        --first-notes 1000 --expect-mrr 0.882 --out eval/validation/minilm_256_first_1000.json
 
 `--pool` e quantos chunks o vectorSearch retorna antes de colapsar em notas
 unicas; precisa ser >= o maior K.
+
+`--first-notes N` restringe a busca as notas das N primeiras linhas do arquivo
+de discharge (as que `ingest_discharge.py --limit N` ingeriu), como filtro de
+`note_id` dentro do vectorSearch. Sem ele, a busca cobre o acervo inteiro.
+
+`--exact` troca o ANN (pool de `--num-candidates`) pela busca exata, que nao
+depende do grafo HNSW do indice.
+
+`--expect-mrr` compara o MRR com um valor publicado e diz se reproduziu.
 """
 
 from __future__ import annotations
@@ -27,8 +38,14 @@ from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
 from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
+from tcc_rag.cuts import FULL, first_notes_cut  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
-from tcc_rag.evaluation import aggregate, evaluate_query  # noqa: E402
+from tcc_rag.evaluation import (  # noqa: E402
+    aggregate,
+    check_reproduction,
+    evaluate_query,
+    result_config,
+)
 from tcc_rag.retrieval import retrieve  # noqa: E402
 
 
@@ -50,6 +67,24 @@ def parse_args() -> argparse.Namespace:
     )
     add_arm_argument(p)
     p.add_argument("--num-candidates", type=int, default=200)
+    p.add_argument(
+        "--exact",
+        action="store_true",
+        help="Busca exata (ENN) em vez de ANN; --num-candidates deixa de valer.",
+    )
+    p.add_argument(
+        "--first-notes",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Restringe a busca as notas das N primeiras linhas do discharge (recorte de 1k: 1000).",
+    )
+    p.add_argument(
+        "--expect-mrr",
+        type=float,
+        default=None,
+        help="MRR publicado a reproduzir (tres casas); o resultado diz se bateu e por quanto diverge.",
+    )
     p.add_argument("--out", default=None, help="Salva resultados detalhados em JSON.")
     return p.parse_args()
 
@@ -72,10 +107,35 @@ def main() -> int:
     client: MongoClient = MongoClient(uri, serverSelectionTimeoutMS=5_000)
     coll = client[db_name]["notes"]
 
+    if args.first_notes is None:
+        cut = FULL
+    else:
+        notes_dir = Path(os.environ.get("MIMIC_NOTES_DIR", "./dataset/mimic-iv-note/2.2/note"))
+        cut = first_notes_cut(notes_dir / "discharge.csv.gz", args.first_notes)
+
+    # O que a busca de fato enxerga: secoes com vetor no campo do braco, dentro
+    # do recorte. Um campo vazio ou um recorte que nao casa com o acervo
+    # aparecem aqui, e nao como MRR baixo.
+    searchable_match: dict = {arm.field: {"$exists": True}}
+    if cut.note_ids is not None:
+        searchable_match["note_id"] = {"$in": list(cut.note_ids)}
+    searchable = {
+        "sections": coll.count_documents(searchable_match),
+        "notes": len(coll.distinct("note_id", searchable_match)),
+    }
+
     print(f"[*] Braco: {arm.name}  ({arm.model}@{arm.window}, campo {arm.field})")
     embedder = load_embedder(arm)
     print(f"[*] Gold set: {args.gold}  ({len(queries)} consultas)")
-    print(f"[*] pool={args.pool}  K={k_values}  index={arm.index}  device={embedder.device}\n")
+    print(
+        f"[*] Recorte: {cut.name}  ({cut.source}); buscavel: "
+        f"{searchable['notes']} notas, {searchable['sections']} secoes"
+    )
+    if searchable["sections"] == 0:
+        print(f"[X] Nenhuma secao com vetor em {arm.field!r} no recorte.", file=sys.stderr)
+        return 1
+    search = "exata" if args.exact else f"ANN num_candidates={args.num_candidates}"
+    print(f"[*] pool={args.pool}  K={k_values}  busca={search}  index={arm.index}  device={embedder.device}\n")
 
     results = []
     t0 = time.perf_counter()
@@ -87,6 +147,8 @@ def main() -> int:
             arm=arm,
             k=args.pool,
             num_candidates=args.num_candidates,
+            note_ids=cut.note_ids,
+            exact=args.exact,
         )
         retrieved_note_ids = [ch.note_id for ch in chunks]
         results.append(
@@ -121,20 +183,28 @@ def main() -> int:
     print(f"Tempo total         : {elapsed:.1f}s  ({elapsed/len(queries)*1000:.0f} ms/consulta)")
     print("=" * 40)
 
+    reproduction = None
+    if args.expect_mrr is not None:
+        reproduction = check_reproduction(obtained=report.mrr, published=args.expect_mrr)
+        verdict = "REPRODUZIDO" if reproduction["reproduced"] else "NAO REPRODUZIDO"
+        print(
+            f"[{'OK' if reproduction['reproduced'] else 'X'}] MRR publicado {args.expect_mrr:.3f}, "
+            f"obtido {report.mrr:.4f} (diferenca {reproduction['difference']:+.4f}): {verdict}"
+        )
+
     if args.out:
         out = {
-            "config": {
-                "gold": args.gold,
-                "arm": arm.name,
-                "embedding_model": arm.model,
-                "model_revision": arm.revision,
-                "window": arm.window,
-                "field": arm.field,
-                "index": arm.index,
-                "pool": args.pool,
-                "num_candidates": args.num_candidates,
-                "k_values": k_values,
-            },
+            "config": result_config(
+                arm=arm,
+                gold=args.gold,
+                cut=cut,
+                pool=args.pool,
+                num_candidates=args.num_candidates,
+                k_values=k_values,
+                exact=args.exact,
+            ),
+            "searchable": searchable,
+            "reproduction": reproduction,
             "aggregate": {
                 "n_queries": report.n_queries,
                 "mean_recall_at_k": report.mean_recall_at_k,
@@ -158,6 +228,9 @@ def main() -> int:
         Path(args.out).write_text(json.dumps(out, indent=2, ensure_ascii=False))
         print(f"[OK] Resultados salvos em {args.out}")
 
+    # O arquivo sai mesmo quando nao reproduz: e ele que registra a divergencia.
+    if reproduction is not None and not reproduction["reproduced"]:
+        return 1
     return 0
 
 

@@ -21,6 +21,7 @@ from tcc_rag.arms import (
     get_arm,
     make_registry,
     resolve_arm,
+    filter_paths,
     vector_index_definition,
 )
 
@@ -181,6 +182,17 @@ class PurityTest(unittest.TestCase):
             env={**os.environ, "PYTHONPATH": src},
         ).stdout.strip()
         self.assertEqual(out, "")
+
+
+
+class FilterPathsTest(unittest.TestCase):
+    def test_new_arms_filter_by_section_and_note(self):
+        for arm in ARMS:
+            if arm is not LEGACY:
+                self.assertEqual(filter_paths(arm), {"section", "note_id"}, arm.name)
+
+    def test_legacy_index_cannot_filter_by_note(self):
+        self.assertNotIn("note_id", filter_paths(LEGACY))
 
 
 if __name__ == "__main__":
