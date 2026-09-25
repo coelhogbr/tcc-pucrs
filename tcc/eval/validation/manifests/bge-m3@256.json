@@ -1,0 +1,24 @@
+{
+  "arm": "bge-m3@256",
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "window": 256,
+  "dim": 1024,
+  "normalization": "l2",
+  "dtype": "float32",
+  "libraries": {
+    "numpy": "2.5.3",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6",
+    "sentence-transformers": "3.3.1"
+  },
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 5070",
+  "token_budget": 16384,
+  "final_token_budget": 16384,
+  "sections": 79178,
+  "input_fingerprint": "sha256:681f4d7210b811dd7e03acab54c3321dcb4d27b881e7b65c29b97910e8287b1c",
+  "resumed_from": 0,
+  "started_at": "2026-09-23T03:45:42+00:00",
+  "finished_at": "2026-09-23T03:54:53+00:00"
+}
