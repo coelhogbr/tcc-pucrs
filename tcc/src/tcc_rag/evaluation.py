@@ -9,6 +9,12 @@ antes de medir.
     RR       = 1 / rank da primeira nota relevante  (0 se nenhuma no pool)
     MRR      = media dos RR sobre todas as consultas
 
+Para uma consulta com muitas notas certas, em que o MRR nao diz nada, a medida e
+sobre vizinhos (secoes) julgados um a um, na ordem do ranking:
+
+    Precisao@K    = |vizinhos julgados relevantes no top-K| / K
+    Fracao de secao = |vizinhos do top-K vindos da secao S| / K
+
 Tambem monta a procedencia de todo arquivo de resultado (`result_config`) e o
 veredito de reproducao de um MRR publicado (`check_reproduction`).
 """
@@ -50,6 +56,26 @@ def reciprocal_rank(ranked_notes: list[str], relevant: set[str]) -> float:
         if nid in relevant:
             return 1.0 / rank
     return 0.0
+
+
+def _top_k(items: list, k: int, what: str) -> list:
+    """Os K primeiros, recusando K invalido ou menos de K itens: um vizinho que
+    falta nao pode contar como erro em silencio."""
+    if k < 1:
+        raise ValueError(f"K precisa ser >= 1, veio {k}.")
+    if len(items) < k:
+        raise ValueError(f"{len(items)} {what} para K={k}.")
+    return items[:k]
+
+
+def precision_at_k(verdicts: list[bool], k: int) -> float:
+    """Fracao dos K primeiros vizinhos julgados relevantes (`verdicts` em ordem de rank)."""
+    return sum(_top_k(verdicts, k, "vizinhos julgados")) / k
+
+
+def section_fraction(sections: list[str], section: str, k: int) -> float:
+    """Fracao dos K primeiros vizinhos vindos da secao `section` (nome exato)."""
+    return sum(s == section for s in _top_k(sections, k, "vizinhos")) / k
 
 
 @dataclass

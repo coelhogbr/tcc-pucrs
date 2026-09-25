@@ -9,7 +9,7 @@ import unittest
 
 from tcc_rag.arms import MINILM_256
 from tcc_rag.cuts import FULL, Cut
-from tcc_rag.evaluation import check_reproduction, result_config
+from tcc_rag.evaluation import check_reproduction, precision_at_k, result_config, section_fraction
 
 
 class ResultConfigTest(unittest.TestCase):
@@ -72,6 +72,52 @@ class CheckReproductionTest(unittest.TestCase):
     def test_one_query_moving_one_rank_is_not_reproduced(self):
         # 12 consultas: uma consulta do rank 1 para o 2 tira 0,0417 do MRR.
         self.assertFalse(check_reproduction(obtained=0.882 - 0.5 / 12, published=0.882)["reproduced"])
+
+
+class PrecisionAtKTest(unittest.TestCase):
+    """Precisão@k sobre vizinhos julgados, em ordem de rank: para a consulta com
+    185 notas certas, que o MRR não mede."""
+
+    def test_fraction_of_the_top_k_judged_relevant(self):
+        verdicts = [True, False, True, True, False, False, False, False, False, False]
+
+        self.assertAlmostEqual(precision_at_k(verdicts, 10), 0.3)
+        self.assertAlmostEqual(precision_at_k(verdicts, 4), 0.75)
+
+    def test_neighbors_past_k_do_not_count(self):
+        self.assertEqual(precision_at_k([False, False, True, True], 2), 0.0)
+
+    def test_fewer_judged_neighbors_than_k_is_refused(self):
+        # Um vizinho sem julgamento não pode virar erro em silêncio.
+        with self.assertRaises(ValueError):
+            precision_at_k([True, True], 10)
+
+    def test_k_must_be_positive(self):
+        with self.assertRaises(ValueError):
+            precision_at_k([True], 0)
+
+
+class SectionFractionTest(unittest.TestCase):
+    """Fração do top-k que vem de uma seção: o número de partida da armadilha
+    do Family History."""
+
+    def test_fraction_of_the_top_k_from_the_section(self):
+        sections = ["Family History"] * 8 + ["Social History", "Past Medical History"]
+
+        self.assertAlmostEqual(section_fraction(sections, "Family History", 10), 0.8)
+        self.assertAlmostEqual(section_fraction(sections, "Social History", 10), 0.1)
+
+    def test_neighbors_past_k_do_not_count(self):
+        sections = ["Discharge Diagnosis", "Family History", "Family History"]
+
+        self.assertEqual(section_fraction(sections, "Family History", 1), 0.0)
+
+    def test_section_name_must_match_exactly(self):
+        self.assertEqual(section_fraction(["Family History"], "family history", 1), 0.0)
+
+    def test_fewer_neighbors_than_k_is_refused(self):
+        with self.assertRaises(ValueError):
+            section_fraction(["Family History"], "Family History", 10)
 
 
 if __name__ == "__main__":
