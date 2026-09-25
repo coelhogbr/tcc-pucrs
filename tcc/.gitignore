@@ -1,4 +1,4 @@
-# python
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -7,22 +7,27 @@ venv/
 .pytest_cache/
 .ruff_cache/
 
-# env e segredos
+# Env e segredos
 .env
+.env.local
 *.key
 
-# dataset bruto MIMIC (dados sensíveis)
+# Dataset bruto MIMIC (dados sensíveis, ~12 GB — nunca commitar)
 dataset/
 
-# artefatos locais
+# Artefatos locais
 data/
 *.parquet
 *.jsonl
 *.bin
 embeddings_cache/
 
-# docker / mongo
+# Docker / Mongo
 .mongodb/
 
 # IDE
 .vscode/
+.idea/
+*.swp
+.DS_Store
+.run/
