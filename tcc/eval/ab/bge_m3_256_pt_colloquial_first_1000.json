@@ -1,0 +1,368 @@
+{
+  "config": {
+    "arm": "bge-m3@256",
+    "embedding_model": "BAAI/bge-m3",
+    "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "window": 256,
+    "field": "embedding_bge_m3_256",
+    "index": "vector_bge_m3_256",
+    "gold": "eval/gold_set_pt_colloquial.json",
+    "cut": {
+      "name": "first-1000",
+      "notes": 1000,
+      "note_ids_sha256": "sha256:ccdd62ceead62824636e42040315d3cf9d99b997b51ac698ebe199d52995ddb3",
+      "source": "discharge.csv.gz, primeiras 1000 linhas (ordem da ingestão)"
+    },
+    "pool": 50,
+    "exact": true,
+    "num_candidates": null,
+    "k_values": [
+      1,
+      3,
+      5,
+      10
+    ]
+  },
+  "searchable": {
+    "sections": 10015,
+    "notes": 999
+  },
+  "reproduction": null,
+  "aggregate": {
+    "n_queries": 12,
+    "mean_recall_at_k": {
+      "1": 0.4166666666666667,
+      "3": 0.4166666666666667,
+      "5": 0.4166666666666667,
+      "10": 0.5
+    },
+    "mrr": 0.4385642414860681,
+    "elapsed_s": 14.42
+  },
+  "per_query": [
+    {
+      "id": "q01",
+      "query": "pessoa com hemofilia que levou um tombo e ficou com sangue acumulado no músculo do lado direito da cintura",
+      "relevant": [
+        "10000248-DS-10"
+      ],
+      "first_relevant_rank": 38,
+      "reciprocal_rank": 0.0263,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10023486-DS-5",
+        "10017285-DS-3",
+        "10026165-DS-15",
+        "10013097-DS-5",
+        "10019634-DS-19",
+        "10009614-DS-8",
+        "10010993-DS-18",
+        "10027100-DS-23",
+        "10023669-DS-6",
+        "10013419-DS-12"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "a ferida da cirurgia na cabeça abriu e deixou o metal aparecendo, tiveram que tirar o metal e fazer enxerto de pele",
+      "relevant": [
+        "10001186-DS-9"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001186-DS-9",
+        "10001186-DS-10",
+        "10000764-DS-11",
+        "10021666-DS-21",
+        "10001186-DS-8",
+        "10023669-DS-6",
+        "10010066-DS-6",
+        "10024451-DS-21",
+        "10021487-DS-22",
+        "10005866-DS-15"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "infecção no sangue e bolsa de pus na barriga depois da operação de câncer de bexiga",
+      "relevant": [
+        "10001401-DS-18"
+      ],
+      "first_relevant_rank": 8,
+      "reciprocal_rank": 0.125,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10023864-DS-21",
+        "10003400-DS-17",
+        "10019003-DS-16",
+        "10003400-DS-14",
+        "10004606-DS-22",
+        "10018081-DS-17",
+        "10010399-DS-9",
+        "10001401-DS-18",
+        "10022373-DS-6",
+        "10005024-DS-4"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "fala enrolada que passou sozinha e não era derrame, com vitamina B12 baixa",
+      "relevant": [
+        "10001667-DS-10"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001667-DS-10",
+        "10012942-DS-11",
+        "10003299-DS-4",
+        "10013310-DS-17",
+        "10011365-DS-13",
+        "10026061-DS-8",
+        "10003502-DS-3",
+        "10003502-DS-4",
+        "10023708-DS-21",
+        "10000935-DS-19"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "diabético que usa insulina, com uma ferida no pé que não sara, e que teve uma crise de açúcar alto no sangue",
+      "relevant": [
+        "10002013-DS-12"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10013502-DS-21",
+        "10015860-DS-17",
+        "10015860-DS-18",
+        "10013502-DS-19",
+        "10015860-DS-20",
+        "10029644-DS-18",
+        "10015860-DS-19",
+        "10015860-DS-16",
+        "10002013-DS-13",
+        "10005749-DS-17"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "ataque cardíaco em alguém que talvez tenha câncer de pulmão",
+      "relevant": [
+        "10002155-DS-8"
+      ],
+      "first_relevant_rank": 17,
+      "reciprocal_rank": 0.0588,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10009142-DS-4",
+        "10005991-DS-13",
+        "10026161-DS-7",
+        "10001884-DS-35",
+        "10001884-DS-37",
+        "10001884-DS-38",
+        "10001884-DS-36",
+        "10005991-DS-14",
+        "10024913-DS-21",
+        "10018862-DS-19"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "câncer de estômago já espalhado, em fase 4, e o canal da urina estreitado",
+      "relevant": [
+        "10001919-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001919-DS-20",
+        "10003400-DS-17",
+        "10013724-DS-18",
+        "10002155-DS-10",
+        "10021930-DS-13",
+        "10006029-DS-18",
+        "10006029-DS-17",
+        "10006029-DS-16",
+        "10006029-DS-15",
+        "10021919-DS-15"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "diarreia por bactéria no intestino que virou infecção generalizada, e água no pulmão que precisou de um dreno",
+      "relevant": [
+        "10002428-DS-16"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10017531-DS-20",
+        "10012292-DS-9",
+        "10017302-DS-9",
+        "10007977-DS-10",
+        "10012292-DS-10",
+        "10029484-DS-12",
+        "10029776-DS-6",
+        "10029874-DS-17",
+        "10002428-DS-18",
+        "10027445-DS-4"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "coágulo no pulmão junto com uma veia inflamada na perna",
+      "relevant": [
+        "10002221-DS-8"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10019957-DS-18",
+        "10015272-DS-9",
+        "10002760-DS-9",
+        "10002769-DS-16",
+        "10002769-DS-15",
+        "10025647-DS-29",
+        "10012438-DS-16",
+        "10002013-DS-7",
+        "10015320-DS-8",
+        "10027445-DS-5"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "dificuldade para engolir e sensação de algo entalado na garganta por causa do refluxo",
+      "relevant": [
+        "10000117-DS-21"
+      ],
+      "first_relevant_rank": 19,
+      "reciprocal_rank": 0.0526,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10003299-DS-9",
+        "10014354-DS-23",
+        "10022037-DS-22",
+        "10021927-DS-24",
+        "10011365-DS-14",
+        "10024170-DS-12",
+        "10005368-DS-9",
+        "10018862-DS-23",
+        "10018852-DS-17",
+        "10012292-DS-9"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "fraqueza e enjoo por causa de um câncer espalhado que ninguém sabe onde começou",
+      "relevant": [
+        "10000935-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10000935-DS-20",
+        "10015568-DS-19",
+        "10000935-DS-21",
+        "10008647-DS-18",
+        "10019517-DS-19",
+        "10030487-DS-15",
+        "10030487-DS-16",
+        "10014234-DS-5",
+        "10014765-DS-9",
+        "10025862-DS-8"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "diverticulite que sempre volta, com o corte da cirurgia infeccionado e febre depois da operação",
+      "relevant": [
+        "10001338-DS-6"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001338-DS-6",
+        "10021927-DS-29",
+        "10001338-DS-7",
+        "10023374-DS-12",
+        "10026011-DS-4",
+        "10020852-DS-21",
+        "10018081-DS-17",
+        "10001338-DS-8",
+        "10005605-DS-22",
+        "10005605-DS-21"
+      ]
+    }
+  ]
+}
