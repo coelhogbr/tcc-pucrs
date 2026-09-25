@@ -5,8 +5,8 @@
     "source_gold_set": "eval/gold_set.json — ids e relevant_note_ids herdados sem alteracao; rationale diz qual termo leigo cobre qual achado da nota",
     "language": "pt-BR",
     "register": "coloquial — vocabulario de leigo (ataque cardiaco, coagulo no pulmao, fala enrolada, canal da urina), sem siglas nem nomes de microrganismos; termos que o leigo de fato conhece (hemofilia, diverticulite, refluxo, insulina) sao mantidos",
-    "produced_by": "Claude (Anthropic, rota permitida pela ADR-0001), lendo Chief Complaint, Major Surgical or Invasive Procedure, Discharge Diagnosis e trechos do HPI de cada nota-alvo. Cada consulta cobre os mesmos achados da consulta em ingles, trocando cada termo tecnico pelo que um paciente ou familiar diria; nenhum trecho da nota e reproduzido.",
-    "reviewed_by": "pendente — revisao do pesquisador (Gabriel Coelho) registrada em .scratch/embedding-bge-m3/issues/06-gold-set-em-portugues.md; nenhum numero do A/B antes dela"
+    "produced_by": "Redigidas lendo Chief Complaint, Major Surgical or Invasive Procedure, Discharge Diagnosis e trechos do HPI de cada nota-alvo. Cada consulta cobre os mesmos achados da consulta em ingles, trocando cada termo tecnico pelo que um paciente ou familiar diria; nenhum trecho da nota e reproduzido.",
+    "reviewed_by": "pesquisador (Gabriel Coelho), 2026-09-25 — 24 consultas aprovadas sem alteracao, antes de qualquer numero do A/B; revisao registrada em .scratch/embedding-bge-m3/issues/06-gold-set-em-portugues.md"
   },
   "queries": [
     {
