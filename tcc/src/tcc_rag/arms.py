@@ -119,9 +119,15 @@ def get_arm(name: str) -> Arm:
         raise KeyError(f"Braço desconhecido: {name!r}. Válidos: {', '.join(ARM_NAMES)}.") from None
 
 
+# O braço que a interface usa quando nada é configurado. A troca do MiniLM
+# dependeu de medir memória e latência no notebook (ticket 09; os números estão
+# em eval/serving/). Voltar ao MiniLM é EMBEDDING_ARM=MiniLM@256, sem código.
+DEFAULT_ARM = BGE_M3_8192
+
+
 def resolve_arm(name: str | None, environ: Mapping[str, str] = os.environ) -> Arm:
-    """O braço pedido na linha de comando; senão o da configuração; senão o legado."""
-    return get_arm(name or environ.get(ARM_ENV) or LEGACY.name)
+    """O braço pedido na linha de comando; senão o da configuração; senão o padrão."""
+    return get_arm(name or environ.get(ARM_ENV) or DEFAULT_ARM.name)
 
 
 def add_arm_argument(parser: argparse.ArgumentParser) -> None:
@@ -131,7 +137,7 @@ def add_arm_argument(parser: argparse.ArgumentParser) -> None:
         "--arm",
         choices=ARM_NAMES,
         default=None,
-        help=f"Braço de embedding (default: ${ARM_ENV} ou '{LEGACY.name}').",
+        help=f"Braço de embedding (default: ${ARM_ENV} ou '{DEFAULT_ARM.name}').",
     )
 
 

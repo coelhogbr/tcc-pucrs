@@ -298,6 +298,18 @@ def main() -> int:
     RagHandler.llm = llm
     RagHandler.args = args
 
+    # Aquecimento antes de abrir a porta: com o bge-m3 em CPU e o notebook sob
+    # pressão de memória, a primeira busca relê pesos e índice do disco e já
+    # levou mais de um minuto (ticket 09). O run.sh espera o /health, então
+    # quem paga é a subida, não a primeira pergunta.
+    t0 = time.perf_counter()
+    try:
+        retrieve(coll=RagHandler.coll, query="warm-up", embedder=RagHandler.embedder, arm=arm,
+                 k=1, num_candidates=args.num_candidates)
+        print(f"[*] Aquecimento: embedder e indice {arm.index} em {time.perf_counter() - t0:.1f} s")
+    except Exception as exc:  # noqa: BLE001 — a falha real aparece na primeira pergunta
+        print(f"[!] Aquecimento falhou ({exc}); a primeira pergunta paga o carregamento.")
+
     server = ThreadingHTTPServer((args.host, args.port), RagHandler)
     print(f"[*] LLM: {llm.name} / {llm.model}")
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")

@@ -4,7 +4,7 @@ Uso:
     python scripts/create_vector_index.py [--arm NOME] [--drop] [--wait]
 
 Campo, nome do indice e dimensao vem do registro de bracos (`tcc_rag.arms`);
-sem `--arm`, vale `EMBEDDING_ARM` ou o braco legado.
+sem `--arm`, vale `EMBEDDING_ARM` ou o braco padrao (bge-m3@8192).
 
 Notas:
 - O Atlas Local (mongodb-atlas-local) implementa createSearchIndex via mongot.
