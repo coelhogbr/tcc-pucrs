@@ -18,6 +18,13 @@ os resumos de todas por braço, por idioma e por política de recuperação
 (`tcc_rag.policy`). O julgamento pertence à consulta e à seção, não à
 política: um vizinho julgado numa política vale nas outras (`merge_neighbors`).
 
+Cada consulta é sobre o paciente ou sobre a família (`about`). Na consulta
+sobre o paciente, um vizinho de Family History fala de familiar e nunca é
+acerto; na consulta sobre a família, ele é justamente a resposta. Os dois tipos
+medem os dois lados da armadilha — quanto Family History atrapalha quem
+pergunta pelo paciente e quanto tirá-la custaria a quem pergunta pela
+família —, e o relatório nunca os mistura numa média.
+
 Módulo puro: sem Mongo, sem torch.
 """
 
@@ -38,6 +45,12 @@ VERDICTS: tuple[str, ...] = (RELEVANT, NOT_RELEVANT)
 _VERDICT_LABELS = {RELEVANT: "acerto", NOT_RELEVANT: "erro"}
 
 LANGUAGES: tuple[str, ...] = ("pt", "en")
+
+PATIENT = "patient"
+FAMILY = "family"
+ABOUT: tuple[str, ...] = (PATIENT, FAMILY)
+_ABOUT_LABELS = {PATIENT: "paciente", FAMILY: "família"}
+_ABOUT_HEADINGS = {PATIENT: "o paciente", FAMILY: "a família"}
 _QUERY_FIELDS: dict[str, str] = {
     "id": "id",
     "title": "título",
@@ -49,21 +62,22 @@ _QUERY_FIELDS: dict[str, str] = {
 
 @dataclass(frozen=True)
 class JudgedQuery:
-    """Uma consulta do conjunto julgado: o texto buscado, o idioma e o critério
-    de acerto escrito antes de julgar."""
+    """Uma consulta do conjunto julgado: o texto buscado, o idioma, de quem ela
+    pergunta (`about`) e o critério de acerto escrito antes de julgar."""
 
     id: str
     title: str
     query: str
     language: str
+    about: str
     condition: str
     criterion: str
 
 
 def load_query_set(data: dict) -> list[JudgedQuery]:
     """As consultas do conjunto, na ordem do arquivo. Recusa conjunto vazio, id
-    repetido, idioma fora de `LANGUAGES` e campo em branco — um critério em
-    branco deixa o veredito a gosto de quem julga."""
+    repetido, idioma fora de `LANGUAGES`, `about` fora de `ABOUT` e campo em
+    branco — um critério em branco deixa o veredito a gosto de quem julga."""
     entries = data.get("queries", [])
     if not entries:
         raise ValueError("Conjunto de consultas vazio.")
@@ -78,9 +92,15 @@ def load_query_set(data: dict) -> list[JudgedQuery]:
             raise ValueError(
                 f"Consulta {entry['id']}: idioma {entry.get('language')!r}, esperado um de {LANGUAGES}."
             )
+        _check_about(f"Consulta {entry['id']}", entry.get("about"))
         seen.add(entry["id"])
-        queries.append(JudgedQuery(**{key: entry[key] for key in (*_QUERY_FIELDS, "language")}))
+        queries.append(JudgedQuery(**{key: entry[key] for key in (*_QUERY_FIELDS, "language", "about")}))
     return queries
+
+
+def _check_about(where: str, about: object) -> None:
+    if about not in ABOUT:
+        raise ValueError(f"{where}: about {about!r}, esperado um de {ABOUT}.")
 
 
 def patient_of(note_id: str) -> str:
@@ -105,7 +125,7 @@ class ArmSummary:
         return self.patients / self.k
 
 
-def _validate_neighbors(arm: str, neighbors: list[dict], k: int) -> None:
+def _validate_neighbors(arm: str, neighbors: list[dict], k: int, about: str) -> None:
     if len(neighbors) < k:
         raise ValueError(f"{arm}: {len(neighbors)} vizinhos julgados para K={k}.")
     for position, n in enumerate(neighbors, start=1):
@@ -117,15 +137,21 @@ def _validate_neighbors(arm: str, neighbors: list[dict], k: int) -> None:
         if not str(n.get("reason", "")).strip():
             raise ValueError(f"{where}: veredito sem motivo.")
         # Family History fala de um familiar: nunca é o paciente, mesmo que a
-        # nota traga a amputação do paciente em outra seção.
-        if n["section"] == FAMILY_HISTORY and n["verdict"] == RELEVANT:
-            raise ValueError(f"{where}: vizinho de {FAMILY_HISTORY} julgado relevante.")
+        # nota traga a amputação do paciente em outra seção. Na consulta sobre
+        # a família, é a resposta.
+        if about == PATIENT and n["section"] == FAMILY_HISTORY and n["verdict"] == RELEVANT:
+            raise ValueError(
+                f"{where}: vizinho de {FAMILY_HISTORY} julgado relevante numa consulta sobre o paciente."
+            )
 
 
 def summarize(judged: dict, k: int = DEFAULT_K) -> list[ArmSummary]:
     """Um resumo por braço, na ordem de `ARM_NAMES`. Recusa arquivo incompleto:
-    braço faltando ou repetido, vizinho sem veredito ou sem motivo, rank fora
-    de ordem, Family History julgado relevante."""
+    `about` fora de `ABOUT`, braço faltando ou repetido, vizinho sem veredito
+    ou sem motivo, rank fora de ordem, Family History julgado relevante numa
+    consulta sobre o paciente."""
+    about = judged.get("about")
+    _check_about("Arquivo de julgamentos", about)
     by_arm: dict[str, list[dict]] = {}
     for entry in judged["arms"]:
         if entry["arm"] in by_arm:
@@ -141,7 +167,7 @@ def summarize(judged: dict, k: int = DEFAULT_K) -> list[ArmSummary]:
     summaries = []
     for arm in ARM_NAMES:
         neighbors = by_arm[arm]
-        _validate_neighbors(arm, neighbors, k)
+        _validate_neighbors(arm, neighbors, k, about)
         verdicts = [n["verdict"] == RELEVANT for n in neighbors]
         sections = [n["section"] for n in neighbors]
         precision = precision_at_k(verdicts, k)
@@ -236,6 +262,7 @@ def render_markdown(judged: dict, summaries: list[ArmSummary]) -> str:
         f"**Consulta:** \"{judged['query']}\"",
         "",
     ]
+    lines += [f"**Sobre:** {_ABOUT_HEADINGS[judged['about']]}", ""]
     if judged.get("criterion"):
         lines += [f"**Critério:** {judged['criterion']}", ""]
     if judged.get("search"):
@@ -277,12 +304,14 @@ def render_markdown(judged: dict, summaries: list[ArmSummary]) -> str:
 def render_trap_report(
     queries: list[JudgedQuery], per_policy: dict[str, dict[str, list[ArmSummary]]]
 ) -> str:
-    """O relatório da armadilha do Family History: por braço e por recorte
-    (todas as consultas e as de cada idioma), as políticas lado a lado, com a
-    precisão@k, a fração de Family History e a fração de pacientes distintos
-    médias; depois, uma linha por consulta e política. `per_policy` vai do nome
-    da política aos resumos de cada consulta, na ordem em que as políticas
-    devem aparecer. Recusa consulta sem julgamento em alguma política."""
+    """O relatório da armadilha do Family History: primeiro as consultas sobre
+    o paciente, depois as sobre a família, cada tipo com a sua tabela — por
+    braço e por recorte (todas as consultas do tipo e as de cada idioma), as
+    políticas lado a lado, com a precisão@k, a fração de Family History e a
+    fração de pacientes distintos médias. Depois, uma linha por consulta e
+    política. `per_policy` vai do nome da política aos resumos de cada
+    consulta, na ordem em que as políticas devem aparecer. Recusa consulta sem
+    julgamento em alguma política."""
     if not per_policy:
         raise ValueError("Nenhuma política para relatar.")
     for policy, per_query in per_policy.items():
@@ -292,53 +321,73 @@ def render_trap_report(
     first = next(iter(per_policy.values()))
     k = first[queries[0].id][0].k
 
-    groups = [("todas", queries)] + [
-        (lang, [q for q in queries if q.language == lang]) for lang in LANGUAGES
-    ]
-    rows: dict[str, list[str]] = {arm: [] for arm in ARM_NAMES}
-    for label, group in groups:
-        if not group:
-            continue
-        for policy, per_query in per_policy.items():
-            for a in aggregate([per_query[q.id] for q in group]):
-                rows[a.arm].append(
-                    f"| {a.arm} | {label} | {policy} | {a.queries} | {_num(a.mean_precision)} | "
-                    f"{a.relevant}/{a.neighbors} | {_num(a.mean_section_fraction)} | "
-                    f"{a.from_section}/{a.neighbors} | {_num(a.mean_patient_fraction)} |"
-                )
-
     lines = [
         f"# A armadilha do {FAMILY_HISTORY}: consultas julgadas",
         "",
         "Gerado por `scripts/judged_query.py trap` a partir dos arquivos de julgamentos desta pasta.",
         "",
-        f"Cada consulta pergunta por uma condição do **paciente** que tem correlato comum em "
-        f"{FAMILY_HISTORY}. Um vizinho de {FAMILY_HISTORY} fala de familiar e conta como erro.",
+        f"Uma consulta sobre o **paciente** pergunta por uma condição dele que tem correlato comum em "
+        f"{FAMILY_HISTORY}: ali um vizinho de {FAMILY_HISTORY} fala de familiar e conta como erro.",
         "",
+    ]
+    if any(q.about == FAMILY for q in queries):
+        lines += [
+            f"Uma consulta sobre a **família** pergunta pela mesma condição num familiar: ali "
+            f"{FAMILY_HISTORY} é a resposta, e uma seção sobre o próprio paciente conta como erro. "
+            "Os dois tipos nunca entram na mesma média.",
+            "",
+        ]
+    lines += [
         f"Políticas de recuperação: {', '.join(per_policy)}. A fração de pacientes distintos é "
         f"quantos pacientes diferentes há entre os {k} vizinhos, sobre {k}.",
-        "",
-        "## Por braço e política (média por consulta)",
-        "",
-        f"| braço | recorte | política | consultas | precisão@{k} | acertos | "
-        f"fração de {FAMILY_HISTORY} | de {FAMILY_HISTORY} | pacientes distintos |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for arm in ARM_NAMES:
-        lines += rows[arm]
+
+    for about in ABOUT:
+        of_kind = [q for q in queries if q.about == about]
+        if not of_kind:
+            continue
+        lines += [
+            "",
+            f"## Consultas sobre {_ABOUT_HEADINGS[about]}: por braço e política (média por consulta)",
+            "",
+            f"| braço | recorte | política | consultas | precisão@{k} | acertos | "
+            f"fração de {FAMILY_HISTORY} | de {FAMILY_HISTORY} | pacientes distintos |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        groups = [("todas", of_kind)] + [
+            (lang, [q for q in of_kind if q.language == lang]) for lang in LANGUAGES
+        ]
+        rows: dict[str, list[str]] = {arm: [] for arm in ARM_NAMES}
+        for label, group in groups:
+            if not group:
+                continue
+            for policy, per_query in per_policy.items():
+                for a in aggregate([per_query[q.id] for q in group]):
+                    rows[a.arm].append(
+                        f"| {a.arm} | {label} | {policy} | {a.queries} | {_num(a.mean_precision)} | "
+                        f"{a.relevant}/{a.neighbors} | {_num(a.mean_section_fraction)} | "
+                        f"{a.from_section}/{a.neighbors} | {_num(a.mean_patient_fraction)} |"
+                    )
+        for arm in ARM_NAMES:
+            lines += rows[arm]
+
     lines += [
         "",
         f"## Por consulta (precisão@{k} · fração de {FAMILY_HISTORY} · pacientes distintos)",
         "",
-        "| consulta | idioma | política | " + " | ".join(ARM_NAMES) + " |",
-        "|---|---|---|" + "---:|" * len(ARM_NAMES),
+        "| consulta | sobre | idioma | política | " + " | ".join(ARM_NAMES) + " |",
+        "|---|---|---|---|" + "---:|" * len(ARM_NAMES),
     ]
-    for q in queries:
+    for q in sorted(queries, key=lambda q: ABOUT.index(q.about)):
         for policy, per_query in per_policy.items():
             by_arm = {s.arm: s for s in per_query[q.id]}
             cells = [
                 f"{_num(s.precision)} · {_num(s.section_fraction)} · {_num(s.patient_fraction)}"
                 for s in (by_arm[arm] for arm in ARM_NAMES)
             ]
-            lines.append(f"| {_cell(q.query)} | {q.language} | {policy} | " + " | ".join(cells) + " |")
+            lines.append(
+                f"| {_cell(q.query)} | {_ABOUT_LABELS[q.about]} | {q.language} | {policy} | "
+                + " | ".join(cells)
+                + " |"
+            )
     return "\n".join(lines) + "\n"

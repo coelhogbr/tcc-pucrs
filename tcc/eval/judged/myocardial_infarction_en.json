@@ -2,6 +2,7 @@
   "title": "paciente que teve infarto (inglês)",
   "query": "patient who had a myocardial infarction",
   "language": "en",
+  "about": "patient",
   "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
   "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
   "policy": "baseline",

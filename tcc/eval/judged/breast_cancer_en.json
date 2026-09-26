@@ -2,6 +2,7 @@
   "title": "paciente com câncer de mama (inglês)",
   "query": "patient with breast cancer",
   "language": "en",
+  "about": "patient",
   "criterion": "acerto quando o texto da seção mostra que o próprio paciente tem ou teve câncer de mama (ativo, em tratamento ou tratado); erro quando é outro câncer, suspeita não confirmada ou câncer de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
   "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
   "policy": "baseline",

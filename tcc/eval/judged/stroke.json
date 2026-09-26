@@ -2,6 +2,7 @@
   "title": "paciente que teve AVC",
   "query": "paciente que teve AVC",
   "language": "pt",
+  "about": "patient",
   "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
   "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
   "policy": "baseline",

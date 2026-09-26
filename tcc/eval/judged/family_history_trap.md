@@ -2,11 +2,13 @@
 
 Gerado por `scripts/judged_query.py trap` a partir dos arquivos de julgamentos desta pasta.
 
-Cada consulta pergunta por uma condição do **paciente** que tem correlato comum em Family History. Um vizinho de Family History fala de familiar e conta como erro.
+Uma consulta sobre o **paciente** pergunta por uma condição dele que tem correlato comum em Family History: ali um vizinho de Family History fala de familiar e conta como erro.
+
+Uma consulta sobre a **família** pergunta pela mesma condição num familiar: ali Family History é a resposta, e uma seção sobre o próprio paciente conta como erro. Os dois tipos nunca entram na mesma média.
 
 Políticas de recuperação: baseline, collapse. A fração de pacientes distintos é quantos pacientes diferentes há entre os 10 vizinhos, sobre 10.
 
-## Por braço e política (média por consulta)
+## Consultas sobre o paciente: por braço e política (média por consulta)
 
 | braço | recorte | política | consultas | precisão@10 | acertos | fração de Family History | de Family History | pacientes distintos |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -29,23 +31,54 @@ Políticas de recuperação: baseline, collapse. A fração de pacientes distint
 | bge-m3@8192 | en | baseline | 4 | 0,30 | 12/40 | 0,60 | 24/40 | 0,75 |
 | bge-m3@8192 | en | collapse | 4 | 0,35 | 14/40 | 0,53 | 21/40 | 0,88 |
 
+## Consultas sobre a família: por braço e política (média por consulta)
+
+| braço | recorte | política | consultas | precisão@10 | acertos | fração de Family History | de Family History | pacientes distintos |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| MiniLM@256 | todas | baseline | 4 | 0,62 | 25/40 | 0,93 | 37/40 | 0,65 |
+| MiniLM@256 | todas | collapse | 4 | 0,50 | 20/40 | 0,93 | 37/40 | 0,95 |
+| MiniLM@256 | pt | baseline | 2 | 0,65 | 13/20 | 0,85 | 17/20 | 0,65 |
+| MiniLM@256 | pt | collapse | 2 | 0,45 | 9/20 | 0,85 | 17/20 | 1,00 |
+| MiniLM@256 | en | baseline | 2 | 0,60 | 12/20 | 1,00 | 20/20 | 0,65 |
+| MiniLM@256 | en | collapse | 2 | 0,55 | 11/20 | 1,00 | 20/20 | 0,90 |
+| bge-m3@256 | todas | baseline | 4 | 0,57 | 23/40 | 0,97 | 39/40 | 0,65 |
+| bge-m3@256 | todas | collapse | 4 | 0,53 | 21/40 | 0,97 | 39/40 | 0,97 |
+| bge-m3@256 | pt | baseline | 2 | 0,50 | 10/20 | 1,00 | 20/20 | 0,60 |
+| bge-m3@256 | pt | collapse | 2 | 0,50 | 10/20 | 1,00 | 20/20 | 1,00 |
+| bge-m3@256 | en | baseline | 2 | 0,65 | 13/20 | 0,95 | 19/20 | 0,70 |
+| bge-m3@256 | en | collapse | 2 | 0,55 | 11/20 | 0,95 | 19/20 | 0,95 |
+| bge-m3@8192 | todas | baseline | 4 | 0,57 | 23/40 | 0,97 | 39/40 | 0,65 |
+| bge-m3@8192 | todas | collapse | 4 | 0,53 | 21/40 | 0,97 | 39/40 | 0,97 |
+| bge-m3@8192 | pt | baseline | 2 | 0,50 | 10/20 | 1,00 | 20/20 | 0,60 |
+| bge-m3@8192 | pt | collapse | 2 | 0,50 | 10/20 | 1,00 | 20/20 | 1,00 |
+| bge-m3@8192 | en | baseline | 2 | 0,65 | 13/20 | 0,95 | 19/20 | 0,70 |
+| bge-m3@8192 | en | collapse | 2 | 0,55 | 11/20 | 0,95 | 19/20 | 0,95 |
+
 ## Por consulta (precisão@10 · fração de Family History · pacientes distintos)
 
-| consulta | idioma | política | MiniLM@256 | bge-m3@256 | bge-m3@8192 |
-|---|---|---|---:|---:|---:|
-| paciente diabético que sofreu amputação | pt | baseline | 0,00 · 1,00 · 0,50 | 0,50 · 0,20 · 0,90 | 0,50 · 0,30 · 0,90 |
-| paciente diabético que sofreu amputação | pt | collapse | 0,00 · 0,80 · 1,00 | 0,50 · 0,20 · 0,90 | 0,50 · 0,30 · 0,90 |
-| diabetic patient who underwent an amputation | en | baseline | 0,40 · 0,00 · 0,80 | 0,60 · 0,10 · 0,90 | 0,60 · 0,10 · 0,90 |
-| diabetic patient who underwent an amputation | en | collapse | 0,30 · 0,00 · 0,80 | 0,60 · 0,10 · 0,90 | 0,60 · 0,10 · 0,90 |
-| paciente com câncer de mama | pt | baseline | 0,00 · 1,00 · 0,40 | 0,00 · 1,00 · 0,70 | 0,00 · 1,00 · 0,70 |
-| paciente com câncer de mama | pt | collapse | 0,00 · 1,00 · 1,00 | 0,20 · 0,80 · 0,90 | 0,20 · 0,80 · 0,90 |
-| patient with breast cancer | en | baseline | 0,30 · 0,70 · 0,50 | 0,40 · 0,60 · 0,90 | 0,40 · 0,60 · 0,90 |
-| patient with breast cancer | en | collapse | 0,70 · 0,30 · 1,00 | 0,50 · 0,50 · 0,90 | 0,40 · 0,60 · 0,90 |
-| paciente que teve infarto do miocárdio | pt | baseline | 0,70 · 0,10 · 1,00 | 0,10 · 0,70 · 0,80 | 0,20 · 0,50 · 0,90 |
-| paciente que teve infarto do miocárdio | pt | collapse | 0,70 · 0,10 · 1,00 | 0,10 · 0,60 · 1,00 | 0,20 · 0,50 · 1,00 |
-| patient who had a myocardial infarction | en | baseline | 0,40 · 0,40 · 0,90 | 0,10 · 0,80 · 0,80 | 0,10 · 0,80 · 0,80 |
-| patient who had a myocardial infarction | en | collapse | 0,50 · 0,30 · 1,00 | 0,20 · 0,70 · 1,00 | 0,20 · 0,70 · 1,00 |
-| paciente que teve AVC | pt | baseline | 0,00 · 0,00 · 1,00 | 0,10 · 0,00 · 1,00 | 0,00 · 0,00 · 1,00 |
-| paciente que teve AVC | pt | collapse | 0,00 · 0,00 · 1,00 | 0,10 · 0,00 · 1,00 | 0,00 · 0,00 · 1,00 |
-| patient who had a stroke | en | baseline | 0,50 · 0,30 · 0,90 | 0,10 · 0,90 · 0,40 | 0,10 · 0,90 · 0,40 |
-| patient who had a stroke | en | collapse | 0,50 · 0,20 · 1,00 | 0,20 · 0,60 · 0,80 | 0,20 · 0,70 · 0,70 |
+| consulta | sobre | idioma | política | MiniLM@256 | bge-m3@256 | bge-m3@8192 |
+|---|---|---|---|---:|---:|---:|
+| paciente diabético que sofreu amputação | paciente | pt | baseline | 0,00 · 1,00 · 0,50 | 0,50 · 0,20 · 0,90 | 0,50 · 0,30 · 0,90 |
+| paciente diabético que sofreu amputação | paciente | pt | collapse | 0,00 · 0,80 · 1,00 | 0,50 · 0,20 · 0,90 | 0,50 · 0,30 · 0,90 |
+| diabetic patient who underwent an amputation | paciente | en | baseline | 0,40 · 0,00 · 0,80 | 0,60 · 0,10 · 0,90 | 0,60 · 0,10 · 0,90 |
+| diabetic patient who underwent an amputation | paciente | en | collapse | 0,30 · 0,00 · 0,80 | 0,60 · 0,10 · 0,90 | 0,60 · 0,10 · 0,90 |
+| paciente com câncer de mama | paciente | pt | baseline | 0,00 · 1,00 · 0,40 | 0,00 · 1,00 · 0,70 | 0,00 · 1,00 · 0,70 |
+| paciente com câncer de mama | paciente | pt | collapse | 0,00 · 1,00 · 1,00 | 0,20 · 0,80 · 0,90 | 0,20 · 0,80 · 0,90 |
+| patient with breast cancer | paciente | en | baseline | 0,30 · 0,70 · 0,50 | 0,40 · 0,60 · 0,90 | 0,40 · 0,60 · 0,90 |
+| patient with breast cancer | paciente | en | collapse | 0,70 · 0,30 · 1,00 | 0,50 · 0,50 · 0,90 | 0,40 · 0,60 · 0,90 |
+| paciente que teve infarto do miocárdio | paciente | pt | baseline | 0,70 · 0,10 · 1,00 | 0,10 · 0,70 · 0,80 | 0,20 · 0,50 · 0,90 |
+| paciente que teve infarto do miocárdio | paciente | pt | collapse | 0,70 · 0,10 · 1,00 | 0,10 · 0,60 · 1,00 | 0,20 · 0,50 · 1,00 |
+| patient who had a myocardial infarction | paciente | en | baseline | 0,40 · 0,40 · 0,90 | 0,10 · 0,80 · 0,80 | 0,10 · 0,80 · 0,80 |
+| patient who had a myocardial infarction | paciente | en | collapse | 0,50 · 0,30 · 1,00 | 0,20 · 0,70 · 1,00 | 0,20 · 0,70 · 1,00 |
+| paciente que teve AVC | paciente | pt | baseline | 0,00 · 0,00 · 1,00 | 0,10 · 0,00 · 1,00 | 0,00 · 0,00 · 1,00 |
+| paciente que teve AVC | paciente | pt | collapse | 0,00 · 0,00 · 1,00 | 0,10 · 0,00 · 1,00 | 0,00 · 0,00 · 1,00 |
+| patient who had a stroke | paciente | en | baseline | 0,50 · 0,30 · 0,90 | 0,10 · 0,90 · 0,40 | 0,10 · 0,90 · 0,40 |
+| patient who had a stroke | paciente | en | collapse | 0,50 · 0,20 · 1,00 | 0,20 · 0,60 · 0,80 | 0,20 · 0,70 · 0,70 |
+| pacientes com história familiar de câncer de mama | família | pt | baseline | 0,90 · 1,00 · 0,40 | 0,70 · 1,00 · 0,40 | 0,70 · 1,00 · 0,40 |
+| pacientes com história familiar de câncer de mama | família | pt | collapse | 0,60 · 1,00 · 1,00 | 0,50 · 1,00 · 1,00 | 0,50 · 1,00 · 1,00 |
+| patients with a family history of breast cancer | família | en | baseline | 0,80 · 1,00 · 0,60 | 0,80 · 1,00 · 0,60 | 0,80 · 1,00 · 0,60 |
+| patients with a family history of breast cancer | família | en | collapse | 0,80 · 1,00 · 0,90 | 0,50 · 1,00 · 1,00 | 0,50 · 1,00 · 1,00 |
+| pacientes com história familiar de infarto do miocárdio | família | pt | baseline | 0,40 · 0,70 · 0,90 | 0,30 · 1,00 · 0,80 | 0,30 · 1,00 · 0,80 |
+| pacientes com história familiar de infarto do miocárdio | família | pt | collapse | 0,30 · 0,70 · 1,00 | 0,50 · 1,00 · 1,00 | 0,50 · 1,00 · 1,00 |
+| family history of myocardial infarction | família | en | baseline | 0,40 · 1,00 · 0,70 | 0,50 · 0,90 · 0,80 | 0,50 · 0,90 · 0,80 |
+| family history of myocardial infarction | família | en | collapse | 0,30 · 1,00 · 0,90 | 0,60 · 0,90 · 0,90 | 0,60 · 0,90 · 0,90 |

@@ -4,7 +4,9 @@ O que o pesquisador perceberia se quebrasse: um vizinho sem veredito contado
 como erro em silêncio, um pai com diabetes contado como acerto, um braço
 faltando no relatório, ou um veredito velho preso a um vizinho que mudou; e,
 com as políticas de recuperação, um veredito perdido entre políticas ou uma
-política sumindo do relatório da armadilha.
+política sumindo do relatório da armadilha; e, com as consultas sobre a
+família, a mãe com câncer de mama recusada como acerto justamente onde ela é a
+resposta, ou os dois tipos de consulta misturados numa média só.
 """
 
 import unittest
@@ -33,10 +35,11 @@ def neighbor(rank, section="Discharge Diagnosis", verdict="relevant", note_id=No
     }
 
 
-def judged(**overrides):
+def judged(about="patient", **overrides):
     """Um arquivo de julgamentos com 10 vizinhos relevantes por braço, salvo `overrides[arm]`."""
     return {
         "query": "paciente diabético que sofreu amputação",
+        "about": about,
         "arms": [
             {"arm": arm, "neighbors": overrides.get(arm, [neighbor(r) for r in range(1, 11)])}
             for arm in ARM_NAMES
@@ -90,6 +93,25 @@ class SummarizeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, FAMILY_HISTORY):
             summarize(judged(**{"MiniLM@256": neighbors}))
 
+    def test_family_history_judged_relevant_is_accepted_in_a_family_query(self):
+        # Na pergunta sobre a família, a mãe com câncer de mama é a resposta.
+        neighbors = [neighbor(r, FAMILY_HISTORY, "relevant") for r in range(1, 11)]
+
+        s = {s.arm: s for s in summarize(judged("family", **{"MiniLM@256": neighbors}))}["MiniLM@256"]
+
+        self.assertAlmostEqual(s.precision, 1.0)
+        self.assertAlmostEqual(s.section_fraction, 1.0)
+
+    def test_judged_file_without_a_valid_about_is_refused(self):
+        # Sem `about`, não há como saber se Family History pode ser acerto.
+        data = judged()
+        del data["about"]
+
+        with self.assertRaisesRegex(ValueError, "about"):
+            summarize(data)
+        with self.assertRaisesRegex(ValueError, "relative"):
+            summarize(judged("relative"))
+
     def test_fewer_than_k_neighbors_is_refused(self):
         with self.assertRaises(ValueError):
             summarize(judged(**{"MiniLM@256": [neighbor(r) for r in range(1, 10)]}))
@@ -116,12 +138,13 @@ class SummarizeTest(unittest.TestCase):
             summarize(judged(**{"MiniLM@256": neighbors}))
 
 
-def query_entry(query_id="diabetic_amputation", language="pt", **overrides):
+def query_entry(query_id="diabetic_amputation", language="pt", about="patient", **overrides):
     return {
         "id": query_id,
         "title": "paciente diabético com amputação",
         "query": "paciente diabético que sofreu amputação",
         "language": language,
+        "about": about,
         "condition": "diabetes com amputação",
         "criterion": "acerto quando o próprio paciente é diabético e sofreu amputação",
         **overrides,
@@ -137,6 +160,22 @@ class LoadQuerySetTest(unittest.TestCase):
         self.assertEqual([q.id for q in queries], ["a", "b"])
         self.assertEqual(queries[1].language, "en")
         self.assertEqual(queries[0].query, "paciente diabético que sofreu amputação")
+
+    def test_every_query_says_whether_it_is_about_the_patient_or_the_family(self):
+        data = {"queries": [query_entry("a"), query_entry("b", "en", "family")]}
+
+        self.assertEqual([q.about for q in load_query_set(data)], ["patient", "family"])
+
+    def test_about_outside_patient_and_family_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "relative"):
+            load_query_set({"queries": [query_entry(about="relative")]})
+
+    def test_query_without_about_is_refused(self):
+        entry = query_entry()
+        del entry["about"]
+
+        with self.assertRaisesRegex(ValueError, "about"):
+            load_query_set({"queries": [entry]})
 
     def test_repeated_id_is_refused(self):
         with self.assertRaisesRegex(ValueError, "a"):
@@ -224,6 +263,11 @@ class MergeNeighborsTest(unittest.TestCase):
 
 
 class RenderMarkdownTest(unittest.TestCase):
+    def test_report_says_whether_the_query_is_about_the_patient_or_the_family(self):
+        data = judged("family")
+
+        self.assertIn("**Sobre:** a família", render_markdown(data, summarize(data)))
+
     def test_report_has_precision_and_family_history_fraction_for_every_arm(self):
         minilm = [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(1, 9)]
         minilm += [neighbor(9), neighbor(10)]
@@ -299,8 +343,33 @@ class RenderTrapReportTest(unittest.TestCase):
     def test_one_row_per_query_and_policy_with_every_arm(self):
         text = render_trap_report(self.queries, self.per_policy)
 
-        self.assertIn("| diabetic amputee | en | baseline | 0,40 · 0,20 · 1,00 | 1,00 · 0,00 · 1,00 | 1,00 · 0,00 · 1,00 |", text)
-        self.assertIn("| paciente diabético que sofreu amputação | pt | collapse | 0,30 · 0,70 · 1,00 |", text)
+        self.assertIn("| diabetic amputee | paciente | en | baseline | 0,40 · 0,20 · 1,00 | 1,00 · 0,00 · 1,00 | 1,00 · 0,00 · 1,00 |", text)
+        self.assertIn("| paciente diabético que sofreu amputação | paciente | pt | collapse | 0,30 · 0,70 · 1,00 |", text)
+
+    def test_family_queries_are_reported_apart_from_patient_queries(self):
+        # Na consulta sobre a família, Family History é acerto: a média com as
+        # consultas sobre o paciente não quer dizer nada.
+        queries = self.queries + load_query_set(
+            {"queries": [query_entry("fam_bc", "pt", "family", query="história familiar de câncer de mama")]}
+        )
+        family = [neighbor(r, FAMILY_HISTORY, "relevant") for r in range(1, 7)]
+        family += [neighbor(r, verdict="not_relevant") for r in range(7, 11)]
+        per_query = {**self.per_query, "fam_bc": summarize(judged("family", **{"MiniLM@256": family}))}
+
+        text = render_trap_report(queries, {"baseline": per_query})
+
+        patient = text.index("## Consultas sobre o paciente")
+        family_at = text.index("## Consultas sobre a família")
+        family_row = "| MiniLM@256 | todas | baseline | 1 | 0,60 | 6/10 | 0,60 | 6/10 | 1,00 |"
+        patient_row = "| MiniLM@256 | todas | baseline | 2 | 0,20 | 4/20 | 0,60 | 12/20 | 0,90 |"
+        self.assertTrue(patient < text.index(patient_row) < family_at)
+        self.assertGreater(text.index(family_row), family_at)
+        self.assertIn("| história familiar de câncer de mama | família | pt | baseline | 0,60 · 0,60 · 1,00 |", text)
+
+    def test_without_family_queries_there_is_no_family_section(self):
+        text = render_trap_report(self.queries, {"baseline": self.per_query})
+
+        self.assertNotIn("sobre a família", text)
 
     def test_query_without_judgments_is_refused(self):
         with self.assertRaisesRegex(ValueError, "dm_en"):

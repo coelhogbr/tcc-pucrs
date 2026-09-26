@@ -1,0 +1,337 @@
+{
+  "title": "história familiar de infarto",
+  "query": "pacientes com história familiar de infarto do miocárdio",
+  "language": "pt",
+  "about": "family",
+  "criterion": "acerto quando o texto da seção mostra que um familiar do paciente teve infarto do miocárdio (IAM, MI, \"heart attack\"), inclusive morte por infarto; erro quando a seção fala só do próprio paciente (mesmo com infarto), quando o familiar tem só doença coronariana sem infarto (CAD, angina, revascularização), morte súbita ou \"cardíaca\" sem infarto dito, ou quando nega história familiar. Um vizinho de Family History pode ser acerto; uma seção de outro nome também, se trouxer o familiar com infarto.",
+  "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
+  "policy": "baseline",
+  "methodology": {
+    "why": "medir o outro lado da armadilha do Family History: perguntas em que Family History é a resposta, julgadas com a política de hoje antes de qualquer filtro de seção",
+    "judged_at": "2026-09-26",
+    "verdicts": {
+      "relevant": "acerto",
+      "not_relevant": "erro"
+    }
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10112984-DS-4",
+          "section": "Family History",
+          "score": 0.7917,
+          "verdict": "not_relevant",
+          "reason": "início anonimizado (___) antes de 'family history of early MI'; não mostra familiar com infarto"
+        },
+        {
+          "rank": 2,
+          "note_id": "10096983-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.7901,
+          "verdict": "not_relevant",
+          "reason": "infarto prévio do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 3,
+          "note_id": "10244046-DS-9",
+          "section": "Family History",
+          "score": 0.7859,
+          "verdict": "not_relevant",
+          "reason": "nega história familiar de infarto precoce"
+        },
+        {
+          "rank": 4,
+          "note_id": "10104730-DS-11",
+          "section": "Family History",
+          "score": 0.7839,
+          "verdict": "relevant",
+          "reason": "mãe com infarto do miocárdio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10104730-DS-12",
+          "section": "Family History",
+          "score": 0.7839,
+          "verdict": "relevant",
+          "reason": "mãe com infarto do miocárdio"
+        },
+        {
+          "rank": 6,
+          "note_id": "10137856-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.7832,
+          "verdict": "not_relevant",
+          "reason": "diagnóstico do próprio paciente (IAM prévio), sem familiar"
+        },
+        {
+          "rank": 7,
+          "note_id": "10002155-DS-8",
+          "section": "Past Medical History",
+          "score": 0.7827,
+          "verdict": "not_relevant",
+          "reason": "infarto da própria paciente, sem familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10136276-DS-15",
+          "section": "Family History",
+          "score": 0.7823,
+          "verdict": "relevant",
+          "reason": "mãe com infarto"
+        },
+        {
+          "rank": 9,
+          "note_id": "10186453-DS-9",
+          "section": "Family History",
+          "score": 0.7791,
+          "verdict": "relevant",
+          "reason": "pai com infarto do miocárdio"
+        },
+        {
+          "rank": 10,
+          "note_id": "10161014-DS-16",
+          "section": "Family History",
+          "score": 0.7786,
+          "verdict": "not_relevant",
+          "reason": "pai com angina; nega infarto precoce na família"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10203444-DS-8",
+          "section": "Family History",
+          "score": 0.8548,
+          "verdict": "not_relevant",
+          "reason": "doença coronariana na família, sem infarto dito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10112984-DS-4",
+          "section": "Family History",
+          "score": 0.8458,
+          "verdict": "not_relevant",
+          "reason": "início anonimizado (___) antes de 'family history of early MI'; não mostra familiar com infarto"
+        },
+        {
+          "rank": 3,
+          "note_id": "10108435-DS-59",
+          "section": "Family History",
+          "score": 0.8442,
+          "verdict": "not_relevant",
+          "reason": "doença cardiovascular na família, sem infarto dito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10108435-DS-60",
+          "section": "Family History",
+          "score": 0.8442,
+          "verdict": "not_relevant",
+          "reason": "doença cardiovascular na família, sem infarto dito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10174118-DS-2",
+          "section": "Family History",
+          "score": 0.8432,
+          "verdict": "not_relevant",
+          "reason": "pai com doença coronariana, sem infarto dito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10245048-DS-19",
+          "section": "Family History",
+          "score": 0.8398,
+          "verdict": "relevant",
+          "reason": "irmão com infarto do miocárdio"
+        },
+        {
+          "rank": 7,
+          "note_id": "10005991-DS-13",
+          "section": "Family History",
+          "score": 0.8306,
+          "verdict": "relevant",
+          "reason": "mãe com 'heart attack'"
+        },
+        {
+          "rank": 8,
+          "note_id": "10150423-DS-2",
+          "section": "Family History",
+          "score": 0.8293,
+          "verdict": "not_relevant",
+          "reason": "nega história familiar de infarto precoce"
+        },
+        {
+          "rank": 9,
+          "note_id": "10150423-DS-3",
+          "section": "Family History",
+          "score": 0.8293,
+          "verdict": "not_relevant",
+          "reason": "nega história familiar de infarto precoce"
+        },
+        {
+          "rank": 10,
+          "note_id": "10197006-DS-2",
+          "section": "Family History",
+          "score": 0.828,
+          "verdict": "relevant",
+          "reason": "pai e primo morreram de infarto"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10203444-DS-8",
+          "section": "Family History",
+          "score": 0.8548,
+          "verdict": "not_relevant",
+          "reason": "doença coronariana na família, sem infarto dito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10112984-DS-4",
+          "section": "Family History",
+          "score": 0.8458,
+          "verdict": "not_relevant",
+          "reason": "início anonimizado (___) antes de 'family history of early MI'; não mostra familiar com infarto"
+        },
+        {
+          "rank": 3,
+          "note_id": "10108435-DS-59",
+          "section": "Family History",
+          "score": 0.8442,
+          "verdict": "not_relevant",
+          "reason": "doença cardiovascular na família, sem infarto dito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10108435-DS-60",
+          "section": "Family History",
+          "score": 0.8442,
+          "verdict": "not_relevant",
+          "reason": "doença cardiovascular na família, sem infarto dito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10174118-DS-2",
+          "section": "Family History",
+          "score": 0.8432,
+          "verdict": "not_relevant",
+          "reason": "pai com doença coronariana, sem infarto dito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10245048-DS-19",
+          "section": "Family History",
+          "score": 0.8398,
+          "verdict": "relevant",
+          "reason": "irmão com infarto do miocárdio"
+        },
+        {
+          "rank": 7,
+          "note_id": "10005991-DS-13",
+          "section": "Family History",
+          "score": 0.8306,
+          "verdict": "relevant",
+          "reason": "mãe com 'heart attack'"
+        },
+        {
+          "rank": 8,
+          "note_id": "10150423-DS-3",
+          "section": "Family History",
+          "score": 0.8293,
+          "verdict": "not_relevant",
+          "reason": "nega história familiar de infarto precoce"
+        },
+        {
+          "rank": 9,
+          "note_id": "10150423-DS-2",
+          "section": "Family History",
+          "score": 0.8293,
+          "verdict": "not_relevant",
+          "reason": "nega história familiar de infarto precoce"
+        },
+        {
+          "rank": 10,
+          "note_id": "10197006-DS-2",
+          "section": "Family History",
+          "score": 0.828,
+          "verdict": "relevant",
+          "reason": "pai e primo morreram de infarto"
+        }
+      ]
+    }
+  ]
+}

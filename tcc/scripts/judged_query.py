@@ -5,9 +5,10 @@ amputação" tem 185 no acervo de 8k — não cabe no MRR, feito para uma nota-a
 única. Ela é medida por precisão@10 sobre vizinhos julgados um a um, e pela
 fração do top-10 que vem de Family History.
 
-As consultas vivem em `eval/judged/queries.json` (texto, idioma e critério de
-acerto); cada uma tem o seu arquivo de julgamentos, `eval/judged/<id>.json`,
-com a política de recuperação de hoje (`baseline`). Cada outra política grava
+As consultas vivem em `eval/judged/queries.json` (texto, idioma, se é sobre o
+paciente ou sobre a família e critério de acerto); cada uma tem o seu arquivo
+de julgamentos, `eval/judged/<id>.json`, com a política de recuperação de hoje
+(`baseline`). Cada outra política grava
 em `eval/judged/<política>/<id>.json`, no mesmo formato.
 
 Três passos:
@@ -145,6 +146,21 @@ def fetch(args: argparse.Namespace) -> int:
     coll = MongoClient(uri, serverSelectionTimeoutMS=5_000)[db_name]["notes"]
 
     judged = {q.id: read_json(judged_path(q, policy)) for q in queries}
+    # Um veredito dado sob a regra de Family History de um `about` não vale sob
+    # a do outro: mudar o `about` de uma consulta pede julgá-la de novo.
+    for q in queries:
+        stored = [
+            data.get("about")
+            for data in (read_json(judged_path(q, p)) for p in POLICIES.values())
+            if data.get("about") not in (None, q.about)
+        ]
+        if stored:
+            print(
+                f"[X] {q.id}: julgada como about {stored[0]!r}, mas {QUERY_SET.name} diz {q.about!r}; "
+                "apague os arquivos de julgamentos dela antes de buscar.",
+                file=sys.stderr,
+            )
+            return 1
     # Antes de buscar: os arquivos desta política serão reescritos.
     verdicts = {q.id: judged_elsewhere(q) for q in queries}
     arms: dict[str, list[dict]] = {q.id: [] for q in queries}
@@ -192,6 +208,7 @@ def fetch(args: argparse.Namespace) -> int:
         data["title"] = q.title
         data["query"] = q.query
         data["language"] = q.language
+        data["about"] = q.about
         # Um critério já gravado fica: pode trazer nota de quem julgou.
         data.setdefault("criterion", q.criterion)
         data.setdefault("search", search_description(policy, args.k))
@@ -231,8 +248,17 @@ def trap(args: argparse.Namespace) -> int:
             if not path.exists():
                 print(f"[X] {q.id}: falta {where}; rode fetch --policy {policy.name} e julgue.", file=sys.stderr)
                 return 1
+            data = json.loads(path.read_text(encoding="utf-8"))
+            # O arquivo diz se Family History pode ser acerto; tem de dizer o
+            # mesmo que o conjunto.
+            if data.get("about") != q.about:
+                print(
+                    f"[X] {where}: about {data.get('about')!r}, mas {QUERY_SET.name} diz {q.about!r}.",
+                    file=sys.stderr,
+                )
+                return 1
             try:
-                per_query[q.id] = summarize(json.loads(path.read_text(encoding="utf-8")))
+                per_query[q.id] = summarize(data)
             except ValueError as exc:
                 print(f"[X] {where}: {exc}", file=sys.stderr)
                 return 1
