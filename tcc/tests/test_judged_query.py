@@ -6,7 +6,9 @@ faltando no relatório, ou um veredito velho preso a um vizinho que mudou; e,
 com as políticas de recuperação, um veredito perdido entre políticas ou uma
 política sumindo do relatório da armadilha; e, com as consultas sobre a
 família, a mãe com câncer de mama recusada como acerto justamente onde ela é a
-resposta, ou os dois tipos de consulta misturados numa média só.
+resposta, ou os dois tipos de consulta misturados numa média só; e, com a regra
+de Family History, o custo de tirá-la de quem pergunta pela família sumindo do
+relatório.
 """
 
 import unittest
@@ -374,6 +376,48 @@ class RenderTrapReportTest(unittest.TestCase):
     def test_query_without_judgments_is_refused(self):
         with self.assertRaisesRegex(ValueError, "dm_en"):
             render_trap_report(self.queries, {"baseline": {"dm_pt": self.per_query["dm_pt"]}})
+
+    def family_rule_report(self, policies=("baseline", "collapse", "never", "subject")):
+        """Relatório com uma consulta sobre a família em que o MiniLM acerta 6 com
+        Family History, 1 sem ela (`never`) e 5 com a regra `auto` (`subject`)."""
+        queries = self.queries + load_query_set(
+            {"queries": [query_entry("fam_bc", "pt", "family", query="história familiar de câncer de mama")]}
+        )
+
+        def family(hits, section=FAMILY_HISTORY):
+            rows = [neighbor(r, section, "relevant") for r in range(1, hits + 1)]
+            return rows + [neighbor(r, verdict="not_relevant") for r in range(hits + 1, 11)]
+
+        by_policy = {
+            "baseline": family(6),
+            "collapse": family(6),
+            "never": family(1, section="Social History"),
+            "subject": family(5),
+        }
+        per_policy = {
+            name: {
+                "dm_pt": self.per_query["dm_pt"],
+                "dm_en": self.per_query["dm_en"],
+                "fam_bc": summarize(judged("family", **{"MiniLM@256": by_policy[name]})),
+            }
+            for name in policies
+        }
+        return render_trap_report(queries, per_policy)
+
+    def test_family_queries_show_what_never_costs_and_auto_recovers(self):
+        text = self.family_rule_report()
+
+        section = text.index(f"## Consultas sobre a família: custo de tirar {FAMILY_HISTORY}")
+        # precisão@10 com Family History (collapse), sem ela (never), com a
+        # regra auto (subject); custo = never − collapse; recuperado = subject − never.
+        row = "| MiniLM@256 | 0,60 | 0,10 | 0,50 | −0,50 | +0,40 |"
+        self.assertGreater(text.index(row), section)
+        self.assertIn("| bge-m3@8192 | 1,00 | 1,00 | 1,00 | +0,00 | +0,00 |", text)
+
+    def test_without_the_three_policies_there_is_no_cost_section(self):
+        text = self.family_rule_report(policies=("baseline", "collapse"))
+
+        self.assertNotIn("custo de tirar", text)
 
     def test_query_missing_in_one_policy_names_the_policy(self):
         per_policy = {**self.per_policy, "collapse": {"dm_pt": self.per_policy["collapse"]["dm_pt"]}}

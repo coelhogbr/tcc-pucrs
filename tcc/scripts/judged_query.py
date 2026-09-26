@@ -23,8 +23,9 @@ Três passos:
 
     #    Com --policy, busca com outra política de recuperação. O veredito de
     #    um vizinho já julgado na mesma consulta, em qualquer política e braço,
-    #    é aproveitado: só os vizinhos novos ficam sem veredito.
-    HF_HUB_OFFLINE=1 python scripts/judged_query.py fetch --policy collapse \\
+    #    é aproveitado: só os vizinhos novos ficam sem veredito. `never` e
+    #    `subject` colapsam e acrescentam a regra de Family History.
+    HF_HUB_OFFLINE=1 python scripts/judged_query.py fetch --policy subject \\
         --texts /caminho/fora/do/repo.json
 
     # 2. Com os vereditos de uma consulta preenchidos, monta o relatório dela.
@@ -37,7 +38,8 @@ Três passos:
 A busca é a mesma do A/B (exata, acervo de 8k), mas o vizinho aqui é a seção, e
 não a nota: o top-10 são as 10 seções mais próximas, sem colapsar por nota. Com
 o colapso por paciente, são as 10 primeiras depois de juntar as cópias do mesmo
-texto do mesmo paciente.
+texto do mesmo paciente. Com a regra de Family History de `never` e `subject`,
+a seção sai do filtro da busca quando a regra manda.
 """
 
 from __future__ import annotations
@@ -51,7 +53,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from tcc_rag.arms import get_arm  # noqa: E402
-from tcc_rag.policy import BASELINE, POLICIES, RetrievalPolicy, get_policy, search_limit  # noqa: E402
+from tcc_rag.policy import (  # noqa: E402
+    ALWAYS,
+    AUTO,
+    BASELINE,
+    FAMILY_HISTORY,
+    NEVER,
+    POLICIES,
+    RetrievalPolicy,
+    get_policy,
+    search_limit,
+)
 from tcc_rag.judged_query import (  # noqa: E402
     ARM_NAMES,
     DEFAULT_K,
@@ -67,13 +79,24 @@ JUDGED_DIR = Path(__file__).resolve().parent.parent / "eval" / "judged"
 QUERY_SET = JUDGED_DIR / "queries.json"
 
 
+_FAMILY_HISTORY_RULE = {
+    ALWAYS: "",
+    NEVER: f", sem {FAMILY_HISTORY}",
+    AUTO: f", sem {FAMILY_HISTORY} quando a pergunta não fala de família",
+}
+
+
 def search_description(policy: RetrievalPolicy, k: int) -> str:
     """A busca como o arquivo de julgamentos a descreve."""
+    rule = _FAMILY_HISTORY_RULE[policy.family_history]
     if not policy.collapse:
-        return f"exata, acervo de 8k, top-{k} seções (sem colapsar por nota), a mesma consulta nos três braços"
+        return (
+            f"exata, acervo de 8k{rule}, top-{k} seções (sem colapsar por nota), "
+            "a mesma consulta nos três braços"
+        )
     return (
-        f"exata, acervo de 8k, {search_limit(k, policy, None)} seções pedidas e colapsadas por paciente "
-        f"e texto, top-{k} seções distintas, a mesma consulta nos três braços"
+        f"exata, acervo de 8k{rule}, {search_limit(k, policy, None)} seções pedidas e colapsadas por "
+        f"paciente e texto, top-{k} seções distintas, a mesma consulta nos três braços"
     )
 
 
@@ -187,9 +210,15 @@ def fetch(args: argparse.Namespace) -> int:
             kept = sum(n["verdict"] is not None for n in neighbors)
             print(
                 f"[*] {q.id} / {name}: {len(neighbors)} vizinhos, {kept} com veredito preservado, "
-                f"{len(result.collapsed)} colapsados"
+                f"{len(result.collapsed)} colapsados, "
+                f"{FAMILY_HISTORY} {'dentro' if result.family_history else 'fora'}"
             )
-            entry = {"arm": name, "config": config, "neighbors": neighbors}
+            entry = {
+                "arm": name,
+                "config": config,
+                "family_history": result.family_history,
+                "neighbors": neighbors,
+            }
             if policy.collapse:
                 # As cópias não são julgadas, mas ficam no arquivo para auditoria.
                 entry["collapsed"] = [

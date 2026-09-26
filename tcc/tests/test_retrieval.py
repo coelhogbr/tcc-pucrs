@@ -2,7 +2,8 @@
 
 O que o pesquisador perceberia se quebrasse: o recorte de notas aplicado depois
 da busca (o pool ANN sorteado entre as 8k e não entre as 1k), um braço buscando
-no campo de outro.
+no campo de outro, Family History tirada depois da busca — as vagas dela ficariam
+vazias em vez de irem aos próximos vizinhos.
 Confere-se o formato da consulta, não se ela acha as notas — isso é o teste de
 aceitação contra o Mongo real.
 
@@ -16,7 +17,7 @@ import unittest
 import numpy as np
 
 from tcc_rag.arms import ARMS, MINILM_256
-from tcc_rag.policy import BASELINE, COLLAPSE
+from tcc_rag.policy import BASELINE, COLLAPSE, FAMILY_HISTORY, NEVER_FAMILY_HISTORY, SUBJECT
 from tcc_rag.retrieval import search, vector_search_stage
 
 _QVEC = [0.1, 0.2, 0.3]
@@ -65,6 +66,28 @@ class VectorSearchStageTest(unittest.TestCase):
         self.assertNotIn("numCandidates", stage)
         self.assertEqual(stage["filter"], {"note_id": {"$in": ["a"]}})
 
+    def test_excluded_sections_become_a_filter_inside_the_vector_search(self):
+        stage = vector_search_stage(
+            MINILM_256, _QVEC, k=10, num_candidates=200, exclude_sections=[FAMILY_HISTORY]
+        )["$vectorSearch"]
+
+        self.assertEqual(stage["filter"], {"section": {"$nin": [FAMILY_HISTORY]}})
+
+    def test_excluded_sections_and_note_list_are_combined(self):
+        stage = vector_search_stage(
+            MINILM_256, _QVEC, k=10, num_candidates=200, note_ids=["a"], exclude_sections=[FAMILY_HISTORY]
+        )["$vectorSearch"]
+
+        self.assertEqual(
+            stage["filter"],
+            {"$and": [{"note_id": {"$in": ["a"]}}, {"section": {"$nin": [FAMILY_HISTORY]}}]},
+        )
+
+    def test_no_excluded_section_leaves_no_filter(self):
+        stage = vector_search_stage(MINILM_256, _QVEC, k=10, num_candidates=200, exclude_sections=())
+
+        self.assertNotIn("filter", stage["$vectorSearch"])
+
     def test_empty_note_list_is_refused(self):
         # Um recorte vazio devolveria zero vizinhos e MRR 0 sem erro nenhum.
         with self.assertRaises(ValueError):
@@ -110,8 +133,58 @@ def doc(note_id, subject_id, text, score):
     }
 
 
-def search_in(coll, policy, k=2, **kwargs):
-    return search(coll, "paciente com câncer de mama", FakeEmbedder(), MINILM_256, k=k, policy=policy, **kwargs)
+def search_in(coll, policy, k=2, query="paciente com câncer de mama", **kwargs):
+    return search(coll, query, FakeEmbedder(), MINILM_256, k=k, policy=policy, **kwargs)
+
+
+def vector_filter(coll):
+    return coll.pipeline[0]["$vectorSearch"].get("filter")
+
+
+class FamilyHistoryRuleSearchTest(unittest.TestCase):
+    """A regra de Family History chega ao filtro do estágio, e o resultado diz se ela entrou."""
+
+    def setUp(self):
+        self.docs = [doc("1-DS-1", 1, "Mother with breast cancer", 0.9)]
+
+    def test_a_question_about_the_patient_searches_without_family_history(self):
+        coll = FakeCollection(self.docs)
+
+        result = search_in(coll, SUBJECT)
+
+        self.assertEqual(vector_filter(coll), {"section": {"$nin": [FAMILY_HISTORY]}})
+        self.assertFalse(result.family_history)
+
+    def test_a_question_about_the_family_searches_as_today(self):
+        coll = FakeCollection(self.docs)
+
+        result = search_in(coll, SUBJECT, query="pacientes com história familiar de câncer de mama")
+
+        self.assertIsNone(vector_filter(coll))
+        self.assertTrue(result.family_history)
+
+    def test_never_drops_family_history_from_a_question_about_the_family(self):
+        coll = FakeCollection(self.docs)
+
+        result = search_in(coll, NEVER_FAMILY_HISTORY, query="family history of breast cancer")
+
+        self.assertEqual(vector_filter(coll), {"section": {"$nin": [FAMILY_HISTORY]}})
+        self.assertFalse(result.family_history)
+
+    def test_the_exclusion_is_combined_with_the_note_cut(self):
+        coll = FakeCollection(self.docs)
+
+        search_in(coll, SUBJECT, note_ids=["1-DS-1"])
+
+        self.assertEqual(
+            vector_filter(coll),
+            {"$and": [{"note_id": {"$in": ["1-DS-1"]}}, {"section": {"$nin": [FAMILY_HISTORY]}}]},
+        )
+
+    def test_baseline_reports_family_history_in(self):
+        result = search_in(FakeCollection(self.docs), BASELINE, num_candidates=100)
+
+        self.assertTrue(result.family_history)
 
 
 class SearchTest(unittest.TestCase):

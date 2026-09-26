@@ -7,7 +7,9 @@ e `neighbors` (todos os candidatos que o `$vectorSearch` devolveu, marcados
 como usados no contexto ou descartados, para o painel de auditoria).
 A busca segue uma política de recuperação (`tcc_rag.policy`): com `--collapse
 on`, cópias do mesmo texto do mesmo paciente contam uma vez e sobem ao painel
-como descartadas. O log de cada pergunta mostra a política.
+como descartadas; com `--family-history auto`, a pergunta que não fala de
+família busca sem Family History (`always` e `never` forçam). O log de cada
+pergunta mostra a política e se Family History entrou na busca.
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
@@ -18,6 +20,7 @@ Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --port 8000 -k 5 --lang pt
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --arm MiniLM@256   # ou EMBEDDING_ARM no .env
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --collapse on      # colapso por paciente
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --collapse on --family-history auto   # política subject
 """
 
 from __future__ import annotations
@@ -48,7 +51,7 @@ from tcc_rag.answer import (  # noqa: E402
 from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import ProviderConfigError, generate, load_llm  # noqa: E402
-from tcc_rag.policy import BASELINE, COLLAPSE  # noqa: E402
+from tcc_rag.policy import ALWAYS, FAMILY_HISTORY_RULES, policy_for, searches_family_history  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import RetrievedChunk, retrieve, search  # noqa: E402
 from tcc_rag.style import STYLES  # noqa: E402
@@ -111,6 +114,13 @@ def parse_args() -> argparse.Namespace:
         choices=["on", "off"],
         default="off",
         help="Colapso por paciente: cópias do mesmo texto do mesmo paciente contam uma vez.",
+    )
+    p.add_argument(
+        "--family-history",
+        choices=list(FAMILY_HISTORY_RULES),
+        default=ALWAYS,
+        help="Family History na busca: 'auto' tira da pergunta que não fala de família; "
+        "'always'/'never' forçam.",
     )
     add_arm_argument(p)
     p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
@@ -273,8 +283,11 @@ class RagHandler(BaseHTTPRequestHandler):
             raise PipelineFailure(GENERATION, str(exc), chunks, candidates) from exc
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
+        # A regra depende só da política e da pergunta: vale para as duas buscas.
+        family_history = "in" if searches_family_history(self.policy, question) else "out"
         print(
-            f"[query/{mode}] {question[:55]!r}  policy={self.policy.name}  {len(chunks)} chunks  "
+            f"[query/{mode}] {question[:55]!r}  policy={self.policy.name}  "
+            f"family_history={family_history}  {len(chunks)} chunks  "
             f"{len(candidates)} vizinhos  note={note}  "
             f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
         )
@@ -311,7 +324,7 @@ def main() -> int:
         f"campo {arm.field}, indice {arm.index}, {RagHandler.embedder.device})"
     )
     RagHandler.arm = arm
-    RagHandler.policy = COLLAPSE if args.collapse == "on" else BASELINE
+    RagHandler.policy = policy_for(collapse=args.collapse == "on", family_history=args.family_history)
     RagHandler.coll = client[db_name]["notes"]
     RagHandler.llm = llm
     RagHandler.args = args
@@ -330,7 +343,10 @@ def main() -> int:
 
     server = ThreadingHTTPServer((args.host, args.port), RagHandler)
     print(f"[*] LLM: {llm.name} / {llm.model}")
-    print(f"[*] Política de recuperação: {RagHandler.policy.name}")
+    print(
+        f"[*] Política de recuperação: {RagHandler.policy.name} (colapso {args.collapse}, "
+        f"Family History {args.family_history})"
+    )
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")
     print("     Ctrl+C para parar.")
     try:

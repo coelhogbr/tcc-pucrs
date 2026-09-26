@@ -23,7 +23,10 @@ sobre o paciente, um vizinho de Family History fala de familiar e nunca é
 acerto; na consulta sobre a família, ele é justamente a resposta. Os dois tipos
 medem os dois lados da armadilha — quanto Family History atrapalha quem
 pergunta pelo paciente e quanto tirá-la custaria a quem pergunta pela
-família —, e o relatório nunca os mistura numa média.
+família —, e o relatório nunca os mistura numa média. Com as três políticas
+que só diferem na regra de Family History julgadas (`collapse`, `never`,
+`subject`), o relatório mostra, nas consultas sobre a família, quanto tirar
+Family History sempre custa e quanto a regra `auto` recupera.
 
 Módulo puro: sem Mongo, sem torch.
 """
@@ -35,9 +38,9 @@ from statistics import mean
 
 from tcc_rag.ab_table import ARM_NAMES
 from tcc_rag.evaluation import precision_at_k, section_fraction
+from tcc_rag.policy import COLLAPSE, FAMILY_HISTORY, NEVER_FAMILY_HISTORY, SUBJECT
 
 DEFAULT_K = 10
-FAMILY_HISTORY = "Family History"
 
 RELEVANT = "relevant"
 NOT_RELEVANT = "not_relevant"
@@ -246,6 +249,13 @@ def _num(value: float) -> str:
     return f"{value:.2f}".replace(".", ",")
 
 
+def _signed(value: float) -> str:
+    """-0.5 -> "−0,50", 0.4 -> "+0,40": a diferença entre políticas, com sinal."""
+    # Arredonda antes do sinal: -1e-17 é zero, não "−0,00".
+    value = round(value, 2)
+    return ("−" if value < 0 else "+") + _num(abs(value))
+
+
 def _cell(text: str) -> str:
     return text.replace("|", "\\|")
 
@@ -301,6 +311,42 @@ def render_markdown(judged: dict, summaries: list[ArmSummary]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _family_rule_cost(
+    queries: list[JudgedQuery], per_policy: dict[str, dict[str, list[ArmSummary]]], k: int
+) -> list[str]:
+    """As linhas da tabela de custo da regra de Family History nas consultas
+    sobre a família; nenhuma, se faltar o tipo de consulta ou uma das três
+    políticas."""
+    family = [q for q in queries if q.about == FAMILY]
+    compared = (COLLAPSE.name, NEVER_FAMILY_HISTORY.name, SUBJECT.name)
+    if not family or any(name not in per_policy for name in compared):
+        return []
+    precision = {
+        name: {a.arm: a.mean_precision for a in aggregate([per_policy[name][q.id] for q in family])}
+        for name in compared
+    }
+    with_fh, without_fh, auto = compared
+    lines = [
+        "",
+        f"## Consultas sobre a família: custo de tirar {FAMILY_HISTORY}",
+        "",
+        f"Precisão@{k} média nas {len(family)} consultas sobre a família. As três políticas colapsam "
+        f"por paciente e só diferem na regra de {FAMILY_HISTORY}: `{with_fh}` busca sempre com ela, "
+        f"`{without_fh}` sempre sem ela e `{auto}` decide pela pergunta. O custo é `{without_fh}` − "
+        f"`{with_fh}`; o recuperado, `{auto}` − `{without_fh}`.",
+        "",
+        f"| braço | {with_fh} | {without_fh} | {auto} | custo de {without_fh} | recuperado por auto |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for arm in ARM_NAMES:
+        p_with, p_without, p_auto = (precision[name][arm] for name in compared)
+        lines.append(
+            f"| {arm} | {_num(p_with)} | {_num(p_without)} | {_num(p_auto)} | "
+            f"{_signed(p_without - p_with)} | {_signed(p_auto - p_without)} |"
+        )
+    return lines
+
+
 def render_trap_report(
     queries: list[JudgedQuery], per_policy: dict[str, dict[str, list[ArmSummary]]]
 ) -> str:
@@ -311,7 +357,13 @@ def render_trap_report(
     fração de pacientes distintos médias. Depois, uma linha por consulta e
     política. `per_policy` vai do nome da política aos resumos de cada
     consulta, na ordem em que as políticas devem aparecer. Recusa consulta sem
-    julgamento em alguma política."""
+    julgamento em alguma política.
+
+    Com consultas sobre a família e as políticas `collapse`, `never` e
+    `subject` presentes, uma tabela a mais dá, por braço, a precisão@k média
+    nessas consultas com Family History, sem ela e com a regra `auto`, o custo
+    de tirá-la sempre (`never` − `collapse`) e o que a regra recupera
+    (`subject` − `never`). As três colapsam: a diferença é só a regra."""
     if not per_policy:
         raise ValueError("Nenhuma política para relatar.")
     for policy, per_query in per_policy.items():
@@ -370,6 +422,8 @@ def render_trap_report(
                     )
         for arm in ARM_NAMES:
             lines += rows[arm]
+
+    lines += _family_rule_cost(queries, per_policy, k)
 
     lines += [
         "",

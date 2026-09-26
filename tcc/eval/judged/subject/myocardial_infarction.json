@@ -1,0 +1,335 @@
+{
+  "title": "paciente que teve infarto",
+  "query": "paciente que teve infarto do miocárdio",
+  "language": "pt",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10096983-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.7862,
+          "verdict": "relevant",
+          "reason": "pericardite pós-infarto prévia implica infarto anterior; nesta internação o infarto foi descartado"
+        },
+        {
+          "rank": 2,
+          "note_id": "10002155-DS-8",
+          "section": "Past Medical History",
+          "score": 0.7661,
+          "verdict": "relevant",
+          "reason": "infarto prévio seguido de revascularização cirúrgica"
+        },
+        {
+          "rank": 3,
+          "note_id": "10137856-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.7638,
+          "verdict": "relevant",
+          "reason": "cardiomiopatia isquêmica pós-infarto, com história de infarto"
+        },
+        {
+          "rank": 4,
+          "note_id": "10016150-DS-6",
+          "section": "Past Medical History",
+          "score": 0.7631,
+          "verdict": "relevant",
+          "reason": "cardiomiopatia relacionada a infarto"
+        },
+        {
+          "rank": 5,
+          "note_id": "10033290-DS-6",
+          "section": "Brief Hospital Course",
+          "score": 0.7623,
+          "verdict": "not_relevant",
+          "reason": "angina investigada, infarto descartado: troponina negativa e sem coronariopatia obstrutiva"
+        },
+        {
+          "rank": 6,
+          "note_id": "10098993-DS-32",
+          "section": "Brief Hospital Course",
+          "score": 0.7617,
+          "verdict": "relevant",
+          "reason": "coronariopatia com infarto inferior prévio e revascularização"
+        },
+        {
+          "rank": 7,
+          "note_id": "10251182-DS-14",
+          "section": "Brief Hospital Course",
+          "score": 0.7611,
+          "verdict": "relevant",
+          "reason": "NSTEMI nesta internação, com infarto prévio relatado"
+        },
+        {
+          "rank": 8,
+          "note_id": "10156395-DS-15",
+          "section": "Brief Hospital Course",
+          "score": 0.7604,
+          "verdict": "not_relevant",
+          "reason": "cardiomiopatia de takotsubo com coronárias limpas, não infarto"
+        },
+        {
+          "rank": 9,
+          "note_id": "10248673-DS-6",
+          "section": "Brief Hospital Course",
+          "score": 0.7602,
+          "verdict": "relevant",
+          "reason": "STEMI inferior um mês antes, tratado com stent"
+        },
+        {
+          "rank": 10,
+          "note_id": "10207476-DS-25",
+          "section": "Discharge Diagnosis",
+          "score": 0.757,
+          "verdict": "relevant",
+          "reason": "STEMI recente do próprio paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.829,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 2,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8286,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10131712-DS-13",
+          "section": "Past Medical History",
+          "score": 0.8249,
+          "verdict": "not_relevant",
+          "reason": "cardiomiopatia e miocardite, sem infarto"
+        },
+        {
+          "rank": 4,
+          "note_id": "10094629-DS-14",
+          "section": "Brief Hospital Course",
+          "score": 0.8227,
+          "verdict": "not_relevant",
+          "reason": "infarto pontino (AVC de tronco), não infarto do miocárdio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10024913-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8219,
+          "verdict": "not_relevant",
+          "reason": "doença trivascular sem infarto dito; \"multi-infarct\" é a demência"
+        },
+        {
+          "rank": 6,
+          "note_id": "10035631-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8202,
+          "verdict": "not_relevant",
+          "reason": "consolidação de quimioterapia, nada cardíaco"
+        },
+        {
+          "rank": 7,
+          "note_id": "10178639-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8201,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio prévio do paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10023708-DS-21",
+          "section": "Brief Hospital Course",
+          "score": 0.8201,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral, não do miocárdio"
+        },
+        {
+          "rank": 9,
+          "note_id": "10180407-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "ressecção eletiva de meningioma"
+        },
+        {
+          "rank": 10,
+          "note_id": "10025647-DS-25",
+          "section": "History of Present Illness",
+          "score": 0.8183,
+          "verdict": "relevant",
+          "reason": "coronariopata revascularizado com múltiplos infartos"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.829,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 2,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8286,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10131712-DS-13",
+          "section": "Past Medical History",
+          "score": 0.8249,
+          "verdict": "not_relevant",
+          "reason": "cardiomiopatia e miocardite, sem infarto"
+        },
+        {
+          "rank": 4,
+          "note_id": "10051043-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8244,
+          "verdict": "not_relevant",
+          "reason": "AVCs isquêmicos múltiplos (infartos cerebrais), não infarto do miocárdio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10100652-DS-7",
+          "section": "Brief Hospital Course",
+          "score": 0.8236,
+          "verdict": "relevant",
+          "reason": "NSTEMI nesta internação"
+        },
+        {
+          "rank": 6,
+          "note_id": "10178639-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8227,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio prévio do paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10035631-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8202,
+          "verdict": "not_relevant",
+          "reason": "consolidação de quimioterapia, nada cardíaco"
+        },
+        {
+          "rank": 8,
+          "note_id": "10180407-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "ressecção eletiva de meningioma"
+        },
+        {
+          "rank": 9,
+          "note_id": "10121453-DS-21",
+          "section": "History of Present Illness",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia não isquêmica; o infarto é pulmonar, em cunha"
+        },
+        {
+          "rank": 10,
+          "note_id": "10025647-DS-25",
+          "section": "History of Present Illness",
+          "score": 0.8176,
+          "verdict": "relevant",
+          "reason": "coronariopata revascularizado com múltiplos infartos"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}

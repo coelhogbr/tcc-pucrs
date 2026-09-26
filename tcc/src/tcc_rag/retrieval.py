@@ -17,7 +17,14 @@ from pymongo.collection import Collection
 
 from tcc_rag.arms import Arm
 from tcc_rag.embeddings import Embedder
-from tcc_rag.policy import DEFAULT_POLICY, RetrievalPolicy, collapse_repeats, search_limit
+from tcc_rag.policy import (
+    DEFAULT_POLICY,
+    RetrievalPolicy,
+    collapse_repeats,
+    excluded_sections,
+    search_limit,
+    searches_family_history,
+)
 
 
 @dataclass
@@ -45,6 +52,7 @@ def vector_search_stage(
     section: str | None = None,
     note_ids: Sequence[str] | None = None,
     exact: bool = False,
+    exclude_sections: Sequence[str] = (),
 ) -> dict[str, Any]:
     """O estagio $vectorSearch no campo e no indice do braco.
 
@@ -55,6 +63,10 @@ def vector_search_stage(
     o pool ANN e sorteado so entre essas notas, como era quando o acervo so
     tinha elas. Todo indice declara `note_id` como filtro
     (`tcc_rag.arms.vector_index_definition`).
+
+    `exclude_sections` tambem vai dentro da busca: as vagas das secoes
+    excluidas sao preenchidas pelos proximos vizinhos, o que um pos-filtro nao
+    faria. `section` ja e campo de filtro de todo indice.
     """
     clauses: list[dict[str, Any]] = []
     if section:
@@ -63,6 +75,8 @@ def vector_search_stage(
         if not note_ids:
             raise ValueError("Recorte sem nenhuma nota: a busca nao devolveria vizinho algum.")
         clauses.append({"note_id": {"$in": list(note_ids)}})
+    if exclude_sections:
+        clauses.append({"section": {"$nin": list(exclude_sections)}})
 
     stage: dict[str, Any] = {
         "index": arm.index,
@@ -91,6 +105,7 @@ def retrieve(
     num_candidates: int = 100,
     note_ids: Sequence[str] | None = None,
     exact: bool = False,
+    exclude_sections: Sequence[str] = (),
 ) -> list[RetrievedChunk]:
     """Embeda a query e roda $vectorSearch no campo e no indice do braco.
 
@@ -98,7 +113,8 @@ def retrieve(
     mesma dimensao nao da erro, da vizinhos sem sentido. `section` e filtro
     opcional no $vectorSearch; `num_candidates` e o pool ANN antes do ranking;
     `note_ids` restringe a busca a essas notas (o recorte de 1k); `exact`
-    troca o ANN pela busca exata.
+    troca o ANN pela busca exata; `exclude_sections` tira essas secoes da
+    busca.
     """
     if embedder.dim != arm.dim:
         raise ValueError(
@@ -115,6 +131,7 @@ def retrieve(
             section=section,
             note_ids=note_ids,
             exact=exact,
+            exclude_sections=exclude_sections,
         ),
         {
             "$project": {
@@ -150,12 +167,14 @@ class Retrieval:
 
     `kept` sao ate K vizinhos distintos; `collapsed`, as copias que o colapso
     tirou do caminho; `neighbors`, todos os que a busca olhou, na ordem do
-    ranking — mantidos e colapsados intercalados como vieram.
+    ranking — mantidos e colapsados intercalados como vieram;
+    `family_history`, se Family History entrou na busca.
     """
 
     kept: list[RetrievedChunk]
     collapsed: list[RetrievedChunk]
     neighbors: list[RetrievedChunk]
+    family_history: bool = True
 
 
 def search(
@@ -173,9 +192,11 @@ def search(
 
     Com colapso, pede `search_limit` vizinhos (3 x K, limitado ao pool ANN) e
     fica com os K primeiros distintos; se o acervo nao tiver K distintos,
-    devolve os que houver, sem completar com copias.
+    devolve os que houver, sem completar com copias. A regra de Family History
+    da politica decide, pela pergunta, se a secao sai da busca.
     """
     limit = search_limit(k, policy, None if exact else num_candidates)
+    family_history = searches_family_history(policy, query)
     found = retrieve(
         coll=coll,
         query=query,
@@ -185,10 +206,16 @@ def search(
         num_candidates=num_candidates,
         note_ids=note_ids,
         exact=exact,
+        exclude_sections=excluded_sections(policy, query),
     )
     if not policy.collapse:
-        return Retrieval(kept=found, collapsed=[], neighbors=found)
+        return Retrieval(kept=found, collapsed=[], neighbors=found, family_history=family_history)
     kept, collapsed = collapse_repeats(found, k=k)
     # O colapso varre o ranking do topo e para no K-esimo mantido: o que ele
     # olhou e um prefixo do que a busca devolveu.
-    return Retrieval(kept=kept, collapsed=collapsed, neighbors=found[: len(kept) + len(collapsed)])
+    return Retrieval(
+        kept=kept,
+        collapsed=collapsed,
+        neighbors=found[: len(kept) + len(collapsed)],
+        family_history=family_history,
+    )

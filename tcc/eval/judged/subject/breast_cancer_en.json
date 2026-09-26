@@ -1,0 +1,335 @@
+{
+  "title": "paciente com câncer de mama (inglês)",
+  "query": "patient with breast cancer",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente tem ou teve câncer de mama (ativo, em tratamento ou tratado); erro quando é outro câncer, suspeita não confirmada ou câncer de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10010399-DS-8",
+          "section": "History of Present Illness",
+          "score": 0.8537,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal da mama direita, internada para mastectomia"
+        },
+        {
+          "rank": 2,
+          "note_id": "10221960-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8524,
+          "verdict": "relevant",
+          "reason": "câncer de mama direita confirmado por biópsia (carcinoma ductal invasivo)"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "History of Present Illness",
+          "score": 0.8398,
+          "verdict": "relevant",
+          "reason": "câncer de mama esquerda recém-diagnosticado, confirmado por biópsia"
+        },
+        {
+          "rank": 4,
+          "note_id": "10137146-DS-9",
+          "section": "History of Present Illness",
+          "score": 0.8256,
+          "verdict": "relevant",
+          "reason": "câncer de mama recém-diagnosticado (lobular invasivo, ER+PR+)"
+        },
+        {
+          "rank": 5,
+          "note_id": "10079117-DS-22",
+          "section": "History of Present Illness",
+          "score": 0.8216,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal invasivo da mama direita, com carcinoma prévio na mesma mama"
+        },
+        {
+          "rank": 6,
+          "note_id": "10175711-DS-8",
+          "section": "History of Present Illness",
+          "score": 0.8209,
+          "verdict": "relevant",
+          "reason": "carcinoma de mama prévio, mastectomia esquerda e quimioterapia"
+        },
+        {
+          "rank": 7,
+          "note_id": "10229762-DS-5",
+          "section": "History of Present Illness",
+          "score": 0.8204,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal in situ da mama esquerda confirmado em biópsia, para mastectomia"
+        },
+        {
+          "rank": 8,
+          "note_id": "10211724-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8198,
+          "verdict": "relevant",
+          "reason": "câncer de mama s/p mastectomia direita, recidiva pleural"
+        },
+        {
+          "rank": 9,
+          "note_id": "10020306-DS-8",
+          "section": "Brief Hospital Course",
+          "score": 0.8189,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal invasivo de mama recidivado, mastectomia"
+        },
+        {
+          "rank": 10,
+          "note_id": "10004638-DS-21",
+          "section": "Past Medical History",
+          "score": 0.8187,
+          "verdict": "relevant",
+          "reason": "sobrevivente de câncer de mama, mastectomia radical"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10248369-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8392,
+          "verdict": "relevant",
+          "reason": "câncer de mama esquerda prévio com mastectomia e novo câncer na mama direita"
+        },
+        {
+          "rank": 2,
+          "note_id": "10110948-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8367,
+          "verdict": "relevant",
+          "reason": "câncer de mama metastático em quimioterapia"
+        },
+        {
+          "rank": 3,
+          "note_id": "10135132-DS-16",
+          "section": "Brief Hospital Course",
+          "score": 0.8354,
+          "verdict": "relevant",
+          "reason": "câncer de mama direita, mastectomia bilateral nesta internação"
+        },
+        {
+          "rank": 4,
+          "note_id": "10172560-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8327,
+          "verdict": "relevant",
+          "reason": "câncer de mama prévio com mastectomia esquerda"
+        },
+        {
+          "rank": 5,
+          "note_id": "10110948-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8323,
+          "verdict": "relevant",
+          "reason": "câncer de mama triplo-negativo metastático para osso, fígado, pulmão e cérebro"
+        },
+        {
+          "rank": 6,
+          "note_id": "10211404-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.8314,
+          "verdict": "relevant",
+          "reason": "câncer de mama metastático"
+        },
+        {
+          "rank": 7,
+          "note_id": "10175498-DS-9",
+          "section": "History of Present Illness",
+          "score": 0.831,
+          "verdict": "relevant",
+          "reason": "história pessoal de câncer de mama tratado com lumpectomia, quimio e radioterapia"
+        },
+        {
+          "rank": 8,
+          "note_id": "10207354-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8296,
+          "verdict": "relevant",
+          "reason": "paciente com câncer de mama"
+        },
+        {
+          "rank": 9,
+          "note_id": "10010399-DS-8",
+          "section": "History of Present Illness",
+          "score": 0.8296,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal da mama direita, internada para mastectomia"
+        },
+        {
+          "rank": 10,
+          "note_id": "10002221-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8291,
+          "verdict": "relevant",
+          "reason": "câncer de mama com lumpectomia recente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10172560-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8406,
+          "verdict": "relevant",
+          "reason": "câncer de mama prévio com mastectomia esquerda"
+        },
+        {
+          "rank": 2,
+          "note_id": "10135132-DS-16",
+          "section": "Brief Hospital Course",
+          "score": 0.8354,
+          "verdict": "relevant",
+          "reason": "câncer de mama direita, mastectomia bilateral nesta internação"
+        },
+        {
+          "rank": 3,
+          "note_id": "10110948-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.834,
+          "verdict": "relevant",
+          "reason": "câncer de mama metastático em quimioterapia"
+        },
+        {
+          "rank": 4,
+          "note_id": "10175498-DS-9",
+          "section": "History of Present Illness",
+          "score": 0.831,
+          "verdict": "relevant",
+          "reason": "história pessoal de câncer de mama tratado com lumpectomia, quimio e radioterapia"
+        },
+        {
+          "rank": 5,
+          "note_id": "10207354-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8296,
+          "verdict": "relevant",
+          "reason": "paciente com câncer de mama"
+        },
+        {
+          "rank": 6,
+          "note_id": "10010399-DS-8",
+          "section": "History of Present Illness",
+          "score": 0.8296,
+          "verdict": "relevant",
+          "reason": "carcinoma ductal da mama direita, internada para mastectomia"
+        },
+        {
+          "rank": 7,
+          "note_id": "10167294-DS-9",
+          "section": "History of Present Illness",
+          "score": 0.8291,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente, indo à mastectomia"
+        },
+        {
+          "rank": 8,
+          "note_id": "10018052-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8285,
+          "verdict": "relevant",
+          "reason": "câncer de mama RE/RP+ metastático"
+        },
+        {
+          "rank": 9,
+          "note_id": "10110948-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8274,
+          "verdict": "relevant",
+          "reason": "câncer de mama triplo-negativo metastático para osso, fígado, pulmão e cérebro"
+        },
+        {
+          "rank": 10,
+          "note_id": "10045326-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8262,
+          "verdict": "not_relevant",
+          "reason": "câncer de pulmão metastático, não de mama"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}
