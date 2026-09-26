@@ -19,13 +19,15 @@ antes de virar padrão:
 
 A política tem nome, e o nome vai para o log da API e para o arquivo de
 julgamentos, como o braço já vai. `BASELINE` é o comportamento de antes das
-regras e continua sendo o padrão até a medição decidir outro.
+regras; o padrão é `SUBJECT`, escolhido com as quatro políticas julgadas
+(`docs/adr/0004-politica-de-recuperacao-subject.md`).
 
 Módulo puro: sem Mongo, sem torch.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import unicodedata
 from collections.abc import Sequence
@@ -100,7 +102,7 @@ SUBJECT = RetrievalPolicy("subject", collapse=True, family_history=AUTO)
 POLICIES: dict[str, RetrievalPolicy] = {
     p.name: p for p in (BASELINE, COLLAPSE, NEVER_FAMILY_HISTORY, SUBJECT)
 }
-DEFAULT_POLICY = BASELINE
+DEFAULT_POLICY = SUBJECT
 
 
 def get_policy(name: str) -> RetrievalPolicy:
@@ -118,6 +120,30 @@ def policy_for(collapse: bool, family_history: str) -> RetrievalPolicy:
             return policy
     name = f"collapse-{'on' if collapse else 'off'}+family-history-{family_history}"
     return RetrievalPolicy(name, collapse=collapse, family_history=family_history)
+
+
+def add_policy_arguments(parser: argparse.ArgumentParser) -> None:
+    """O `--collapse` e o `--family-history` dos CLIs, com os valores da
+    política padrão como default. `policy_from_args` monta a política."""
+    parser.add_argument(
+        "--collapse",
+        choices=["on", "off"],
+        default="on" if DEFAULT_POLICY.collapse else "off",
+        help="Colapso por paciente: cópias do mesmo texto do mesmo paciente contam uma vez. "
+        "Padrão: %(default)s.",
+    )
+    parser.add_argument(
+        "--family-history",
+        choices=list(FAMILY_HISTORY_RULES),
+        default=DEFAULT_POLICY.family_history,
+        help=f"{FAMILY_HISTORY} na busca: 'auto' tira da pergunta que não fala de família; "
+        "'always'/'never' forçam. Padrão: %(default)s.",
+    )
+
+
+def policy_from_args(args: argparse.Namespace) -> RetrievalPolicy:
+    """A política das opções de `add_policy_arguments`."""
+    return policy_for(collapse=args.collapse == "on", family_history=args.family_history)
 
 
 def _fold(text: str) -> str:

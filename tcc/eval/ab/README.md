@@ -64,6 +64,23 @@ publicados: MRR 0,8125 no acervo de 8k e 0,8819 no recorte de 1k (publicados com
 - **Generalização para o acervo completo.** Os números são de 8k e de 1k notas, de 331 794.
 - **Qualidade de resposta.** A tabela mede a recuperação, não a resposta gerada.
 
+## O que o bge-m3 não resolveu: a armadilha do Family History
+
+O ganho acima é sobre achar a nota-alvo. Ele não diz de quem a seção recuperada fala. Numa
+pergunta por uma condição do paciente, o bge-m3 aumentou a fração de seções de *Family
+History* no top-10, que falam de um familiar e não respondem a pergunta: 0,53–0,54 nos dois
+braços bge-m3 contra 0,44 no MiniLM@256, com precisão@10 de 0,24 contra 0,29. No inglês, o
+bge-m3 chegou a 0,60 de Family History. São oito consultas julgadas seção a seção
+(`../judged/family_history_trap.md`).
+
+O que reduziu a fração foi a política de recuperação `subject`, e não o modelo. Ela colapsa
+cópias do mesmo texto do mesmo paciente e tira Family History da busca quando a pergunta não
+fala de família. Com ela, a fração cai a zero nos três braços. A precisão@10 sobe para 0,57
+no bge-m3@256, 0,59 no bge-m3@8192 e 0,49 no MiniLM@256: depois da regra, o bge-m3 passa o
+MiniLM também aqui. Nas perguntas sobre a família, a regra mantém Family History e a precisão
+fica em 0,50–0,53; tirá-la sempre derrubaria esse número para 0,12–0,15. A decisão e os
+números estão em `docs/adr/0004-politica-de-recuperacao-subject.md`.
+
 ## Como reproduzir
 
 ```bash
