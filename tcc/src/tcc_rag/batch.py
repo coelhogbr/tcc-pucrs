@@ -27,7 +27,7 @@ import numpy as np
 from bson import ObjectId
 from bson.binary import Binary, BinaryVectorDtype
 
-from tcc_rag.arms import LEGACY, Arm
+from tcc_rag.arms import Arm
 
 # Seções que não contribuem semanticamente para a recuperação clínica.
 BLOCKLIST_SECTIONS: tuple[str, ...] = (
@@ -126,8 +126,6 @@ def plan_import(
     produz escrita nenhuma. As escritas são chaveadas pelo `_id` e só tocam
     `arm.field`, então repetir a importação deixa o banco igual.
     """
-    if arm.field == LEGACY.field:
-        raise BatchRefused(f"O braço {arm.name!r} é o legado; lote nenhum grava no campo dele.")
     if manifest.get("arm") != arm.name:
         raise BatchRefused(f"O manifesto é do braço {manifest.get('arm')!r}, não de {arm.name!r}.")
     if manifest.get("dim") != arm.dim or vectors.ndim != 2 or vectors.shape[1] != arm.dim:

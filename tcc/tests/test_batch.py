@@ -22,7 +22,7 @@ import numpy as np
 from bson import ObjectId
 from bson.binary import Binary, BinaryVectorDtype
 
-from tcc_rag.arms import LEGACY, MINILM_256, REGISTRY, get_arm
+from tcc_rag.arms import MINILM_256, REGISTRY, get_arm
 from tcc_rag.batch import (
     BLOCKLIST_SECTIONS,
     EMBEDDABLE_QUERY,
@@ -194,7 +194,7 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(MIN_CHARS, 50)
 
     def test_the_mongo_query_applies_the_same_rule(self):
-        # embed_notes e a exportação filtram no Mongo; export_batch filtra em Python.
+        # find_embeddable filtra no Mongo; export_batch filtra em Python.
         self.assertEqual(
             EMBEDDABLE_QUERY,
             {"section": {"$nin": list(BLOCKLIST_SECTIONS)}, "char_count": {"$gte": MIN_CHARS}},
@@ -290,7 +290,6 @@ class EncoderTest(unittest.TestCase):
                     (spec.model, spec.revision, spec.window, spec.dim),
                     (arm.model, arm.revision, arm.window, arm.dim),
                 )
-        self.assertNotIn(LEGACY.name, encoder.ARMS)
         self.assertIn("MiniLM@256", encoder.ARMS)
         self.assertLessEqual(set(encoder.ARMS), set(REGISTRY))
 
@@ -598,7 +597,6 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(set(filt), {"_id"})
             self.assertEqual(set(update), {"$set"})
             self.assertEqual(set(update["$set"]), {MINILM_256.field})
-            self.assertNotEqual(MINILM_256.field, LEGACY.field)
 
     def test_vectors_are_float32_binary_vectors_of_the_arm_dimension(self):
         for _, update in self.cycle.writes():
@@ -634,9 +632,6 @@ class ImportTest(unittest.TestCase):
         docs = make_corpus()
         docs[0]["text"] += " edited"
         self.assertRefused(current_fingerprint=fingerprint_of_export(docs))
-
-    def test_refuses_to_write_into_the_legacy_field(self):
-        self.assertRefused(arm=LEGACY, manifest={**self.cycle.manifest, "arm": LEGACY.name})
 
 
 if __name__ == "__main__":

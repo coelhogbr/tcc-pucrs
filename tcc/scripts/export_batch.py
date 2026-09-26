@@ -4,8 +4,8 @@ Uso:
     python scripts/export_batch.py --out /media/pendrive/sections.jsonl
 
 Uma secao por linha, so `id` e `text`, por nota e depois pela ordem da secao,
-com a mesma blocklist e o mesmo comprimento minimo do embedding legado
-(`tcc_rag.batch`). Duas exportacoes do mesmo acervo dao o mesmo arquivo.
+com a blocklist e o comprimento minimo de `tcc_rag.batch`. Duas exportacoes do
+mesmo acervo dao o mesmo arquivo.
 
 O arquivo leva texto do MIMIC para fora desta maquina (ADR-0003): apague-o do
 pendrive e do desktop quando os vetores voltarem.

@@ -2,15 +2,22 @@
 
 O que o pesquisador perceberia se quebrasse: o recorte de notas aplicado depois
 da busca (o pool ANN sorteado entre as 8k e não entre as 1k), um braço buscando
-no campo de outro, ou um filtro de nota mandado a um índice que não o declara.
+no campo de outro.
 Confere-se o formato da consulta, não se ela acha as notas — isso é o teste de
 aceitação contra o Mongo real.
+
+A busca com política (`search`) roda contra uma coleção falsa que devolve os
+documentos na ordem do ranking: o que se confere é quantos vizinhos ela pede e
+o que faz com as cópias.
 """
 
 import unittest
 
-from tcc_rag.arms import LEGACY, MINILM_256
-from tcc_rag.retrieval import vector_search_stage
+import numpy as np
+
+from tcc_rag.arms import ARMS, MINILM_256
+from tcc_rag.policy import BASELINE, COLLAPSE
+from tcc_rag.retrieval import search, vector_search_stage
 
 _QVEC = [0.1, 0.2, 0.3]
 
@@ -63,10 +70,98 @@ class VectorSearchStageTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vector_search_stage(MINILM_256, _QVEC, k=5, num_candidates=100, note_ids=[])
 
-    def test_note_list_on_an_index_without_the_note_filter_is_refused(self):
-        # O índice legado não declara `note_id` como filtro.
-        with self.assertRaises(ValueError):
-            vector_search_stage(LEGACY, _QVEC, k=5, num_candidates=100, note_ids=["a"])
+    def test_every_arm_accepts_the_note_list(self):
+        # Todo índice declara `note_id` como filtro: o recorte de 1k vale em qualquer braço.
+        for arm in ARMS:
+            with self.subTest(arm=arm.name):
+                stage = vector_search_stage(arm, _QVEC, k=5, num_candidates=100, note_ids=["a"])
+                self.assertEqual(stage["$vectorSearch"]["filter"], {"note_id": {"$in": ["a"]}})
+
+
+class FakeEmbedder:
+    name = "fake"
+    dim = MINILM_256.dim
+
+    def encode(self, texts, batch_size=16):
+        return np.zeros((len(texts), self.dim))
+
+
+class FakeCollection:
+    """Devolve até `limit` dos documentos, na ordem dada, e guarda o pipeline."""
+
+    def __init__(self, docs):
+        self.docs = docs
+        self.pipeline = None
+
+    def aggregate(self, pipeline):
+        self.pipeline = pipeline
+        return iter(self.docs[: pipeline[0]["$vectorSearch"]["limit"]])
+
+
+def doc(note_id, subject_id, text, score):
+    return {
+        "note_id": note_id,
+        "subject_id": subject_id,
+        "section": "Family History",
+        "section_order": 3,
+        "text": text,
+        "char_count": len(text),
+        "score": score,
+    }
+
+
+def search_in(coll, policy, k=2, **kwargs):
+    return search(coll, "paciente com câncer de mama", FakeEmbedder(), MINILM_256, k=k, policy=policy, **kwargs)
+
+
+class SearchTest(unittest.TestCase):
+    def setUp(self):
+        # O mesmo histórico familiar em três internações do paciente 1, no topo.
+        self.docs = [
+            doc("1-DS-1", 1, "Mother with breast cancer", 0.9),
+            doc("1-DS-2", 1, "mother with  breast cancer", 0.9),
+            doc("1-DS-3", 1, "Mother with breast cancer", 0.9),
+            doc("2-DS-1", 2, "Mother with breast cancer", 0.8),
+            doc("3-DS-1", 3, "Sister with ovarian cancer", 0.7),
+        ]
+
+    def test_baseline_asks_for_k_and_keeps_every_neighbor(self):
+        coll = FakeCollection(self.docs)
+
+        result = search_in(coll, BASELINE, num_candidates=100)
+
+        self.assertEqual(coll.pipeline[0]["$vectorSearch"]["limit"], 2)
+        self.assertEqual([c.note_id for c in result.kept], ["1-DS-1", "1-DS-2"])
+        self.assertEqual(result.collapsed, [])
+
+    def test_collapse_asks_for_three_times_k_and_returns_k_distinct(self):
+        coll = FakeCollection(self.docs)
+
+        result = search_in(coll, COLLAPSE, num_candidates=100)
+
+        self.assertEqual(coll.pipeline[0]["$vectorSearch"]["limit"], 6)
+        self.assertEqual([c.note_id for c in result.kept], ["1-DS-1", "2-DS-1"])
+        self.assertEqual([c.note_id for c in result.collapsed], ["1-DS-2", "1-DS-3"])
+
+    def test_neighbors_keep_the_rank_order_of_everything_looked_at(self):
+        result = search_in(FakeCollection(self.docs), COLLAPSE, num_candidates=100)
+
+        self.assertEqual([c.note_id for c in result.neighbors], ["1-DS-1", "1-DS-2", "1-DS-3", "2-DS-1"])
+
+    def test_the_request_fits_the_ann_pool(self):
+        coll = FakeCollection(self.docs)
+
+        search_in(coll, COLLAPSE, num_candidates=4)
+
+        stage = coll.pipeline[0]["$vectorSearch"]
+        self.assertEqual((stage["limit"], stage["numCandidates"]), (4, 4))
+
+    def test_exact_search_asks_for_three_times_k(self):
+        coll = FakeCollection(self.docs)
+
+        search_in(coll, COLLAPSE, num_candidates=4, exact=True)
+
+        self.assertEqual(coll.pipeline[0]["$vectorSearch"]["limit"], 6)
 
 
 if __name__ == "__main__":

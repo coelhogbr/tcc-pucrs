@@ -2,7 +2,9 @@
 
 O que o pesquisador perceberia se quebrasse: um vizinho sem veredito contado
 como erro em silêncio, um pai com diabetes contado como acerto, um braço
-faltando no relatório, ou um veredito velho preso a um vizinho que mudou.
+faltando no relatório, ou um veredito velho preso a um vizinho que mudou; e,
+com as políticas de recuperação, um veredito perdido entre políticas ou uma
+política sumindo do relatório da armadilha.
 """
 
 import unittest
@@ -10,8 +12,12 @@ import unittest
 from tcc_rag.judged_query import (
     ARM_NAMES,
     FAMILY_HISTORY,
+    aggregate,
+    load_query_set,
     merge_neighbors,
+    patient_of,
     render_markdown,
+    render_trap_report,
     summarize,
 )
 
@@ -50,6 +56,16 @@ class SummarizeTest(unittest.TestCase):
         self.assertAlmostEqual(summaries["MiniLM@256"].section_fraction, 0.8)
         self.assertAlmostEqual(summaries["bge-m3@8192"].precision, 1.0)
         self.assertAlmostEqual(summaries["bge-m3@8192"].section_fraction, 0.0)
+
+    def test_distinct_patients_in_the_top_k(self):
+        # Três internações do paciente 10207476 e sete pacientes diferentes.
+        neighbors = [neighbor(r, note_id=f"10207476-DS-{r}") for r in range(1, 4)]
+        neighbors += [neighbor(r, note_id=f"{10000000 + r}-DS-1") for r in range(4, 11)]
+
+        s = {s.arm: s for s in summarize(judged(**{"bge-m3@256": neighbors}))}["bge-m3@256"]
+
+        self.assertEqual(s.patients, 8)
+        self.assertAlmostEqual(s.patient_fraction, 0.8)
 
     def test_neighbor_without_verdict_is_refused(self):
         neighbors = [neighbor(r) for r in range(1, 11)]
@@ -100,6 +116,78 @@ class SummarizeTest(unittest.TestCase):
             summarize(judged(**{"MiniLM@256": neighbors}))
 
 
+def query_entry(query_id="diabetic_amputation", language="pt", **overrides):
+    return {
+        "id": query_id,
+        "title": "paciente diabético com amputação",
+        "query": "paciente diabético que sofreu amputação",
+        "language": language,
+        "condition": "diabetes com amputação",
+        "criterion": "acerto quando o próprio paciente é diabético e sofreu amputação",
+        **overrides,
+    }
+
+
+class LoadQuerySetTest(unittest.TestCase):
+    def test_queries_come_back_in_file_order(self):
+        data = {"queries": [query_entry("a", "pt"), query_entry("b", "en")]}
+
+        queries = load_query_set(data)
+
+        self.assertEqual([q.id for q in queries], ["a", "b"])
+        self.assertEqual(queries[1].language, "en")
+        self.assertEqual(queries[0].query, "paciente diabético que sofreu amputação")
+
+    def test_repeated_id_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "a"):
+            load_query_set({"queries": [query_entry("a"), query_entry("a", "en")]})
+
+    def test_unknown_language_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "es"):
+            load_query_set({"queries": [query_entry(language="es")]})
+
+    def test_query_without_criterion_is_refused(self):
+        # Sem critério escrito antes, o julgamento vira gosto de quem julga.
+        with self.assertRaisesRegex(ValueError, "critério"):
+            load_query_set({"queries": [query_entry(criterion=" ")]})
+
+    def test_empty_set_is_refused(self):
+        with self.assertRaises(ValueError):
+            load_query_set({"queries": []})
+
+
+class PatientOfTest(unittest.TestCase):
+    def test_the_patient_is_the_prefix_of_the_mimic_note_id(self):
+        self.assertEqual(patient_of("10207476-DS-12"), "10207476")
+
+
+class AggregateTest(unittest.TestCase):
+    def test_mean_precision_and_family_history_fraction_over_queries(self):
+        # Consulta 1: MiniLM com 10 Family History e nenhum acerto.
+        # Consulta 2: MiniLM com 4 acertos e 2 Family History.
+        first = judged(**{"MiniLM@256": [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(1, 11)]})
+        second_minilm = [neighbor(r) for r in range(1, 5)]
+        second_minilm += [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(5, 7)]
+        second_minilm += [neighbor(r, verdict="not_relevant") for r in range(7, 11)]
+        second = judged(**{"MiniLM@256": second_minilm})
+
+        totals = {a.arm: a for a in aggregate([summarize(first), summarize(second)])}
+
+        self.assertEqual(list(totals), list(ARM_NAMES))
+        minilm = totals["MiniLM@256"]
+        self.assertEqual(minilm.queries, 2)
+        self.assertAlmostEqual(minilm.mean_precision, 0.2)
+        self.assertAlmostEqual(minilm.mean_section_fraction, 0.6)
+        self.assertEqual((minilm.relevant, minilm.from_section, minilm.neighbors), (4, 12, 20))
+        self.assertAlmostEqual(totals["bge-m3@256"].mean_precision, 1.0)
+        self.assertAlmostEqual(minilm.mean_patient_fraction, 1.0)
+        self.assertEqual(minilm.patients, 20)
+
+    def test_no_queries_is_refused(self):
+        with self.assertRaises(ValueError):
+            aggregate([])
+
+
 class MergeNeighborsTest(unittest.TestCase):
     def test_verdict_is_kept_for_the_same_section_of_the_same_note(self):
         previous = [neighbor(1, verdict="relevant", note_id="a", reason="pé diabético amputado")]
@@ -122,6 +210,18 @@ class MergeNeighborsTest(unittest.TestCase):
 
         self.assertIsNone(merge_neighbors(found, previous)[0]["verdict"])
 
+    def test_a_neighbor_still_unjudged_elsewhere_does_not_erase_a_verdict(self):
+        # Os vereditos vêm de todas as políticas da consulta: o vizinho ainda sem
+        # veredito numa delas não apaga o que foi julgado na outra.
+        judged_before = neighbor(1, verdict="not_relevant", note_id="a", reason="mãe, não a paciente")
+        pending = {**neighbor(4, note_id="a"), "verdict": None, "reason": ""}
+        found = [{"rank": 1, "note_id": "a", "section": "Discharge Diagnosis", "score": 0.9}]
+
+        merged = merge_neighbors(found, [judged_before, pending])
+
+        self.assertEqual(merged[0]["verdict"], "not_relevant")
+        self.assertEqual(merged[0]["reason"], "mãe, não a paciente")
+
 
 class RenderMarkdownTest(unittest.TestCase):
     def test_report_has_precision_and_family_history_fraction_for_every_arm(self):
@@ -132,8 +232,85 @@ class RenderMarkdownTest(unittest.TestCase):
         text = render_markdown(data, summarize(data))
 
         self.assertIn("paciente diabético que sofreu amputação", text)
-        self.assertIn("| MiniLM@256 | 0,20 | 2/10 | 0,80 | 8/10 |", text)
-        self.assertIn("| bge-m3@8192 | 1,00 | 10/10 | 0,00 | 0/10 |", text)
+        self.assertIn("| MiniLM@256 | 0,20 | 2/10 | 0,80 | 8/10 | 10/10 |", text)
+        self.assertIn("| bge-m3@8192 | 1,00 | 10/10 | 0,00 | 0/10 | 10/10 |", text)
+
+    def test_report_names_the_policy_that_produced_the_neighbors(self):
+        data = {**judged(), "policy": "collapse"}
+
+        self.assertIn("**Política:** collapse", render_markdown(data, summarize(data)))
+
+    def test_report_title_comes_from_the_judged_file(self):
+        data = {**judged(), "title": "paciente com AVC", "query": "patient who had a stroke"}
+
+        text = render_markdown(data, summarize(data))
+
+        self.assertTrue(text.startswith("# Consulta julgada: paciente com AVC\n"))
+        self.assertIn('"patient who had a stroke"', text)
+
+
+class RenderTrapReportTest(unittest.TestCase):
+    def setUp(self):
+        self.queries = load_query_set(
+            {"queries": [query_entry("dm_pt", "pt"), query_entry("dm_en", "en", query="diabetic amputee")]}
+        )
+        # MiniLM: 10 Family History em PT; 4 acertos e 2 Family History em EN.
+        en_minilm = [neighbor(r) for r in range(1, 5)]
+        en_minilm += [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(5, 7)]
+        en_minilm += [neighbor(r, verdict="not_relevant") for r in range(7, 11)]
+        self.per_query = {
+            "dm_pt": summarize(
+                judged(**{"MiniLM@256": [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(1, 11)]})
+            ),
+            "dm_en": summarize(judged(**{"MiniLM@256": en_minilm})),
+        }
+        # Com colapso, o PT do MiniLM tem 3 cópias de um paciente a menos: 3
+        # acertos entram no lugar, e os 10 vizinhos são de 10 pacientes.
+        collapsed_pt = [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(1, 8)]
+        collapsed_pt += [neighbor(r) for r in range(8, 11)]
+        repeated_pt = [
+            neighbor(r, FAMILY_HISTORY, "not_relevant", note_id=f"10207476-DS-{r}") for r in range(1, 4)
+        ]
+        repeated_pt += [neighbor(r, FAMILY_HISTORY, "not_relevant") for r in range(4, 11)]
+        self.per_query["dm_pt"] = summarize(judged(**{"MiniLM@256": repeated_pt}))
+        self.per_policy = {
+            "baseline": self.per_query,
+            "collapse": {
+                "dm_pt": summarize(judged(**{"MiniLM@256": collapsed_pt})),
+                "dm_en": self.per_query["dm_en"],
+            },
+        }
+
+    def test_arm_rows_for_all_queries_and_for_each_language(self):
+        text = render_trap_report(self.queries, {"baseline": self.per_query})
+
+        self.assertIn("| MiniLM@256 | todas | baseline | 2 | 0,20 | 4/20 | 0,60 | 12/20 | 0,90 |", text)
+        self.assertIn("| MiniLM@256 | pt | baseline | 1 | 0,00 | 0/10 | 1,00 | 10/10 | 0,80 |", text)
+        self.assertIn("| MiniLM@256 | en | baseline | 1 | 0,40 | 4/10 | 0,20 | 2/10 | 1,00 |", text)
+        self.assertIn("| bge-m3@8192 | todas | baseline | 2 | 1,00 | 20/20 | 0,00 | 0/20 | 1,00 |", text)
+
+    def test_policies_side_by_side_under_each_arm_and_cut(self):
+        text = render_trap_report(self.queries, self.per_policy)
+
+        baseline = "| MiniLM@256 | pt | baseline | 1 | 0,00 | 0/10 | 1,00 | 10/10 | 0,80 |"
+        collapse = "| MiniLM@256 | pt | collapse | 1 | 0,30 | 3/10 | 0,70 | 7/10 | 1,00 |"
+        self.assertIn(baseline + "\n" + collapse + "\n", text)
+
+    def test_one_row_per_query_and_policy_with_every_arm(self):
+        text = render_trap_report(self.queries, self.per_policy)
+
+        self.assertIn("| diabetic amputee | en | baseline | 0,40 · 0,20 · 1,00 | 1,00 · 0,00 · 1,00 | 1,00 · 0,00 · 1,00 |", text)
+        self.assertIn("| paciente diabético que sofreu amputação | pt | collapse | 0,30 · 0,70 · 1,00 |", text)
+
+    def test_query_without_judgments_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "dm_en"):
+            render_trap_report(self.queries, {"baseline": {"dm_pt": self.per_query["dm_pt"]}})
+
+    def test_query_missing_in_one_policy_names_the_policy(self):
+        per_policy = {**self.per_policy, "collapse": {"dm_pt": self.per_policy["collapse"]["dm_pt"]}}
+
+        with self.assertRaisesRegex(ValueError, "collapse.*dm_en"):
+            render_trap_report(self.queries, per_policy)
 
 
 if __name__ == "__main__":

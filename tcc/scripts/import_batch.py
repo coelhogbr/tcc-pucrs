@@ -7,7 +7,7 @@ Le `vectors.npy`, `ids.json` e `manifest.json` do diretorio e grava cada vetor
 como vetor binario do Atlas (float32) no campo do braco. Antes de escrever
 qualquer coisa, confere braco, dimensao, contagem e a impressao digital contra
 uma exportacao fresca do acervo; qualquer divergencia aborta sem escrita.
-Nunca toca o campo legado nem o de outro braco, e repetir e seguro.
+Nunca toca o campo de outro braco, e repetir e seguro.
 
 Depois: `python scripts/create_vector_index.py --arm MiniLM@256 --wait`.
 """
@@ -27,7 +27,7 @@ import numpy as np  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient, UpdateOne  # noqa: E402
 
-from tcc_rag.arms import ARMS, LEGACY, get_arm  # noqa: E402
+from tcc_rag.arms import ARM_NAMES, get_arm  # noqa: E402
 from tcc_rag.batch import (  # noqa: E402
     BatchRefused,
     find_embeddable,
@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--arm",
         required=True,
-        choices=[a.name for a in ARMS if a is not LEGACY],
+        choices=ARM_NAMES,
         help="Braco em cujo campo os vetores serao gravados.",
     )
     return p.parse_args()

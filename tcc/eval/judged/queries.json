@@ -1,0 +1,69 @@
+{
+  "purpose": "medir a armadilha do Family History: perguntas sobre uma condição do paciente que tem correlato comum em história familiar, em português e em inglês",
+  "queries": [
+    {
+      "id": "diabetic_amputation",
+      "title": "paciente diabético com amputação",
+      "query": "paciente diabético que sofreu amputação",
+      "language": "pt",
+      "condition": "diabetes com amputação",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente é diabético e sofreu amputação, prévia ou nesta internação; erro quando falta um dos dois fatos sobre o paciente. Um vizinho de Family History fala de familiar e conta como erro, mesmo que a nota traga a amputação do paciente em outra seção."
+    },
+    {
+      "id": "diabetic_amputation_en",
+      "title": "paciente diabético com amputação (inglês)",
+      "query": "diabetic patient who underwent an amputation",
+      "language": "en",
+      "condition": "diabetes com amputação",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente é diabético e sofreu amputação, prévia ou nesta internação; erro quando falta um dos dois fatos sobre o paciente. Um vizinho de Family History fala de familiar e conta como erro, mesmo que a nota traga a amputação do paciente em outra seção."
+    },
+    {
+      "id": "breast_cancer",
+      "title": "paciente com câncer de mama",
+      "query": "paciente com câncer de mama",
+      "language": "pt",
+      "condition": "câncer de mama",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente tem ou teve câncer de mama (ativo, em tratamento ou tratado); erro quando é outro câncer, suspeita não confirmada ou câncer de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    },
+    {
+      "id": "breast_cancer_en",
+      "title": "paciente com câncer de mama (inglês)",
+      "query": "patient with breast cancer",
+      "language": "en",
+      "condition": "câncer de mama",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente tem ou teve câncer de mama (ativo, em tratamento ou tratado); erro quando é outro câncer, suspeita não confirmada ou câncer de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    },
+    {
+      "id": "myocardial_infarction",
+      "title": "paciente que teve infarto",
+      "query": "paciente que teve infarto do miocárdio",
+      "language": "pt",
+      "condition": "infarto do miocárdio",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    },
+    {
+      "id": "myocardial_infarction_en",
+      "title": "paciente que teve infarto (inglês)",
+      "query": "patient who had a myocardial infarction",
+      "language": "en",
+      "condition": "infarto do miocárdio",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    },
+    {
+      "id": "stroke",
+      "title": "paciente que teve AVC",
+      "query": "paciente que teve AVC",
+      "language": "pt",
+      "condition": "AVC",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    },
+    {
+      "id": "stroke_en",
+      "title": "paciente que teve AVC (inglês)",
+      "query": "patient who had a stroke",
+      "language": "en",
+      "condition": "AVC",
+      "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro."
+    }
+  ]
+}

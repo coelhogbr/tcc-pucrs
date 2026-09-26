@@ -16,12 +16,10 @@ from pathlib import Path
 
 from tcc_rag.arms import (
     ARMS,
-    LEGACY,
     Arm,
     get_arm,
     make_registry,
     resolve_arm,
-    filter_paths,
     vector_index_definition,
 )
 
@@ -60,19 +58,15 @@ class RegistryContentsTest(unittest.TestCase):
         names = {a.name for a in ARMS}
         self.assertLessEqual({"MiniLM@256", "bge-m3@256", "bge-m3@8192"}, names)
 
-    def test_the_legacy_arm_points_at_the_field_and_index_that_exist_today(self):
-        self.assertEqual(LEGACY.field, "embedding")
-        self.assertEqual(LEGACY.index, "notes_vector_index")
-        self.assertEqual(LEGACY.model, "sentence-transformers/all-MiniLM-L6-v2")
-        self.assertEqual(LEGACY.dim, 384)
-
-    def test_no_new_arm_touches_the_legacy_field_or_index(self):
+    def test_the_legacy_arm_is_gone(self):
+        # O legado saiu do registro depois que o MiniLM@256 regerado reproduziu os
+        # números publicados (ADR-0003); nenhum braço volta a apontar para o campo
+        # e o índice dele.
+        self.assertNotIn("legacy", {a.name for a in ARMS})
         for a in ARMS:
-            if a is LEGACY:
-                continue
             with self.subTest(arm=a.name):
-                self.assertNotEqual(a.field, LEGACY.field)
-                self.assertNotEqual(a.index, LEGACY.index)
+                self.assertNotEqual(a.field, "embedding")
+                self.assertNotEqual(a.index, "notes_vector_index")
 
 
 class DerivedNamesTest(unittest.TestCase):
@@ -86,6 +80,14 @@ class DerivedNamesTest(unittest.TestCase):
         self.assertNotEqual(short.field, long_.field)
         self.assertNotEqual(short.index, long_.index)
 
+    def test_field_and_index_cannot_be_chosen_by_hand(self):
+        # Só o nome decide onde o vetor mora: não há como apontar dois braços
+        # para o mesmo campo sem que os nomes colidam no registro.
+        with self.assertRaises(TypeError):
+            make_arm("a@256", field="embedding")
+        with self.assertRaises(TypeError):
+            make_arm("a@256", index="idx")
+
     def test_derived_field_is_a_valid_mongo_field_name(self):
         a = make_arm("MiniLM@256")
         self.assertNotIn(".", a.field)
@@ -96,14 +98,6 @@ class RegistryValidationTest(unittest.TestCase):
     def test_rejects_two_arms_with_the_same_name(self):
         with self.assertRaises(ValueError):
             make_registry([make_arm("x@256"), make_arm("x@256", dim=1024)])
-
-    def test_rejects_two_arms_with_the_same_field(self):
-        with self.assertRaises(ValueError):
-            make_registry([make_arm("a@256", field="embedding"), make_arm("b@256", field="embedding")])
-
-    def test_rejects_two_arms_with_the_same_index(self):
-        with self.assertRaises(ValueError):
-            make_registry([make_arm("a@256", index="idx"), make_arm("b@256", index="idx")])
 
     def test_rejects_names_that_collapse_to_the_same_field(self):
         # "bge-m3@256" e "bge_m3@256" viram o mesmo slug: colidiriam no banco.
@@ -118,12 +112,16 @@ class RegistryValidationTest(unittest.TestCase):
 
 class LookupTest(unittest.TestCase):
     def test_get_arm_finds_a_registered_arm_by_name(self):
-        self.assertIs(get_arm(LEGACY.name), LEGACY)
+        self.assertEqual(get_arm("MiniLM@256").name, "MiniLM@256")
 
     def test_get_arm_names_the_valid_arms_when_the_name_is_unknown(self):
         with self.assertRaises(KeyError) as ctx:
             get_arm("nope@1")
-        self.assertIn(LEGACY.name, str(ctx.exception))
+        self.assertIn("bge-m3@8192", str(ctx.exception))
+
+    def test_the_legacy_arm_is_no_longer_a_valid_name(self):
+        with self.assertRaises(KeyError):
+            get_arm("legacy")
 
     def test_resolve_arm_defaults_to_bge_m3_at_its_native_window(self):
         # O braço padrão da interface desde o ticket 09, medido no notebook.
@@ -147,30 +145,19 @@ class LookupTest(unittest.TestCase):
 
 
 class IndexDefinitionTest(unittest.TestCase):
-    def test_a_new_arm_indexes_its_own_field_with_its_dimension(self):
+    def test_an_arm_indexes_its_own_field_with_its_dimension(self):
         a = make_arm("bge-m3@8192", dim=1024)
         vector = next(f for f in vector_index_definition(a)["fields"] if f["type"] == "vector")
         self.assertEqual((vector["path"], vector["numDimensions"]), (a.field, 1024))
 
-    def test_a_new_arm_filters_by_section_and_note(self):
-        filters = {
-            f["path"] for f in vector_index_definition(make_arm("x@256"))["fields"]
-            if f["type"] == "filter"
-        }
-        self.assertEqual(filters, {"section", "note_id"})
-
-    def test_the_legacy_index_keeps_the_definition_it_was_created_with(self):
-        self.assertEqual(
-            vector_index_definition(LEGACY),
-            {
-                "fields": [
-                    {"type": "vector", "path": "embedding", "numDimensions": 384,
-                     "similarity": "cosine"},
-                    {"type": "filter", "path": "section"},
-                    {"type": "filter", "path": "embedding_model"},
-                ]
-            },
-        )
+    def test_every_arm_filters_by_section_and_note_only(self):
+        # Sem filtro por `embedding_model`: cada braço já mora no próprio campo.
+        for a in ARMS:
+            with self.subTest(arm=a.name):
+                filters = {
+                    f["path"] for f in vector_index_definition(a)["fields"] if f["type"] == "filter"
+                }
+                self.assertEqual(filters, {"section", "note_id"})
 
 
 class PurityTest(unittest.TestCase):
@@ -190,17 +177,6 @@ class PurityTest(unittest.TestCase):
             env={**os.environ, "PYTHONPATH": src},
         ).stdout.strip()
         self.assertEqual(out, "")
-
-
-
-class FilterPathsTest(unittest.TestCase):
-    def test_new_arms_filter_by_section_and_note(self):
-        for arm in ARMS:
-            if arm is not LEGACY:
-                self.assertEqual(filter_paths(arm), {"section", "note_id"}, arm.name)
-
-    def test_legacy_index_cannot_filter_by_note(self):
-        self.assertNotIn("note_id", filter_paths(LEGACY))
 
 
 if __name__ == "__main__":

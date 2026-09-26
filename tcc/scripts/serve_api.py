@@ -5,6 +5,9 @@ que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources`,
 `incomplete` (a geração bateu no teto de tokens e a resposta está pela metade)
 e `neighbors` (todos os candidatos que o `$vectorSearch` devolveu, marcados
 como usados no contexto ou descartados, para o painel de auditoria).
+A busca segue uma política de recuperação (`tcc_rag.policy`): com `--collapse
+on`, cópias do mesmo texto do mesmo paciente contam uma vez e sobem ao painel
+como descartadas. O log de cada pergunta mostra a política.
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
@@ -14,6 +17,7 @@ Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py            # porta 8000
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --port 8000 -k 5 --lang pt
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --arm MiniLM@256   # ou EMBEDDING_ARM no .env
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --collapse on      # colapso por paciente
 """
 
 from __future__ import annotations
@@ -44,8 +48,9 @@ from tcc_rag.answer import (  # noqa: E402
 from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import ProviderConfigError, generate, load_llm  # noqa: E402
+from tcc_rag.policy import BASELINE, COLLAPSE  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
-from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
+from tcc_rag.retrieval import RetrievedChunk, retrieve, search  # noqa: E402
 from tcc_rag.style import STYLES  # noqa: E402
 
 # Seções narrativas de uma nota, em ordem de leitura (usadas no modo "caso").
@@ -101,6 +106,12 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="Modo caso (narra 1 paciente): 'auto' detecta pela pergunta; 'always'/'off' forçam.",
     )
+    p.add_argument(
+        "--collapse",
+        choices=["on", "off"],
+        default="off",
+        help="Colapso por paciente: cópias do mesmo texto do mesmo paciente contam uma vez.",
+    )
     add_arm_argument(p)
     p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
     p.add_argument("--num-candidates", type=int, default=200)
@@ -111,6 +122,7 @@ class RagHandler(BaseHTTPRequestHandler):
     # atributos de classe preenchidos em main()
     args = None
     arm = None
+    policy = None
     coll = None
     embedder = None
     llm = None
@@ -179,22 +191,25 @@ class RagHandler(BaseHTTPRequestHandler):
     ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
         """Acha o melhor paciente e devolve as seções narrativas só daquela nota.
 
-        Devolve também os vizinhos — os dez candidatos que a busca vetorial
-        considerou antes da escolha. Eles não vão ao prompt, mas sobem ao painel:
-        sem os descartados a escolha da nota é invisível.
+        Devolve também os vizinhos — os dez vizinhos que a busca vetorial
+        considerou antes da escolha, mais as cópias que o colapso tirou deles.
+        Eles não vão ao prompt, mas sobem ao painel: sem os descartados a
+        escolha da nota é invisível.
         """
         a = self.args
-        top = retrieve(
+        found = search(
             coll=self.coll,
             query=question,
             embedder=self.embedder,
             arm=self.arm,
             k=10,
+            policy=self.policy,
             num_candidates=a.num_candidates,
         )
-        best = choose_case_note(top)
+        # A nota sai dos mantidos: uma cópia não pode ganhar a escolha pelo mesmo texto.
+        best = choose_case_note(found.kept)
         if best is None:
-            return [], top
+            return [], found.neighbors
         note_id, score = best.note_id, best.score
         docs = list(
             self.coll.find(
@@ -217,7 +232,7 @@ class RagHandler(BaseHTTPRequestHandler):
                     score=score,
                 )
             )
-        return chunks, top
+        return chunks, found.neighbors
 
     def _answer(self, question: str) -> dict:
         a = self.args
@@ -229,20 +244,22 @@ class RagHandler(BaseHTTPRequestHandler):
             )
             if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
                 mode = "chunks"
-                chunks = retrieve(
+                found = search(
                     coll=self.coll,
                     query=question,
                     embedder=self.embedder,
                     arm=self.arm,
                     k=a.k,
+                    policy=self.policy,
                     num_candidates=a.num_candidates,
                 )
-                # Fora do modo caso não há escolha de nota: todo vizinho recuperado
-                # entra no contexto, e nenhum é descartado. Os candidatos do modo
-                # caso, se houve tentativa, ficam para trás de propósito: o painel
-                # audita a busca que produziu o contexto, e misturar duas buscas
-                # numa lista só daria um ranking que nunca existiu.
-                candidates = chunks
+                # Fora do modo caso não há escolha de nota: todo vizinho mantido
+                # entra no contexto, e só as cópias colapsadas sobem descartadas.
+                # Os vizinhos do modo caso, se houve tentativa, ficam para trás
+                # de propósito: o painel audita a busca que produziu o contexto,
+                # e misturar duas buscas numa lista só daria um ranking que nunca
+                # existiu.
+                chunks, candidates = found.kept, found.neighbors
         except Exception as exc:  # noqa: BLE001 — Mongo fora, índice ausente, embedder
             raise PipelineFailure(RETRIEVAL, str(exc)) from exc
         if not chunks:
@@ -257,7 +274,7 @@ class RagHandler(BaseHTTPRequestHandler):
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
         print(
-            f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  "
+            f"[query/{mode}] {question[:55]!r}  policy={self.policy.name}  {len(chunks)} chunks  "
             f"{len(candidates)} vizinhos  note={note}  "
             f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
         )
@@ -294,6 +311,7 @@ def main() -> int:
         f"campo {arm.field}, indice {arm.index}, {RagHandler.embedder.device})"
     )
     RagHandler.arm = arm
+    RagHandler.policy = COLLAPSE if args.collapse == "on" else BASELINE
     RagHandler.coll = client[db_name]["notes"]
     RagHandler.llm = llm
     RagHandler.args = args
@@ -312,6 +330,7 @@ def main() -> int:
 
     server = ThreadingHTTPServer((args.host, args.port), RagHandler)
     print(f"[*] LLM: {llm.name} / {llm.model}")
+    print(f"[*] Política de recuperação: {RagHandler.policy.name}")
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")
     print("     Ctrl+C para parar.")
     try:

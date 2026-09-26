@@ -1,0 +1,377 @@
+{
+  "title": "paciente que teve infarto (inglês)",
+  "query": "patient who had a myocardial infarction",
+  "language": "en",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "collapse",
+  "methodology": {
+    "why": "medir o colapso por paciente; o veredito de um vizinho já julgado na mesma consulta, em qualquer política ou braço, foi aproveitado, e só os vizinhos novos foram julgados",
+    "judged_at": "2026-09-26",
+    "verdicts": {
+      "relevant": "acerto",
+      "not_relevant": "erro"
+    }
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10119863-DS-2",
+          "section": "Family History",
+          "score": 0.8503,
+          "verdict": "not_relevant",
+          "reason": "Family History: avô com infarto, não o paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10207476-DS-25",
+          "section": "History of Present Illness",
+          "score": 0.8356,
+          "verdict": "relevant",
+          "reason": "STEMI prévio tratado com trombectomia e stent na coronária direita"
+        },
+        {
+          "rank": 3,
+          "note_id": "10180134-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.829,
+          "verdict": "relevant",
+          "reason": "infarto inferior prévio e NSTEMI nesta apresentação"
+        },
+        {
+          "rank": 4,
+          "note_id": "10186453-DS-9",
+          "section": "Family History",
+          "score": 0.8251,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10196711-DS-4",
+          "section": "History of Present Illness",
+          "score": 0.8239,
+          "verdict": "relevant",
+          "reason": "coronariopatia com infarto do miocárdio prévio"
+        },
+        {
+          "rank": 6,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8211,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 7,
+          "note_id": "10104730-DS-11",
+          "section": "Family History",
+          "score": 0.8208,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com infarto, não o paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10065024-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8166,
+          "verdict": "not_relevant",
+          "reason": "coronariopatia triarterial com isquemia, sem infarto"
+        },
+        {
+          "rank": 9,
+          "note_id": "10218060-DS-16",
+          "section": "Brief Hospital Course",
+          "score": 0.8159,
+          "verdict": "not_relevant",
+          "reason": "ECG sugeria STEMI, mas cateterismo e enzimas descartaram infarto"
+        },
+        {
+          "rank": 10,
+          "note_id": "10070201-DS-19",
+          "section": "History of Present Illness",
+          "score": 0.8145,
+          "verdict": "relevant",
+          "reason": "NSTEMI nesta apresentação, encaminhado para revascularização"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10104730-DS-12",
+          "section": "Family History",
+          "score": 0.8208
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10186453-DS-9",
+          "section": "Family History",
+          "score": 0.8506,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10039997-DS-18",
+          "section": "Family History",
+          "score": 0.8429,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com AVC e infarto, não o paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8424,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10104730-DS-12",
+          "section": "Family History",
+          "score": 0.8375,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com infarto, não o paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10097612-DS-16",
+          "section": "Family History",
+          "score": 0.8371,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8364,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 7,
+          "note_id": "10189202-DS-7",
+          "section": "Family History",
+          "score": 0.8355,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10146904-DS-16",
+          "section": "Family History",
+          "score": 0.8347,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10178639-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8324,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio prévio relatado pelo paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10163823-DS-7",
+          "section": "Family History",
+          "score": 0.8323,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10104730-DS-11",
+          "section": "Family History",
+          "score": 0.8375
+        },
+        {
+          "note_id": "10097612-DS-17",
+          "section": "Family History",
+          "score": 0.8371
+        },
+        {
+          "note_id": "10146904-DS-17",
+          "section": "Family History",
+          "score": 0.8347
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ]
+      },
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10186453-DS-9",
+          "section": "Family History",
+          "score": 0.8506,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10039997-DS-18",
+          "section": "Family History",
+          "score": 0.8429,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com AVC e infarto, não o paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8424,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10104730-DS-12",
+          "section": "Family History",
+          "score": 0.8375,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com infarto, não o paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10097612-DS-16",
+          "section": "Family History",
+          "score": 0.8371,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8364,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 7,
+          "note_id": "10189202-DS-7",
+          "section": "Family History",
+          "score": 0.8355,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10146904-DS-17",
+          "section": "Family History",
+          "score": 0.8347,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10178639-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8344,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio prévio relatado pelo paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10163823-DS-7",
+          "section": "Family History",
+          "score": 0.8323,
+          "verdict": "not_relevant",
+          "reason": "Family History: pai com infarto, não o paciente"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10104730-DS-11",
+          "section": "Family History",
+          "score": 0.8375
+        },
+        {
+          "note_id": "10097612-DS-17",
+          "section": "Family History",
+          "score": 0.8371
+        },
+        {
+          "note_id": "10146904-DS-16",
+          "section": "Family History",
+          "score": 0.8347
+        }
+      ]
+    }
+  ]
+}

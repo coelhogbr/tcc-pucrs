@@ -3,7 +3,8 @@
 Usada pelo CLI de query, pelo pipeline RAG e pela avaliacao. O `Embedder` e
 injetado (nao construido aqui) e o resultado vem tipado como `RetrievedChunk`.
 Campo de vetor e indice vem do braco (`tcc_rag.arms`): este modulo nao sabe
-onde nenhum vetor mora.
+onde nenhum vetor mora. `search` aplica a politica de recuperacao
+(`tcc_rag.policy`) sobre o `retrieve`.
 """
 
 from __future__ import annotations
@@ -14,8 +15,9 @@ from typing import Any
 
 from pymongo.collection import Collection
 
-from tcc_rag.arms import Arm, filter_paths
+from tcc_rag.arms import Arm
 from tcc_rag.embeddings import Embedder
+from tcc_rag.policy import DEFAULT_POLICY, RetrievalPolicy, collapse_repeats, search_limit
 
 
 @dataclass
@@ -51,8 +53,8 @@ def vector_search_stage(
 
     O recorte de notas vai como filtro *dentro* da busca, nao como pos-filtro:
     o pool ANN e sorteado so entre essas notas, como era quando o acervo so
-    tinha elas. Por isso o indice do braco precisa declarar `note_id` como
-    filtro; o legado nao declara.
+    tinha elas. Todo indice declara `note_id` como filtro
+    (`tcc_rag.arms.vector_index_definition`).
     """
     clauses: list[dict[str, Any]] = []
     if section:
@@ -60,10 +62,6 @@ def vector_search_stage(
     if note_ids is not None:
         if not note_ids:
             raise ValueError("Recorte sem nenhuma nota: a busca nao devolveria vizinho algum.")
-        if "note_id" not in filter_paths(arm):
-            raise ValueError(
-                f"O indice {arm.index!r} do braco {arm.name!r} nao declara `note_id` como filtro."
-            )
         clauses.append({"note_id": {"$in": list(note_ids)}})
 
     stage: dict[str, Any] = {
@@ -144,3 +142,53 @@ def retrieve(
         )
         for doc in coll.aggregate(pipeline)
     ]
+
+
+@dataclass
+class Retrieval:
+    """O que a busca com politica devolve.
+
+    `kept` sao ate K vizinhos distintos; `collapsed`, as copias que o colapso
+    tirou do caminho; `neighbors`, todos os que a busca olhou, na ordem do
+    ranking — mantidos e colapsados intercalados como vieram.
+    """
+
+    kept: list[RetrievedChunk]
+    collapsed: list[RetrievedChunk]
+    neighbors: list[RetrievedChunk]
+
+
+def search(
+    coll: Collection,
+    query: str,
+    embedder: Embedder,
+    arm: Arm,
+    k: int = 5,
+    policy: RetrievalPolicy = DEFAULT_POLICY,
+    num_candidates: int = 100,
+    note_ids: Sequence[str] | None = None,
+    exact: bool = False,
+) -> Retrieval:
+    """`retrieve` com a politica de recuperacao aplicada.
+
+    Com colapso, pede `search_limit` vizinhos (3 x K, limitado ao pool ANN) e
+    fica com os K primeiros distintos; se o acervo nao tiver K distintos,
+    devolve os que houver, sem completar com copias.
+    """
+    limit = search_limit(k, policy, None if exact else num_candidates)
+    found = retrieve(
+        coll=coll,
+        query=query,
+        embedder=embedder,
+        arm=arm,
+        k=limit,
+        num_candidates=num_candidates,
+        note_ids=note_ids,
+        exact=exact,
+    )
+    if not policy.collapse:
+        return Retrieval(kept=found, collapsed=[], neighbors=found)
+    kept, collapsed = collapse_repeats(found, k=k)
+    # O colapso varre o ranking do topo e para no K-esimo mantido: o que ele
+    # olhou e um prefixo do que a busca devolveu.
+    return Retrieval(kept=kept, collapsed=collapsed, neighbors=found[: len(kept) + len(collapsed)])

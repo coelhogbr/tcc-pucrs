@@ -8,8 +8,6 @@ ver `CONTEXT.md`). Este módulo é o único lugar que sabe o campo de vetor, o
 
 Campo e índice derivam do nome do braço, então dois braços não colidem: um
 braço gravando no campo de outro destruiria a linha de base do A/B (ADR-0003).
-A exceção é o braço legado, que aponta para o campo e o índice que já existem
-no banco e sai quando o MiniLM@256 regerado reproduzir o MRR publicado.
 
 Módulo puro: importá-lo não carrega torch, pymongo nem sentence-transformers.
 """
@@ -20,7 +18,7 @@ import argparse
 import os
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field as dc_field
+from dataclasses import dataclass
 
 # Variável de ambiente que escolhe o braço quando a linha de comando não escolhe.
 ARM_ENV = "EMBEDDING_ARM"
@@ -40,8 +38,8 @@ def _slug(name: str) -> str:
 class Arm:
     """Um braço: modelo, revisão fixada, janela em tokens e onde o vetor mora.
 
-    `field` e `index` derivam do nome quando não são passados; só o braço
-    legado os passa, para apontar para o que já existe no banco.
+    `field` e `index` derivam só do nome: não há como apontar um braço para o
+    campo de outro sem que os nomes colidam no registro.
     """
 
     name: str
@@ -49,15 +47,14 @@ class Arm:
     revision: str
     window: int
     dim: int
-    field: str = dc_field(default="")
-    index: str = dc_field(default="")
 
-    def __post_init__(self) -> None:
-        # frozen: o valor derivado entra por object.__setattr__.
-        if not self.field:
-            object.__setattr__(self, "field", f"embedding_{_slug(self.name)}")
-        if not self.index:
-            object.__setattr__(self, "index", f"vector_{_slug(self.name)}")
+    @property
+    def field(self) -> str:
+        return f"embedding_{_slug(self.name)}"
+
+    @property
+    def index(self) -> str:
+        return f"vector_{_slug(self.name)}"
 
 
 def make_registry(arms: Iterable[Arm]) -> dict[str, Arm]:
@@ -88,25 +85,13 @@ def make_registry(arms: Iterable[Arm]) -> dict[str, Arm]:
     return registry
 
 
-# O vetor que existe hoje: MiniLM na janela nativa dele (256), no campo e no
-# índice criados na Fase 2. Nenhuma migração: o braço só dá nome ao que está lá.
-LEGACY = Arm(
-    name="legacy",
-    model=_MINILM,
-    revision=_MINILM_REVISION,
-    window=256,
-    dim=384,
-    field="embedding",
-    index="notes_vector_index",
-)
-
 # Os três braços do A/B. O @256 do bge-m3 isola o efeito do modelo (mesma
 # janela do MiniLM); o @8192 isola o efeito da janela (a nativa do bge-m3).
 MINILM_256 = Arm(name="MiniLM@256", model=_MINILM, revision=_MINILM_REVISION, window=256, dim=384)
 BGE_M3_256 = Arm(name="bge-m3@256", model=_BGE_M3, revision=_BGE_M3_REVISION, window=256, dim=1024)
 BGE_M3_8192 = Arm(name="bge-m3@8192", model=_BGE_M3, revision=_BGE_M3_REVISION, window=8192, dim=1024)
 
-REGISTRY: dict[str, Arm] = make_registry([LEGACY, MINILM_256, BGE_M3_256, BGE_M3_8192])
+REGISTRY: dict[str, Arm] = make_registry([MINILM_256, BGE_M3_256, BGE_M3_8192])
 ARMS: tuple[Arm, ...] = tuple(REGISTRY.values())
 ARM_NAMES: tuple[str, ...] = tuple(REGISTRY)
 
@@ -141,28 +126,10 @@ def add_arm_argument(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def filter_paths(arm: Arm) -> frozenset[str]:
-    """Os campos que o índice do braço aceita como filtro no `$vectorSearch`."""
-    return frozenset(
-        f["path"] for f in vector_index_definition(arm)["fields"] if f["type"] == "filter"
-    )
-
-
 def vector_index_definition(arm: Arm) -> dict:
     """Definição do índice `$vectorSearch` do braço: o campo e a dimensão dele,
     cosseno (os vetores saem normalizados) e `section`/`note_id` como filtros.
-
-    O legado fica com a definição com que foi criado na Fase 2: recriá-lo não
-    pode mudar a linha de base antes de o MiniLM@256 regerado reproduzi-la.
     """
-    if arm is LEGACY:
-        return {
-            "fields": [
-                {"type": "vector", "path": arm.field, "numDimensions": arm.dim, "similarity": "cosine"},
-                {"type": "filter", "path": "section"},
-                {"type": "filter", "path": "embedding_model"},
-            ]
-        }
     return {
         "fields": [
             {"type": "vector", "path": arm.field, "numDimensions": arm.dim, "similarity": "cosine"},
