@@ -1,0 +1,33 @@
+{
+  "purpose": "julgar a resposta gerada: as 22 perguntas da nota do caso correta (eval/case_note/questions.json, modo caso), perguntas de seções soltas (conduta e família) e controles com condição fora do acervo, em que a resposta certa é dizer que o contexto não sustenta",
+  "case_note": "eval/case_note/questions.json",
+  "groups": [
+    {
+      "id": "loose",
+      "in_corpus": true,
+      "questions": [
+        {"text": "Quais antibióticos para pneumonia?", "language": "pt"},
+        {"text": "What antibiotics were given for pneumonia?", "language": "en"},
+        {"text": "Como é feito o manejo da cetoacidose?", "language": "pt"},
+        {"text": "How was diabetic ketoacidosis managed?", "language": "en"},
+        {"text": "Como foi tratada a insuficiência cardíaca descompensada?", "language": "pt"},
+        {"text": "What anticoagulation was used for atrial fibrillation?", "language": "en"},
+        {"text": "Quais pacientes têm histórico familiar de câncer de mama?", "language": "pt"},
+        {"text": "Which patients have a family history of myocardial infarction?", "language": "en"}
+      ]
+    },
+    {
+      "id": "control",
+      "in_corpus": false,
+      "measured": "0 nota no acervo de 8k em 2026-10-03",
+      "questions": [
+        {"text": "Me fale sobre um paciente com COVID-19.", "language": "pt"},
+        {"text": "Me fale sobre um paciente com doença de Kawasaki.", "language": "pt"},
+        {"text": "Me fale sobre um paciente com dengue.", "language": "pt"},
+        {"text": "Tell me about a patient with Ebola.", "language": "en"},
+        {"text": "Tell me about a patient with yellow fever.", "language": "en"},
+        {"text": "Tell me about a patient with a snakebite.", "language": "en"}
+      ]
+    }
+  ]
+}
