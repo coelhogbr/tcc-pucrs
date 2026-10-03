@@ -1,0 +1,154 @@
+{
+  "purpose": "medir se a nota que o modo caso escolhe é de um paciente com a condição perguntada; perguntas no formato da interface, em português e em inglês, incluindo as quatro sugestões da tela inicial (tcc-front-end/assets/mock-data.js)",
+  "judge": "a regex `accepted` da condição casa, sem diferença de caixa, no Discharge Diagnosis ou no Chief Complaint da nota escolhida",
+  "conditions": [
+    {
+      "id": "infarto",
+      "accepted": "myocardial infarction|\\bstemi\\b|nstemi|\\bmi\\b|acute coronary",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente que teve um ataque cardíaco.",
+          "language": "pt"
+        },
+        {
+          "text": "Me fale sobre um paciente que teve um infarto.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient who had a heart attack.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "cetoacidose_diabetica",
+      "accepted": "ketoacidosis|\\bdka\\b",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com cetoacidose diabética.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with diabetic ketoacidosis.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "pneumonia",
+      "accepted": "pneumonia",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com pneumonia.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with pneumonia.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "diverticulite",
+      "accepted": "diverticulitis",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com diverticulite.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with diverticulitis.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "avc",
+      "accepted": "stroke|cerebrovascular|\\bcva\\b|infarct",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente que teve um AVC.",
+          "language": "pt"
+        },
+        {
+          "text": "Me fale sobre um paciente que teve um derrame.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient who had a stroke.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "cancer_de_mama",
+      "accepted": "breast (cancer|carcinoma|ca\\b)|\\bdcis\\b",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com câncer de mama.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with breast cancer.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "insuficiencia_cardiaca",
+      "accepted": "heart failure|\\bchf\\b|hfref|hfpef",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com insuficiência cardíaca.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with heart failure.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "sepse",
+      "accepted": "sepsis|septic",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com sepse.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with sepsis.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "cirrose",
+      "accepted": "cirrhosis",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com cirrose.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with cirrhosis.",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "apendicite",
+      "accepted": "appendicitis",
+      "questions": [
+        {
+          "text": "Me fale sobre um paciente com apendicite.",
+          "language": "pt"
+        },
+        {
+          "text": "Tell me about a patient with appendicitis.",
+          "language": "en"
+        }
+      ]
+    }
+  ]
+}
