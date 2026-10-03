@@ -21,8 +21,7 @@ busca, de onde ela veio e quanto a reescrita levou.
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
-Cola de HTTP apenas: o contexto da pergunta (modo caso ou seções soltas) vem
-de `tcc_rag.pipeline`, e a montagem do payload vive em `tcc_rag.answer`.
+Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 
 Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py            # porta 8000
@@ -38,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Sequence
@@ -53,6 +53,7 @@ from tcc_rag.answer import (  # noqa: E402
     GENERATION,
     RETRIEVAL,
     build_answer,
+    choose_case_note,
     failure_answer,
     no_results_answer,
 )
@@ -64,15 +65,27 @@ from tcc_rag.policy import (  # noqa: E402
     policy_from_args,
     searches_family_history,
 )
-from tcc_rag.pipeline import CASE_CHOICES, retrieve_context  # noqa: E402
 from tcc_rag.prompt import build_messages  # noqa: E402
-from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
+from tcc_rag.retrieval import RetrievedChunk, retrieve, search  # noqa: E402
 from tcc_rag.search_query import (  # noqa: E402
     add_query_rewrite_argument,
     build_search_query,
     resolve_query_rewrite,
 )
 from tcc_rag.style import STYLES  # noqa: E402
+
+# Seções narrativas de uma nota, em ordem de leitura (usadas no modo "caso").
+CASE_SECTIONS = (
+    "Chief Complaint",
+    "History of Present Illness",
+    "Brief Hospital Course",
+    "Pertinent Results",
+    "Discharge Diagnosis",
+)
+MAX_SEC_CHARS = 2000  # corta seções longas (ex: Brief Hospital Course) no contexto
+
+# Perguntas do tipo "me fale sobre um paciente / caso" -> modo caso.
+_CASE_RE = re.compile(r"\b(patient|paciente|case|caso)\b|tell me about|fale sobre|descrev|resum|hist[óo]ria", re.I)
 
 # Código HTTP por etapa que falhou: geração é falha do provider, que está do
 # outro lado de uma chamada — 502; o resto é problema daqui.
@@ -110,7 +123,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--case",
-        choices=list(CASE_CHOICES),
+        choices=["auto", "always", "off"],
         default="auto",
         help="Modo caso (narra 1 paciente): 'auto' detecta pela pergunta; 'always'/'off' forçam.",
     )
@@ -184,9 +197,66 @@ class RagHandler(BaseHTTPRequestHandler):
         except Exception as exc:  # noqa: BLE001 — devolve o erro pra UI mostrar
             self._json(500, failure_answer(None, f"Falha no pipeline RAG: {exc}", []))
 
+    def _want_case(self, question: str) -> bool:
+        if self.args.case == "always":
+            return True
+        if self.args.case == "off":
+            return False
+        return bool(_CASE_RE.search(question))
+
+    def _retrieve_case(
+        self, question: str, search_query: str
+    ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
+        """Acha o melhor paciente e devolve as seções narrativas só daquela nota.
+
+        Devolve também os vizinhos — os dez vizinhos que a busca vetorial
+        considerou antes da escolha, mais as cópias que o colapso tirou deles.
+        Eles não vão ao prompt, mas sobem ao painel: sem os descartados a
+        escolha da nota é invisível.
+        """
+        a = self.args
+        found = search(
+            coll=self.coll,
+            query=search_query,
+            embedder=self.embedder,
+            arm=self.arm,
+            k=10,
+            policy=self.policy,
+            num_candidates=a.num_candidates,
+            question=question,
+        )
+        # A nota sai dos mantidos: uma cópia não pode ganhar a escolha pelo mesmo texto.
+        best = choose_case_note(found.kept)
+        if best is None:
+            return [], found.neighbors
+        note_id, score = best.note_id, best.score
+        docs = list(
+            self.coll.find(
+                {"note_id": note_id, "section": {"$in": list(CASE_SECTIONS)}},
+                projection={"_id": 0, "note_id": 1, "subject_id": 1, "section": 1,
+                            "section_order": 1, "text": 1},
+            ).sort("section_order", 1)
+        )
+        chunks = []
+        for d in docs:
+            text = d["text"].strip()[:MAX_SEC_CHARS]
+            chunks.append(
+                RetrievedChunk(
+                    note_id=d["note_id"],
+                    subject_id=d.get("subject_id", ""),
+                    section=d["section"],
+                    section_order=d["section_order"],
+                    text=text,
+                    char_count=len(text),
+                    score=score,
+                )
+            )
+        return chunks, found.neighbors
+
     def _answer(self, question: str) -> dict:
         a = self.args
         t0 = time.perf_counter()
+        mode = "case" if self._want_case(question) else "chunks"
         try:
             # A falha da reescrita já volta como recuo: daqui só sai a consulta de busca.
             t_rewrite = time.perf_counter()
@@ -194,20 +264,30 @@ class RagHandler(BaseHTTPRequestHandler):
                 question, self.llm, enabled=self.query_rewrite == "on"
             )
             rewrite_ms = (time.perf_counter() - t_rewrite) * 1000
-            context = retrieve_context(
-                coll=self.coll,
-                embedder=self.embedder,
-                arm=self.arm,
-                policy=self.policy,
-                question=question,
-                search_query=search_query.text,
-                k=a.k,
-                num_candidates=a.num_candidates,
-                case=a.case,
+            chunks, candidates = (
+                self._retrieve_case(question, search_query.text) if mode == "case" else ([], [])
             )
+            if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
+                mode = "chunks"
+                found = search(
+                    coll=self.coll,
+                    query=search_query.text,
+                    embedder=self.embedder,
+                    arm=self.arm,
+                    k=a.k,
+                    policy=self.policy,
+                    num_candidates=a.num_candidates,
+                    question=question,
+                )
+                # Fora do modo caso não há escolha de nota: todo vizinho mantido
+                # entra no contexto, e só as cópias colapsadas sobem descartadas.
+                # Os vizinhos do modo caso, se houve tentativa, ficam para trás
+                # de propósito: o painel audita a busca que produziu o contexto,
+                # e misturar duas buscas numa lista só daria um ranking que nunca
+                # existiu.
+                chunks, candidates = found.kept, found.neighbors
         except Exception as exc:  # noqa: BLE001 — Mongo fora, índice ausente, embedder
             raise PipelineFailure(RETRIEVAL, str(exc)) from exc
-        mode, chunks, candidates = context.mode, context.chunks, context.candidates
         if not chunks:
             return no_results_answer()
         messages = build_messages(question, chunks, answer_language=a.lang, style=a.style)

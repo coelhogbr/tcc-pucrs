@@ -65,7 +65,7 @@ from tcc_rag.search_query import (  # noqa: E402
 CASE_NOTE_DIR = Path(__file__).resolve().parent.parent / "eval" / "case_note"
 QUESTION_SET = CASE_NOTE_DIR / "questions.json"
 
-# Os vizinhos entre os quais o modo caso escolhe a nota (`tcc_rag.pipeline.retrieve_case`).
+# Os vizinhos entre os quais o modo caso escolhe a nota (`serve_api._retrieve_case`).
 CASE_K = 10
 
 
