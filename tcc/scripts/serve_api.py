@@ -12,6 +12,12 @@ pergunta que não fala de família busca sem Family History (`always` e `never`
 forçam). `--collapse off --family-history always` volta ao comportamento de
 antes das regras (`baseline`). O log de cada pergunta mostra a política e se
 Family History entrou na busca.
+Antes de buscar, a pergunta é reescrita pelo LLM como frase clínica curta em
+inglês — a consulta de busca, que vai ao embedder nas duas buscas (ADR-0005).
+A pergunta continua indo ao prompt e à regra de Family History. Se a reescrita
+falhar, a consulta de busca é a pergunta sem o enquadramento. `--query-rewrite
+off` (ou `QUERY_REWRITE=off` no `.env`) desliga; o log mostra a consulta de
+busca, de onde ela veio e quanto a reescrita levou.
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
@@ -23,6 +29,7 @@ Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --arm MiniLM@256   # ou EMBEDDING_ARM no .env
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --collapse off --family-history always   # baseline
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --family-history never   # Family History sempre fora
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --query-rewrite off   # embeda a própria pergunta
 """
 
 from __future__ import annotations
@@ -60,6 +67,11 @@ from tcc_rag.policy import (  # noqa: E402
 )
 from tcc_rag.prompt import build_messages  # noqa: E402
 from tcc_rag.retrieval import RetrievedChunk, retrieve, search  # noqa: E402
+from tcc_rag.search_query import (  # noqa: E402
+    add_query_rewrite_argument,
+    build_search_query,
+    resolve_query_rewrite,
+)
 from tcc_rag.style import STYLES  # noqa: E402
 
 # Seções narrativas de uma nota, em ordem de leitura (usadas no modo "caso").
@@ -116,6 +128,7 @@ def parse_args() -> argparse.Namespace:
         help="Modo caso (narra 1 paciente): 'auto' detecta pela pergunta; 'always'/'off' forçam.",
     )
     add_policy_arguments(p)
+    add_query_rewrite_argument(p)
     add_arm_argument(p)
     p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
     p.add_argument("--num-candidates", type=int, default=200)
@@ -127,6 +140,7 @@ class RagHandler(BaseHTTPRequestHandler):
     args = None
     arm = None
     policy = None
+    query_rewrite = None
     coll = None
     embedder = None
     llm = None
@@ -191,7 +205,7 @@ class RagHandler(BaseHTTPRequestHandler):
         return bool(_CASE_RE.search(question))
 
     def _retrieve_case(
-        self, question: str
+        self, question: str, search_query: str
     ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
         """Acha o melhor paciente e devolve as seções narrativas só daquela nota.
 
@@ -203,12 +217,13 @@ class RagHandler(BaseHTTPRequestHandler):
         a = self.args
         found = search(
             coll=self.coll,
-            query=question,
+            query=search_query,
             embedder=self.embedder,
             arm=self.arm,
             k=10,
             policy=self.policy,
             num_candidates=a.num_candidates,
+            question=question,
         )
         # A nota sai dos mantidos: uma cópia não pode ganhar a escolha pelo mesmo texto.
         best = choose_case_note(found.kept)
@@ -243,19 +258,26 @@ class RagHandler(BaseHTTPRequestHandler):
         t0 = time.perf_counter()
         mode = "case" if self._want_case(question) else "chunks"
         try:
+            # A falha da reescrita já volta como recuo: daqui só sai a consulta de busca.
+            t_rewrite = time.perf_counter()
+            search_query = build_search_query(
+                question, self.llm, enabled=self.query_rewrite == "on"
+            )
+            rewrite_ms = (time.perf_counter() - t_rewrite) * 1000
             chunks, candidates = (
-                self._retrieve_case(question) if mode == "case" else ([], [])
+                self._retrieve_case(question, search_query.text) if mode == "case" else ([], [])
             )
             if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
                 mode = "chunks"
                 found = search(
                     coll=self.coll,
-                    query=question,
+                    query=search_query.text,
                     embedder=self.embedder,
                     arm=self.arm,
                     k=a.k,
                     policy=self.policy,
                     num_candidates=a.num_candidates,
+                    question=question,
                 )
                 # Fora do modo caso não há escolha de nota: todo vizinho mantido
                 # entra no contexto, e só as cópias colapsadas sobem descartadas.
@@ -281,7 +303,9 @@ class RagHandler(BaseHTTPRequestHandler):
         family_history = "in" if searches_family_history(self.policy, question) else "out"
         print(
             f"[query/{mode}] {question[:55]!r}  policy={self.policy.name}  "
-            f"family_history={family_history}  {len(chunks)} chunks  "
+            f"family_history={family_history}  "
+            f"search_query={search_query.text[:55]!r} ({search_query.source}, {rewrite_ms:.0f} ms)  "
+            f"{len(chunks)} chunks  "
             f"{len(candidates)} vizinhos  note={note}  "
             f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
         )
@@ -301,6 +325,11 @@ def main() -> int:
     args = parse_args()
     load_dotenv()
     arm = resolve_arm(args.arm)
+    try:
+        query_rewrite = resolve_query_rewrite(args.query_rewrite)
+    except ValueError as exc:  # configuração, não bug: não vira traceback
+        print(f"[!] {exc}")
+        return 2
 
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
@@ -319,6 +348,7 @@ def main() -> int:
     )
     RagHandler.arm = arm
     RagHandler.policy = policy_from_args(args)
+    RagHandler.query_rewrite = query_rewrite
     RagHandler.coll = client[db_name]["notes"]
     RagHandler.llm = llm
     RagHandler.args = args
@@ -341,6 +371,7 @@ def main() -> int:
         f"[*] Política de recuperação: {RagHandler.policy.name} (colapso {args.collapse}, "
         f"Family History {args.family_history})"
     )
+    print(f"[*] Reescrita da consulta de busca: {query_rewrite} ({llm.name} / {llm.model})")
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")
     print("     Ctrl+C para parar.")
     try:

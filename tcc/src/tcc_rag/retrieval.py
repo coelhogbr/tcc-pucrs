@@ -187,16 +187,23 @@ def search(
     num_candidates: int = 100,
     note_ids: Sequence[str] | None = None,
     exact: bool = False,
+    question: str | None = None,
 ) -> Retrieval:
     """`retrieve` com a politica de recuperacao aplicada.
+
+    `query` e a consulta de busca, o que vai ao embedder; `question` e a
+    pergunta do usuario, o que a regra de Family History le
+    (`tcc_rag.search_query`). Sem `question`, as duas sao a mesma.
 
     Com colapso, pede `search_limit` vizinhos (3 x K, limitado ao pool ANN) e
     fica com os K primeiros distintos; se o acervo nao tiver K distintos,
     devolve os que houver, sem completar com copias. A regra de Family History
     da politica decide, pela pergunta, se a secao sai da busca.
     """
+    if question is None:
+        question = query
     limit = search_limit(k, policy, None if exact else num_candidates)
-    family_history = searches_family_history(policy, query)
+    family_history = searches_family_history(policy, question)
     found = retrieve(
         coll=coll,
         query=query,
@@ -206,7 +213,7 @@ def search(
         num_candidates=num_candidates,
         note_ids=note_ids,
         exact=exact,
-        exclude_sections=excluded_sections(policy, query),
+        exclude_sections=excluded_sections(policy, question),
     )
     if not policy.collapse:
         return Retrieval(kept=found, collapsed=[], neighbors=found, family_history=family_history)

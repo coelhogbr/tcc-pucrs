@@ -105,7 +105,11 @@ class FakeEmbedder:
     name = "fake"
     dim = MINILM_256.dim
 
+    def __init__(self):
+        self.encoded: list[str] = []
+
     def encode(self, texts, batch_size=16):
+        self.encoded.extend(texts)
         return np.zeros((len(texts), self.dim))
 
 
@@ -184,6 +188,32 @@ class FamilyHistoryRuleSearchTest(unittest.TestCase):
     def test_baseline_reports_family_history_in(self):
         result = search_in(FakeCollection(self.docs), BASELINE, num_candidates=100)
 
+        self.assertTrue(result.family_history)
+
+
+class SearchQueryTest(unittest.TestCase):
+    """A consulta de busca vai ao embedder; a pergunta é o que a regra de Family History lê."""
+
+    def setUp(self):
+        self.coll = FakeCollection([doc("1-DS-1", 1, "Mother with breast cancer", 0.9)])
+        self.embedder = FakeEmbedder()
+
+    def test_the_embedder_gets_the_search_query(self):
+        search(
+            self.coll, "breast cancer", self.embedder, MINILM_256, k=2, policy=SUBJECT,
+            question="Me fale sobre uma paciente com câncer de mama.",
+        )
+
+        self.assertEqual(self.embedder.encoded, ["breast cancer"])
+
+    def test_the_family_rule_reads_the_question_not_the_search_query(self):
+        # A reescrita pode perder o parentesco; a lista de termos é PT/EN e lê a pergunta.
+        result = search(
+            self.coll, "breast cancer", self.embedder, MINILM_256, k=2, policy=SUBJECT,
+            question="A mãe da paciente teve câncer de mama?",
+        )
+
+        self.assertIsNone(vector_filter(self.coll))
         self.assertTrue(result.family_history)
 
 

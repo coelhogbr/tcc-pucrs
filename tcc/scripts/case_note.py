@@ -2,17 +2,22 @@
 condição perguntada?
 
 Para cada pergunta de `eval/case_note/questions.json`, busca como a API no modo
-caso (dez vizinhos, a política de recuperação pedida, ANN com o mesmo
-`--num-candidates`), escolhe a nota com `choose_case_note` e julga pela regex
+caso (a consulta de busca da pergunta, dez vizinhos, a política de recuperação
+pedida, ANN com o mesmo `--num-candidates`), escolhe a nota com `choose_case_note` e julga pela regex
 da condição no Discharge Diagnosis e no Chief Complaint dela
 (`tcc_rag.case_note`).
 
     HF_HUB_OFFLINE=1 python scripts/case_note.py
     HF_HUB_OFFLINE=1 python scripts/case_note.py --arm MiniLM@256 --policy baseline
+    HF_HUB_OFFLINE=1 python scripts/case_note.py --query-rewrite off
 
 Grava `eval/case_note/<braço>_<política>_rewrite_<estado>.json`, com braço,
-política e estado da reescrita na procedência, e por pergunta a nota escolhida,
-a seção pela qual ganhou e o veredito. Nenhum texto do MIMIC vai ao arquivo.
+política e estado da reescrita na procedência, e por pergunta a consulta de
+busca, de onde ela veio (reescrita, recuo ou a própria pergunta) e quanto a
+reescrita levou, a nota escolhida, a seção pela qual ganhou e o veredito. Com a
+reescrita ligada, a procedência traz a mediana e o pior caso da latência dela e
+quantas perguntas caíram no recuo. Nenhum texto do MIMIC vai ao arquivo, nem ao
+LLM da reescrita: só a pergunta.
 
 Cada ❌ sobe para revisão: o pesquisador pode acrescentar à linha
 `"review": {"verdict": "correct", "reason": "..."}` — a regex que erra para
@@ -30,7 +35,9 @@ import argparse
 import json
 import os
 import re
+import statistics
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -48,6 +55,12 @@ from tcc_rag.case_note import (  # noqa: E402
     verdict,
 )
 from tcc_rag.policy import DEFAULT_POLICY, POLICIES, get_policy  # noqa: E402
+from tcc_rag.search_query import (  # noqa: E402
+    FALLBACK,
+    add_query_rewrite_argument,
+    build_search_query,
+    resolve_query_rewrite,
+)
 
 CASE_NOTE_DIR = Path(__file__).resolve().parent.parent / "eval" / "case_note"
 QUESTION_SET = CASE_NOTE_DIR / "questions.json"
@@ -62,8 +75,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--policy", choices=list(POLICIES), default=DEFAULT_POLICY.name, help="Política de recuperação."
     )
-    # Só "off" até a reescrita da consulta de busca existir (ADR-0005).
-    p.add_argument("--query-rewrite", choices=["off"], default="off", help="Reescrita da consulta de busca.")
+    add_query_rewrite_argument(p)
     p.add_argument("--num-candidates", type=int, default=200, help="Pool do ANN; o padrão é o da API.")
     p.add_argument("--score", default=None, help="Refaz o placar deste arquivo, sem buscar.")
     return p.parse_args()
@@ -85,21 +97,41 @@ def run(args: argparse.Namespace) -> int:
     load_dotenv()
     arm = resolve_arm(args.arm)
     policy = get_policy(args.policy)
+    try:
+        query_rewrite = resolve_query_rewrite(args.query_rewrite)
+    except ValueError as exc:
+        print(f"[X] {exc}", file=sys.stderr)
+        return 2
+    llm = None
+    if query_rewrite == "on":
+        from tcc_rag.llm import ProviderConfigError, load_llm
+
+        try:
+            llm = load_llm()
+        except ProviderConfigError as exc:
+            print(f"[X] {exc}", file=sys.stderr)
+            return 2
     questions = load_question_set(json.loads(QUESTION_SET.read_text(encoding="utf-8")))
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     coll = MongoClient(uri, serverSelectionTimeoutMS=5_000)[os.environ.get("MONGO_DB", "tcc_rag")]["notes"]
     embedder = load_embedder(arm)
 
     rows = []
+    rewrite_ms: list[float] = []
     for q in questions:
+        t0 = time.perf_counter()
+        search_query = build_search_query(q.text, llm, enabled=query_rewrite == "on")
+        if query_rewrite == "on":
+            rewrite_ms.append((time.perf_counter() - t0) * 1000)
         found = search(
             coll=coll,
-            query=q.text,
+            query=search_query.text,
             embedder=embedder,
             arm=arm,
             k=CASE_K,
             policy=policy,
             num_candidates=args.num_candidates,
+            question=q.text,
         )
         best = choose_case_note(found.kept)
         if best is None:
@@ -108,19 +140,22 @@ def run(args: argparse.Namespace) -> int:
         sections: dict[str, str] = {}
         for d in coll.find({"note_id": best.note_id, "section": {"$in": list(JUDGED_SECTIONS)}}, {"section": 1, "text": 1}):
             sections[d["section"]] = f"{sections.get(d['section'], '')}\n{d['text']}"
-        rows.append(
-            {
-                "question": q.text,
-                "language": q.language,
-                "condition": q.condition,
-                "note_id": best.note_id,
-                "section": best.section,
-                "score": round(best.score, 4),
-                "judge": CORRECT if judge(q, sections) else WRONG,
-            }
-        )
+        row = {
+            "question": q.text,
+            "language": q.language,
+            "condition": q.condition,
+            "search_query": search_query.text,
+            "search_query_source": search_query.source,
+            "note_id": best.note_id,
+            "section": best.section,
+            "score": round(best.score, 4),
+            "judge": CORRECT if judge(q, sections) else WRONG,
+        }
+        if query_rewrite == "on":
+            row["rewrite_ms"] = round(rewrite_ms[-1])
+        rows.append(row)
 
-    path = result_path(arm.name, policy.name, args.query_rewrite)
+    path = result_path(arm.name, policy.name, query_rewrite)
     previous = json.loads(path.read_text(encoding="utf-8")).get("questions", []) if path.exists() else []
     rows = carry_reviews(rows, previous)
     board = score(rows)
@@ -133,7 +168,7 @@ def run(args: argparse.Namespace) -> int:
             "field": arm.field,
             "index": arm.index,
             "policy": policy.name,
-            "query_rewrite": args.query_rewrite,
+            "query_rewrite": query_rewrite,
             "k": CASE_K,
             "num_candidates": args.num_candidates,
             "choice": "choose_case_note",
@@ -142,9 +177,23 @@ def run(args: argparse.Namespace) -> int:
         "score": scoreboard_dict(board),
         "questions": rows,
     }
+    if llm is not None:
+        data["config"]["rewrite"] = {
+            "provider": llm.name,
+            "model": llm.model,
+            "median_ms": round(statistics.median(rewrite_ms)),
+            "max_ms": round(max(rewrite_ms)),
+            "fallbacks": sum(r["search_query_source"] == FALLBACK for r in rows),
+        }
     CASE_NOTE_DIR.mkdir(exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print_report(rows, board)
+    if llm is not None:
+        rw = data["config"]["rewrite"]
+        print(
+            f"reescrita ({rw['provider']} / {rw['model']}): mediana {rw['median_ms']} ms, "
+            f"pior {rw['max_ms']} ms, {rw['fallbacks']} no recuo"
+        )
     print(f"[OK] Gravado em {path}")
     return 0
 
@@ -178,6 +227,8 @@ def print_report(rows: list[dict], board: Scoreboard) -> None:
         mark = "✅" if verdict(r) == CORRECT else "❌"
         reviewed = " (revisado)" if "review" in r else ""
         print(f"{mark} {r['note_id']:16} {r['section']:26} {r['question']}{reviewed}")
+        if r.get("search_query_source", "off") != "off":
+            print(f"   → {r['search_query']} ({r['search_query_source']})")
     print(
         f"\nnota do caso correta: {board.correct}/{board.total}   "
         f"PT {board.pt.correct}/{board.pt.total}   EN {board.en.correct}/{board.en.total}"

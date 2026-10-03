@@ -28,11 +28,19 @@ Três passos:
     HF_HUB_OFFLINE=1 python scripts/judged_query.py fetch --policy subject \\
         --texts /caminho/fora/do/repo.json
 
+    #    A consulta de busca segue `--query-rewrite` (ou `QUERY_REWRITE`, ligada
+    #    por padrão; ADR-0005): ligada, a consulta é reescrita pelo LLM uma vez e
+    #    vale nos três braços, e os arquivos vão para
+    #    `eval/judged/rewrite/<política>/<id>.json`, com a consulta de busca e de
+    #    onde ela veio. Os vereditos de qualquer estado são aproveitados.
+    HF_HUB_OFFLINE=1 python scripts/judged_query.py fetch --policy subject --query-rewrite on
+
     # 2. Com os vereditos de uma consulta preenchidos, monta o relatório dela.
     python scripts/judged_query.py report eval/judged/stroke.json --out eval/judged/stroke.md
 
     # 3. Com todas julgadas, monta o relatório da armadilha do Family History,
     #    com as políticas lado a lado: baseline e toda política que tiver pasta.
+    #    Por ora só os arquivos sem reescrita (ticket 04 refaz com ela).
     python scripts/judged_query.py trap --out eval/judged/family_history_trap.md
 
 A busca é a mesma do A/B (exata, acervo de 8k), mas o vizinho aqui é a seção, e
@@ -63,6 +71,12 @@ from tcc_rag.policy import (  # noqa: E402
     RetrievalPolicy,
     get_policy,
     search_limit,
+)
+from tcc_rag.search_query import (  # noqa: E402
+    QUERY_REWRITE_STATES,
+    add_query_rewrite_argument,
+    build_search_query,
+    resolve_query_rewrite,
 )
 from tcc_rag.judged_query import (  # noqa: E402
     ARM_NAMES,
@@ -111,6 +125,7 @@ def parse_args() -> argparse.Namespace:
     fetch.add_argument(
         "--policy", choices=list(POLICIES), default=BASELINE.name, help="Política de recuperação."
     )
+    add_query_rewrite_argument(fetch)
 
     report = sub.add_parser("report", help="Monta o relatório a partir dos vereditos.")
     report.add_argument("judged", help="Arquivo de julgamentos com todos os vereditos.")
@@ -125,10 +140,20 @@ def load_queries() -> list[JudgedQuery]:
     return load_query_set(json.loads(QUERY_SET.read_text(encoding="utf-8")))
 
 
-def judged_path(query: JudgedQuery, policy: RetrievalPolicy = BASELINE) -> Path:
-    """`<id>.json` na política de hoje; `<política>/<id>.json` nas outras."""
+def judged_path(query: JudgedQuery, policy: RetrievalPolicy = BASELINE, query_rewrite: str = "off") -> Path:
+    """`<id>.json` na política de hoje; `<política>/<id>.json` nas outras; com a
+    reescrita da consulta de busca ligada, `rewrite/<política>/<id>.json`."""
+    if query_rewrite == "on":
+        return JUDGED_DIR / "rewrite" / policy.name / f"{query.id}.json"
     folder = JUDGED_DIR if policy is BASELINE else JUDGED_DIR / policy.name
     return folder / f"{query.id}.json"
+
+
+def all_judged_paths(query: JudgedQuery) -> list[Path]:
+    """Os arquivos de julgamentos da consulta em toda política e estado da reescrita."""
+    return [
+        judged_path(query, policy, state) for policy in POLICIES.values() for state in QUERY_REWRITE_STATES
+    ]
 
 
 def read_json(path: Path) -> dict:
@@ -136,11 +161,11 @@ def read_json(path: Path) -> dict:
 
 
 def judged_elsewhere(query: JudgedQuery) -> list[dict]:
-    """Os vizinhos da consulta em todas as políticas e braços já buscados."""
+    """Os vizinhos da consulta em todas as políticas, estados da reescrita e braços já buscados."""
     return [
         n
-        for policy in POLICIES.values()
-        for entry in read_json(judged_path(query, policy)).get("arms", [])
+        for path in all_judged_paths(query)
+        for entry in read_json(path).get("arms", [])
         for n in entry["neighbors"]
     ]
 
@@ -164,17 +189,31 @@ def fetch(args: argparse.Namespace) -> int:
         queries = [q for q in queries if q.id in args.query]
 
     load_dotenv()
+    try:
+        query_rewrite = resolve_query_rewrite(args.query_rewrite)
+    except ValueError as exc:
+        print(f"[X] {exc}", file=sys.stderr)
+        return 2
+    llm = None
+    if query_rewrite == "on":
+        from tcc_rag.llm import ProviderConfigError, load_llm
+
+        try:
+            llm = load_llm()
+        except ProviderConfigError as exc:
+            print(f"[X] {exc}", file=sys.stderr)
+            return 2
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
     coll = MongoClient(uri, serverSelectionTimeoutMS=5_000)[db_name]["notes"]
 
-    judged = {q.id: read_json(judged_path(q, policy)) for q in queries}
+    judged = {q.id: read_json(judged_path(q, policy, query_rewrite)) for q in queries}
     # Um veredito dado sob a regra de Family History de um `about` não vale sob
     # a do outro: mudar o `about` de uma consulta pede julgá-la de novo.
     for q in queries:
         stored = [
             data.get("about")
-            for data in (read_json(judged_path(q, p)) for p in POLICIES.values())
+            for data in (read_json(path) for path in all_judged_paths(q))
             if data.get("about") not in (None, q.about)
         ]
         if stored:
@@ -186,6 +225,12 @@ def fetch(args: argparse.Namespace) -> int:
             return 1
     # Antes de buscar: os arquivos desta política serão reescritos.
     verdicts = {q.id: judged_elsewhere(q) for q in queries}
+    # Uma consulta de busca por consulta, a mesma nos três braços: só a consulta vai ao LLM.
+    search_queries = {q.id: build_search_query(q.query, llm, enabled=query_rewrite == "on") for q in queries}
+    for q in queries:
+        sq = search_queries[q.id]
+        if sq.source != "off":
+            print(f"[*] {q.id}: consulta de busca {sq.text!r} ({sq.source})")
     arms: dict[str, list[dict]] = {q.id: [] for q in queries}
     texts: dict[str, dict[str, list[dict]]] = {q.id: {} for q in queries}
 
@@ -200,7 +245,14 @@ def fetch(args: argparse.Namespace) -> int:
         for q in queries:
             # Mesma busca do A/B: exata, no acervo de 8k, sem filtro de seção.
             result = search(
-                coll=coll, query=q.query, embedder=embedder, arm=arm, k=args.k, policy=policy, exact=True
+                coll=coll,
+                query=search_queries[q.id].text,
+                embedder=embedder,
+                arm=arm,
+                k=args.k,
+                policy=policy,
+                exact=True,
+                question=q.query,
             )
             found = [
                 {"rank": rank, "note_id": ch.note_id, "section": ch.section, "score": round(ch.score, 4)}
@@ -242,9 +294,11 @@ def fetch(args: argparse.Namespace) -> int:
         data.setdefault("criterion", q.criterion)
         data.setdefault("search", search_description(policy, args.k))
         data["policy"] = policy.name
+        data["query_rewrite"] = query_rewrite
+        data["search_query"] = {"text": search_queries[q.id].text, "source": search_queries[q.id].source}
         data["arms"] = arms[q.id]
-        path = judged_path(q, policy)
-        path.parent.mkdir(exist_ok=True)
+        path = judged_path(q, policy, query_rewrite)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"[OK] Vizinhos gravados em {path}")
     if args.texts:
