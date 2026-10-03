@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -154,8 +160,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -277,8 +289,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -379,5 +397,10 @@
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "family history of myocardial infarction",
+    "source": "off"
+  }
 }

@@ -28,7 +28,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -136,12 +141,49 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8479,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10104335-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10003299-DS-6",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10164277-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 5,
           "note_id": "10065584-DS-16",
           "section": "Chief Complaint",
           "score": 0.8424,
@@ -149,7 +191,31 @@
           "reason": "infarto cerebral de circulação posterior, não do miocárdio"
         },
         {
-          "rank": 2,
+          "rank": 6,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8423,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 8,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
           "note_id": "10145959-DS-2",
           "section": "History of Present Illness",
           "score": 0.8364,
@@ -157,68 +223,12 @@
           "reason": "infarto do miocárdio confirmado antes da transferência"
         },
         {
-          "rank": 3,
-          "note_id": "10178639-DS-15",
-          "section": "History of Present Illness",
-          "score": 0.8324,
-          "verdict": "relevant",
-          "reason": "infarto do miocárdio prévio relatado pelo paciente"
-        },
-        {
-          "rank": 4,
-          "note_id": "10024913-DS-18",
-          "section": "History of Present Illness",
-          "score": 0.8281,
-          "verdict": "not_relevant",
-          "reason": "doença trivascular sem infarto dito; \"multi-infarct\" é a demência"
-        },
-        {
-          "rank": 5,
-          "note_id": "10100652-DS-7",
-          "section": "Brief Hospital Course",
-          "score": 0.8276,
-          "verdict": "relevant",
-          "reason": "NSTEMI nesta internação"
-        },
-        {
-          "rank": 6,
-          "note_id": "10094679-DS-7",
-          "section": "History of Present Illness",
-          "score": 0.8274,
-          "verdict": "relevant",
-          "reason": "NSTEMI prévio com parada cardíaca"
-        },
-        {
-          "rank": 7,
-          "note_id": "10151556-DS-18",
-          "section": "History of Present Illness",
-          "score": 0.8248,
-          "verdict": "relevant",
-          "reason": "NSTEMI com PCI"
-        },
-        {
-          "rank": 8,
-          "note_id": "10025647-DS-25",
-          "section": "History of Present Illness",
-          "score": 0.8247,
-          "verdict": "relevant",
-          "reason": "coronariopata revascularizado com múltiplos infartos"
-        },
-        {
-          "rank": 9,
-          "note_id": "10131712-DS-13",
-          "section": "Past Medical History",
-          "score": 0.8246,
-          "verdict": "not_relevant",
-          "reason": "miocardiopatia e miocardite, sem infarto"
-        },
-        {
           "rank": 10,
-          "note_id": "10220107-DS-14",
-          "section": "History of Present Illness",
-          "score": 0.8242,
-          "verdict": "not_relevant",
-          "reason": "infarto cerebral de ACP, não do miocárdio"
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.8336,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio do próprio paciente"
         }
       ],
       "collapsed": []
@@ -244,12 +254,49 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8479,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10003299-DS-6",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10104335-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10164277-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 5,
           "note_id": "10065584-DS-16",
           "section": "Chief Complaint",
           "score": 0.8424,
@@ -257,7 +304,31 @@
           "reason": "infarto cerebral de circulação posterior, não do miocárdio"
         },
         {
-          "rank": 2,
+          "rank": 6,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8423,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 8,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
           "note_id": "10145959-DS-2",
           "section": "History of Present Illness",
           "score": 0.8364,
@@ -265,71 +336,20 @@
           "reason": "infarto do miocárdio confirmado antes da transferência"
         },
         {
-          "rank": 3,
+          "rank": 10,
           "note_id": "10178639-DS-15",
           "section": "History of Present Illness",
           "score": 0.8344,
           "verdict": "relevant",
           "reason": "infarto do miocárdio prévio relatado pelo paciente"
-        },
-        {
-          "rank": 4,
-          "note_id": "10100652-DS-7",
-          "section": "Brief Hospital Course",
-          "score": 0.8304,
-          "verdict": "relevant",
-          "reason": "NSTEMI nesta internação"
-        },
-        {
-          "rank": 5,
-          "note_id": "10121453-DS-21",
-          "section": "History of Present Illness",
-          "score": 0.828,
-          "verdict": "not_relevant",
-          "reason": "miocardiopatia não isquêmica; o infarto é pulmonar, em cunha"
-        },
-        {
-          "rank": 6,
-          "note_id": "10094679-DS-7",
-          "section": "History of Present Illness",
-          "score": 0.8256,
-          "verdict": "relevant",
-          "reason": "NSTEMI prévio com parada cardíaca"
-        },
-        {
-          "rank": 7,
-          "note_id": "10151556-DS-18",
-          "section": "History of Present Illness",
-          "score": 0.8248,
-          "verdict": "relevant",
-          "reason": "NSTEMI com PCI"
-        },
-        {
-          "rank": 8,
-          "note_id": "10225619-DS-5",
-          "section": "History of Present Illness",
-          "score": 0.8248,
-          "verdict": "not_relevant",
-          "reason": "miocardite e parada; infarto descartado"
-        },
-        {
-          "rank": 9,
-          "note_id": "10131712-DS-13",
-          "section": "Past Medical History",
-          "score": 0.8246,
-          "verdict": "not_relevant",
-          "reason": "miocardiopatia e miocardite, sem infarto"
-        },
-        {
-          "rank": 10,
-          "note_id": "10017531-DS-18",
-          "section": "Brief Hospital Course",
-          "score": 0.8242,
-          "verdict": "relevant",
-          "reason": "internado para manejo do infarto do miocárdio, revascularizado"
         }
       ],
       "collapsed": []
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "patient who had a myocardial infarction",
+    "source": "off"
+  }
 }

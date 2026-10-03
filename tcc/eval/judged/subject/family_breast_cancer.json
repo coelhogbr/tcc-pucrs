@@ -28,7 +28,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -212,7 +217,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -242,7 +252,7 @@
         },
         {
           "rank": 4,
-          "note_id": "10165963-DS-8",
+          "note_id": "10165963-DS-9",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -304,12 +314,12 @@
           "score": 0.8572
         },
         {
-          "note_id": "10165963-DS-6",
+          "note_id": "10165963-DS-8",
           "section": "Family History",
           "score": 0.8453
         },
         {
-          "note_id": "10165963-DS-9",
+          "note_id": "10165963-DS-6",
           "section": "Family History",
           "score": 0.8453
         },
@@ -356,7 +366,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -386,7 +401,7 @@
         },
         {
           "rank": 4,
-          "note_id": "10165963-DS-8",
+          "note_id": "10165963-DS-10",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -448,6 +463,16 @@
           "score": 0.8572
         },
         {
+          "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8453
+        },
+        {
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8453
+        },
+        {
           "note_id": "10165963-DS-9",
           "section": "Family History",
           "score": 0.8453
@@ -463,21 +488,16 @@
           "score": 0.8453
         },
         {
-          "note_id": "10165963-DS-10",
-          "section": "Family History",
-          "score": 0.8453
-        },
-        {
-          "note_id": "10165963-DS-5",
-          "section": "Family History",
-          "score": 0.8453
-        },
-        {
           "note_id": "10051043-DS-9",
           "section": "Family History",
           "score": 0.8315
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de câncer de mama",
+    "source": "off"
+  }
 }

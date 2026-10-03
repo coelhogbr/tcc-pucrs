@@ -8,8 +8,10 @@ desenho (ver `arms.py`):
     efeito da janela = bge-m3@8192 − bge-m3@256   (mesmo modelo, bge-m3)
 
 Recusa montar a tabela quando falta célula, quando uma célula aparece duas
-vezes ou quando as células não saíram dos mesmos parâmetros de busca: células
-de buscas diferentes lado a lado mediriam a busca, não o braço.
+vezes, quando as células não saíram dos mesmos parâmetros de busca, do mesmo
+estado da reescrita da consulta de busca ou das mesmas seções buscáveis em cada
+recorte: células assim lado a lado mediriam a busca ou o acervo, não o braço.
+Com e sem reescrita são duas tabelas.
 
 Módulo puro: recebe os resultados já lidos do disco, sem Mongo nem torch.
 """
@@ -89,10 +91,14 @@ def _cell_from_result(result: dict) -> Cell:
 
 @dataclass(frozen=True)
 class ABTable:
-    """As 18 células e os parâmetros de busca que todas compartilham."""
+    """As 18 células, os parâmetros de busca e o estado da reescrita da
+    consulta de busca que todas compartilham."""
 
     cells: dict[tuple[str, str, str], Cell]
     search: dict
+    query_rewrite: str | None = None
+    # O que a busca enxergava em cada recorte: seções e notas com vetor.
+    searchable: dict[str, dict] | None = None
 
     def cell(self, arm: str, language: str, cut: str) -> Cell:
         return self.cells[(arm, language, cut)]
@@ -120,6 +126,9 @@ def build_table(results: list[dict]) -> ABTable:
     search_origin = ""
     # Um recorte é a mesma lista de notas em todas as células que o usam.
     cut_hashes: dict[str, tuple[str | None, str]] = {}
+    # Com e sem reescrita são dois sistemas: cada estado tem a sua tabela.
+    rewrites: dict[str | None, str] = {}
+    searchable: dict[str, dict] = {}
     for result in results:
         cell = _cell_from_result(result)
         key = (cell.arm, cell.language, cell.cut)
@@ -133,6 +142,18 @@ def build_table(results: list[dict]) -> ABTable:
                 f"O recorte {cell.cut!r} da célula {' · '.join(key)} tem outra lista de notas "
                 f"que o da {hash_origin}."
             )
+        # Todo braço de um recorte enxerga as mesmas seções; senão a diferença
+        # entre braços mediria o acervo (um braço sem o lote delta, por exemplo).
+        seen = searchable.setdefault(cell.cut, result["config"].get("searchable"))
+        if result["config"].get("searchable") != seen:
+            raise ValueError(
+                f"A célula {' · '.join(key)} enxergava {result['config'].get('searchable')} seções buscáveis, "
+                f"e outra célula do recorte {cell.cut!r}, {seen}."
+            )
+        rewrites.setdefault(result["config"].get("query_rewrite"), " · ".join(key))
+        if len(rewrites) > 1:
+            states = "; ".join(f"{state} na {origin}" for state, origin in rewrites.items())
+            raise ValueError(f"Células com estados diferentes da reescrita da consulta de busca: {states}.")
         cell_search = {k: result["config"][k] for k in _SEARCH_KEYS}
         if search is None:
             search, search_origin = cell_search, " · ".join(key)
@@ -151,7 +172,7 @@ def build_table(results: list[dict]) -> ABTable:
         raise ValueError(f"Células fora do desenho do A/B: {'; '.join(extra)}.")
 
     assert search is not None  # sem resultado nenhum, faltariam as 18 células
-    return ABTable(cells=cells, search=search)
+    return ABTable(cells=cells, search=search, query_rewrite=next(iter(rewrites)), searchable=searchable)
 
 
 def _num(value: float) -> str:
@@ -173,6 +194,32 @@ def _search_description(search: dict) -> str:
     return f"busca {kind}, pool de {search['pool']} seções, K = {ks}"
 
 
+def _count(value: int) -> str:
+    """89426 -> "89 426": milhar com espaço, como o volume escreve."""
+    return f"{value:,}".replace(",", " ")
+
+
+_REWRITE_DESCRIPTIONS = {
+    "on": "consulta de busca reescrita pelo LLM como frase clínica em inglês (ADR-0005)",
+    "off": "sem reescrita: a própria consulta do gold set vai ao embedder",
+}
+
+
+def _provenance_lines(table: ABTable) -> list[str]:
+    """O estado da reescrita e o que a busca enxergava em cada recorte."""
+    lines = []
+    if table.query_rewrite in _REWRITE_DESCRIPTIONS:
+        lines.append(f"Reescrita: {_REWRITE_DESCRIPTIONS[table.query_rewrite]}.")
+    for cut in CUT_NAMES:
+        seen = (table.searchable or {}).get(cut)
+        if seen:
+            lines.append(
+                f"- {_CUT_LABELS[cut]}: {_count(seen['sections'])} seções buscáveis de "
+                f"{_count(seen['notes'])} notas"
+            )
+    return lines
+
+
 def render_markdown(table: ABTable) -> str:
     """A tabela em Markdown: as 18 células, as duas comparações e o rank por consulta."""
     ks = table.search["k_values"]
@@ -184,6 +231,11 @@ def render_markdown(table: ABTable) -> str:
         "",
         "Gerada por `scripts/build_ab_table.py` a partir dos arquivos de resultado desta pasta.",
         f"Todas as 18 células: {_search_description(table.search)}.",
+    ]
+    provenance = _provenance_lines(table)
+    if provenance:
+        lines += [""] + provenance
+    lines += [
         "",
         "## As 18 células",
     ]

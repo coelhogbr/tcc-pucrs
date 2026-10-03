@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -49,6 +55,14 @@
         },
         {
           "rank": 2,
+          "note_id": "10030753-DS-31",
+          "section": "Discharge Diagnosis",
+          "score": 0.7751,
+          "verdict": "not_relevant",
+          "reason": "diabetes e desidratação, sem amputação"
+        },
+        {
+          "rank": 3,
           "note_id": "10242290-DS-20",
           "section": "Family History",
           "score": 0.7695,
@@ -56,7 +70,7 @@
           "reason": "Family History: pai morreu de complicações do diabetes, não o paciente"
         },
         {
-          "rank": 3,
+          "rank": 4,
           "note_id": "10139314-DS-16",
           "section": "Family History",
           "score": 0.7641,
@@ -64,7 +78,7 @@
           "reason": "Family History: pai tinha diabetes e doença cardíaca, não o paciente"
         },
         {
-          "rank": 4,
+          "rank": 5,
           "note_id": "10128237-DS-21",
           "section": "Family History",
           "score": 0.7624,
@@ -72,7 +86,15 @@
           "reason": "Family History: mãe com diabetes complicado, não o paciente"
         },
         {
-          "rank": 5,
+          "rank": 6,
+          "note_id": "10127480-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.7615,
+          "verdict": "not_relevant",
+          "reason": "diabetes descompensado, sem amputação"
+        },
+        {
+          "rank": 7,
           "note_id": "10104308-DS-18",
           "section": "Family History",
           "score": 0.7567,
@@ -80,7 +102,7 @@
           "reason": "Family History: diabetes na família e mãe com câncer, não o paciente"
         },
         {
-          "rank": 6,
+          "rank": 8,
           "note_id": "10234491-DS-17",
           "section": "Family History",
           "score": 0.7545,
@@ -88,7 +110,7 @@
           "reason": "Family History: mãe e avó com diabetes, não o paciente"
         },
         {
-          "rank": 7,
+          "rank": 9,
           "note_id": "10030852-DS-19",
           "section": "Chief Complaint",
           "score": 0.7538,
@@ -96,28 +118,12 @@
           "reason": "cetoacidose em diabético tipo 1, sem amputação"
         },
         {
-          "rank": 8,
+          "rank": 10,
           "note_id": "10149619-DS-13",
           "section": "Family History",
           "score": 0.7531,
           "verdict": "not_relevant",
           "reason": "Family History: mãe com diabetes tipo 1, não o paciente"
-        },
-        {
-          "rank": 9,
-          "note_id": "10255285-DS-12",
-          "section": "Discharge Diagnosis",
-          "score": 0.7518,
-          "verdict": "not_relevant",
-          "reason": "diabetes crônico, sem amputação"
-        },
-        {
-          "rank": 10,
-          "note_id": "10071821-DS-21",
-          "section": "Family History",
-          "score": 0.7513,
-          "verdict": "not_relevant",
-          "reason": "Family History: pais e irmão com diabetes, não o paciente"
         }
       ],
       "collapsed": [
@@ -189,8 +195,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -226,6 +238,14 @@
         },
         {
           "rank": 5,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8338,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 6,
           "note_id": "10235387-DS-13",
           "section": "Past Medical History",
           "score": 0.8284,
@@ -233,7 +253,7 @@
           "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8284,
@@ -241,7 +261,7 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 7,
+          "rank": 8,
           "note_id": "10013502-DS-21",
           "section": "History of Present Illness",
           "score": 0.8278,
@@ -249,7 +269,7 @@
           "reason": "diabético com amputação abaixo do joelho direita prévia, agora com ferida no coto"
         },
         {
-          "rank": 8,
+          "rank": 9,
           "note_id": "10123949-DS-24",
           "section": "History of Present Illness",
           "score": 0.8256,
@@ -257,20 +277,12 @@
           "reason": "diabético tipo 1 com amputação parcial prévia do pé esquerdo, internado por peritonite fúngica"
         },
         {
-          "rank": 9,
-          "note_id": "10000764-DS-11",
-          "section": "Family History",
+          "rank": 10,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
           "score": 0.8248,
           "verdict": "not_relevant",
-          "reason": "Family History: nega história familiar de diátese hemorrágica; nem diabetes nem amputação"
-        },
-        {
-          "rank": 10,
-          "note_id": "10107733-DS-5",
-          "section": "History of Present Illness",
-          "score": 0.8217,
-          "verdict": "not_relevant",
-          "reason": "diabético com úlceras nos pés e fratura de tíbia infectada, sem amputação"
+          "reason": "internação para herniorrafia"
         }
       ],
       "collapsed": []
@@ -296,8 +308,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -333,6 +351,14 @@
         },
         {
           "rank": 5,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8338,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 6,
           "note_id": "10235387-DS-13",
           "section": "Past Medical History",
           "score": 0.8284,
@@ -340,7 +366,7 @@
           "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10013502-DS-21",
           "section": "History of Present Illness",
           "score": 0.8278,
@@ -348,7 +374,7 @@
           "reason": "diabético com amputação abaixo do joelho direita prévia, agora com ferida no coto"
         },
         {
-          "rank": 7,
+          "rank": 8,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8257,
@@ -356,31 +382,28 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 8,
+          "rank": 9,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8248,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 10,
           "note_id": "10000764-DS-11",
           "section": "Family History",
           "score": 0.8248,
           "verdict": "not_relevant",
           "reason": "Family History: nega história familiar de diátese hemorrágica; nem diabetes nem amputação"
-        },
-        {
-          "rank": 9,
-          "note_id": "10119992-DS-9",
-          "section": "History of Present Illness",
-          "score": 0.8204,
-          "verdict": "relevant",
-          "reason": "diabético tipo 2 com amputação parcial do hálux por osteomielite"
-        },
-        {
-          "rank": 10,
-          "note_id": "10056223-DS-9",
-          "section": "Family History",
-          "score": 0.8195,
-          "verdict": "not_relevant",
-          "reason": "Family History: pai e irmã com diabetes, não o paciente"
         }
       ],
       "collapsed": []
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "paciente diabético que sofreu amputação",
+    "source": "off"
+  }
 }

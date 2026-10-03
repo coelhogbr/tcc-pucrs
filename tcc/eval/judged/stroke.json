@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -142,11 +148,57 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.859,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8546,
+          "verdict": "not_relevant",
+          "reason": "coleção de ferida operatória"
+        },
+        {
+          "rank": 3,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8521,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
           "note_id": "10205544-DS-10",
           "section": "History of Present Illness",
           "score": 0.8516,
@@ -154,7 +206,7 @@
           "reason": "politrauma por acidente de carro, sem AVC"
         },
         {
-          "rank": 2,
+          "rank": 7,
           "note_id": "10072239-DS-18",
           "section": "Chief Complaint",
           "score": 0.8416,
@@ -162,7 +214,15 @@
           "reason": "aneurisma de comunicante anterior para embolização, sem AVC"
         },
         {
-          "rank": 3,
+          "rank": 8,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.839,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 9,
           "note_id": "10246685-DS-9",
           "section": "Chief Complaint",
           "score": 0.8336,
@@ -170,60 +230,12 @@
           "reason": "náusea, vômito e dor abdominal, sem AVC"
         },
         {
-          "rank": 4,
-          "note_id": "10218060-DS-20",
-          "section": "Discharge Condition",
-          "score": 0.8304,
-          "verdict": "not_relevant",
-          "reason": "condição de alta (alerta, cadeira de rodas), sem AVC"
-        },
-        {
-          "rank": 5,
-          "note_id": "10040721-DS-2",
-          "section": "History of Present Illness",
-          "score": 0.8264,
-          "verdict": "not_relevant",
-          "reason": "trauma por colisão de carro, sem AVC"
-        },
-        {
-          "rank": 6,
-          "note_id": "10152300-DS-9",
-          "section": "Brief Hospital Course",
-          "score": 0.8256,
-          "verdict": "relevant",
-          "reason": "AVC prévio com fraqueza residual à esquerda"
-        },
-        {
-          "rank": 7,
-          "note_id": "10046234-DS-11",
-          "section": "History of Present Illness",
-          "score": 0.8253,
-          "verdict": "not_relevant",
-          "reason": "parada cardíaca após ablação de TV, sem AVC"
-        },
-        {
-          "rank": 8,
-          "note_id": "10036640-DS-5",
-          "section": "History of Present Illness",
-          "score": 0.8248,
-          "verdict": "not_relevant",
-          "reason": "síncope; nega AVC prévio"
-        },
-        {
-          "rank": 9,
-          "note_id": "10215159-DS-21",
-          "section": "Brief Hospital Course",
-          "score": 0.8233,
-          "verdict": "not_relevant",
-          "reason": "craniotomia para evacuar coágulo, sem dizer se é AVC hemorrágico ou hematoma traumático"
-        },
-        {
           "rank": 10,
-          "note_id": "10071659-DS-18",
+          "note_id": "10180397-DS-13",
           "section": "Chief Complaint",
-          "score": 0.8223,
+          "score": 0.832,
           "verdict": "not_relevant",
-          "reason": "náusea, vômito e dor epigástrica, sem AVC"
+          "reason": "náusea e dor abdominal"
         }
       ]
     },
@@ -248,11 +260,57 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.859,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8546,
+          "verdict": "not_relevant",
+          "reason": "coleção de ferida operatória"
+        },
+        {
+          "rank": 3,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8521,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
           "note_id": "10205544-DS-10",
           "section": "History of Present Illness",
           "score": 0.8516,
@@ -260,7 +318,7 @@
           "reason": "politrauma por acidente de carro, sem AVC"
         },
         {
-          "rank": 2,
+          "rank": 7,
           "note_id": "10072239-DS-18",
           "section": "Chief Complaint",
           "score": 0.8416,
@@ -268,7 +326,15 @@
           "reason": "aneurisma de comunicante anterior para embolização, sem AVC"
         },
         {
-          "rank": 3,
+          "rank": 8,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.839,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 9,
           "note_id": "10246685-DS-9",
           "section": "Chief Complaint",
           "score": 0.8336,
@@ -276,62 +342,19 @@
           "reason": "náusea, vômito e dor abdominal, sem AVC"
         },
         {
-          "rank": 4,
-          "note_id": "10218060-DS-20",
-          "section": "Discharge Condition",
-          "score": 0.8304,
-          "verdict": "not_relevant",
-          "reason": "condição de alta (alerta, cadeira de rodas), sem AVC"
-        },
-        {
-          "rank": 5,
-          "note_id": "10090787-DS-7",
-          "section": "Brief Hospital Course",
-          "score": 0.8288,
-          "verdict": "not_relevant",
-          "reason": "taquicardia supraventricular com angina, sem AVC"
-        },
-        {
-          "rank": 6,
-          "note_id": "10046234-DS-11",
-          "section": "History of Present Illness",
-          "score": 0.8265,
-          "verdict": "not_relevant",
-          "reason": "parada cardíaca após ablação de TV, sem AVC"
-        },
-        {
-          "rank": 7,
-          "note_id": "10040721-DS-2",
-          "section": "History of Present Illness",
-          "score": 0.8264,
-          "verdict": "not_relevant",
-          "reason": "trauma por colisão de carro, sem AVC"
-        },
-        {
-          "rank": 8,
-          "note_id": "10071659-DS-18",
-          "section": "Chief Complaint",
-          "score": 0.8223,
-          "verdict": "not_relevant",
-          "reason": "náusea, vômito e dor epigástrica, sem AVC"
-        },
-        {
-          "rank": 9,
-          "note_id": "10025647-DS-26",
-          "section": "Brief Hospital Course",
-          "score": 0.8222,
-          "verdict": "not_relevant",
-          "reason": "taquicardia ventricular com disparo de CDI, sem AVC"
-        },
-        {
           "rank": 10,
-          "note_id": "10233597-DS-20",
-          "section": "History of Present Illness",
-          "score": 0.8217,
+          "note_id": "10180397-DS-13",
+          "section": "Chief Complaint",
+          "score": 0.832,
           "verdict": "not_relevant",
-          "reason": "STEMI anterior com parada cardíaca, sem AVC"
+          "reason": "náusea e dor abdominal"
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "paciente que teve AVC",
+    "source": "off"
+  }
 }

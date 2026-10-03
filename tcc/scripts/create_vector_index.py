@@ -7,7 +7,7 @@ Com `--wait` e o indice ja existente (sem `--drop`), so espera ele ficar
 queryable: e o passo depois de uma importacao.
 
 Campo, nome do indice e dimensao vem do registro de bracos (`tcc_rag.arms`);
-sem `--arm`, vale `EMBEDDING_ARM` ou o braco padrao (bge-m3@8192).
+sem `--arm`, vale `EMBEDDING_ARM` ou o braco padrao (MiniLM@256).
 
 Notas:
 - O Atlas Local (mongodb-atlas-local) implementa createSearchIndex via mongot.

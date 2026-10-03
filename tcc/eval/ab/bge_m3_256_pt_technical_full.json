@@ -21,82 +21,89 @@
       3,
       5,
       10
-    ]
-  },
-  "searchable": {
-    "sections": 79178,
-    "notes": 7989
+    ],
+    "query_rewrite": "off",
+    "searchable": {
+      "sections": 89426,
+      "notes": 7990
+    }
   },
   "reproduction": null,
   "aggregate": {
     "n_queries": 12,
     "mean_recall_at_k": {
-      "1": 0.75,
+      "1": 0.5,
       "3": 0.75,
       "5": 0.75,
-      "10": 0.9166666666666666
+      "10": 0.75
     },
-    "mrr": 0.7708333333333334,
-    "elapsed_s": 33.64
+    "mrr": 0.6262626262626263,
+    "elapsed_s": 7.92
   },
   "per_query": [
     {
       "id": "q01",
       "query": "Sangramento intramuscular no flanco direito após queda em paciente com hemofilia A",
+      "search_query": "Sangramento intramuscular no flanco direito após queda em paciente com hemofilia A",
+      "search_query_source": "off",
       "relevant": [
         "10000248-DS-10"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 3,
+      "reciprocal_rank": 0.3333,
       "recall_at_k": {
-        "1": 1.0,
+        "1": 0.0,
         "3": 1.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10203974-DS-17",
+        "10148710-DS-25",
         "10000248-DS-10",
+        "10143106-DS-8",
+        "10202529-DS-13",
         "10090148-DS-12",
+        "10028767-DS-6",
         "10171794-DS-5",
         "10096969-DS-17",
-        "10095681-DS-19",
-        "10078805-DS-22",
-        "10064390-DS-17",
-        "10192402-DS-16",
-        "10055235-DS-13",
-        "10128171-DS-5"
+        "10211404-DS-13"
       ]
     },
     {
       "id": "q02",
       "query": "Exposição do material de síntese de craniotomia com retirada do material e enxerto de pele no couro cabeludo",
+      "search_query": "Exposição do material de síntese de craniotomia com retirada do material e enxerto de pele no couro cabeludo",
+      "search_query_source": "off",
       "relevant": [
         "10001186-DS-9"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 2,
+      "reciprocal_rank": 0.5,
       "recall_at_k": {
-        "1": 1.0,
+        "1": 0.0,
         "3": 1.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10001186-DS-8",
         "10001186-DS-9",
+        "10105747-DS-7",
         "10001186-DS-10",
         "10046166-DS-17",
         "10197435-DS-3",
-        "10105747-DS-7",
         "10105747-DS-5",
         "10151691-DS-9",
         "10238370-DS-17",
-        "10112559-DS-7",
-        "10017035-DS-13"
+        "10112559-DS-7"
       ]
     },
     {
       "id": "q03",
       "query": "Abscesso abdominopélvico por Bacteroides fragilis e bacteremia por Citrobacter no pós-operatório de câncer de bexiga",
+      "search_query": "Abscesso abdominopélvico por Bacteroides fragilis e bacteremia por Citrobacter no pós-operatório de câncer de bexiga",
+      "search_query_source": "off",
       "relevant": [
         "10001401-DS-18"
       ],
@@ -115,15 +122,17 @@
         "10005024-DS-4",
         "10067834-DS-12",
         "10050440-DS-20",
+        "10109639-DS-8",
         "10147182-DS-4",
         "10240593-DS-16",
-        "10128085-DS-17",
-        "10061633-DS-14"
+        "10033552-DS-7"
       ]
     },
     {
       "id": "q04",
       "query": "Disartria transitória sem etiologia vascular, com AVC e AIT descartados, associada a deficiência de vitamina B12",
+      "search_query": "Disartria transitória sem etiologia vascular, com AVC e AIT descartados, associada a deficiência de vitamina B12",
+      "search_query_source": "off",
       "relevant": [
         "10001667-DS-10"
       ],
@@ -151,33 +160,37 @@
     {
       "id": "q05",
       "query": "Úlcera de pé diabético complicada por cetoacidose em paciente com diabetes insulinodependente",
+      "search_query": "Úlcera de pé diabético complicada por cetoacidose em paciente com diabetes insulinodependente",
+      "search_query_source": "off",
       "relevant": [
         "10002013-DS-12"
       ],
-      "first_relevant_rank": 8,
-      "reciprocal_rank": 0.125,
+      "first_relevant_rank": 11,
+      "reciprocal_rank": 0.0909,
       "recall_at_k": {
         "1": 0.0,
         "3": 0.0,
         "5": 0.0,
-        "10": 1.0
+        "10": 0.0
       },
       "ranked_notes_top10": [
+        "10007462-DS-11",
         "10037928-DS-17",
         "10248631-DS-9",
         "10031358-DS-7",
         "10015860-DS-17",
         "10128237-DS-21",
         "10195266-DS-12",
+        "10019596-DS-21",
         "10235387-DS-13",
-        "10002013-DS-12",
-        "10015860-DS-16",
-        "10070581-DS-17"
+        "10136921-DS-6"
       ]
     },
     {
       "id": "q06",
       "query": "IAM com supradesnivelamento do segmento ST em paciente com suspeita de carcinoma bronquioloalveolar",
+      "search_query": "IAM com supradesnivelamento do segmento ST em paciente com suspeita de carcinoma bronquioloalveolar",
+      "search_query_source": "off",
       "relevant": [
         "10002155-DS-8"
       ],
@@ -205,6 +218,8 @@
     {
       "id": "q07",
       "query": "Neoplasia gástrica metastática estádio IV com estenose de uretra",
+      "search_query": "Neoplasia gástrica metastática estádio IV com estenose de uretra",
+      "search_query_source": "off",
       "relevant": [
         "10001919-DS-20"
       ],
@@ -218,47 +233,51 @@
       },
       "ranked_notes_top10": [
         "10001919-DS-20",
+        "10250358-DS-17",
+        "10164996-DS-21",
+        "10191482-DS-21",
         "10240707-DS-3",
-        "10227830-DS-10",
-        "10060142-DS-13",
-        "10044189-DS-5",
-        "10169662-DS-10",
-        "10062981-DS-4",
-        "10021493-DS-18",
-        "10150465-DS-15",
-        "10113512-DS-17"
+        "10150279-DS-8",
+        "10052912-DS-6",
+        "10116310-DS-17",
+        "10002769-DS-15",
+        "10227830-DS-10"
       ]
     },
     {
       "id": "q08",
       "query": "Colite por C. difficile com sepse e derrame pleural drenado por cateter pigtail",
+      "search_query": "Colite por C. difficile com sepse e derrame pleural drenado por cateter pigtail",
+      "search_query_source": "off",
       "relevant": [
         "10002428-DS-16"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 2,
+      "reciprocal_rank": 0.5,
       "recall_at_k": {
-        "1": 1.0,
+        "1": 0.0,
         "3": 1.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10094091-DS-12",
         "10002428-DS-16",
-        "10031575-DS-24",
         "10232096-DS-13",
+        "10031575-DS-24",
+        "10139286-DS-15",
         "10253747-DS-14",
         "10038852-DS-27",
         "10139461-DS-11",
-        "10150056-DS-11",
-        "10064759-DS-15",
-        "10139992-DS-35",
-        "10038852-DS-26"
+        "10056223-DS-8",
+        "10150056-DS-11"
       ]
     },
     {
       "id": "q09",
       "query": "TEP concomitante a tromboflebite superficial",
+      "search_query": "TEP concomitante a tromboflebite superficial",
+      "search_query_source": "off",
       "relevant": [
         "10002221-DS-8"
       ],
@@ -271,48 +290,52 @@
         "10": 0.0
       },
       "ranked_notes_top10": [
+        "10128799-DS-18",
+        "10213803-DS-11",
+        "10169796-DS-20",
         "10209488-DS-28",
         "10239650-DS-8",
+        "10113144-DS-5",
         "10106057-DS-22",
+        "10062680-DS-20",
         "10080299-DS-22",
-        "10109025-DS-9",
-        "10027722-DS-17",
-        "10226496-DS-8",
-        "10042896-DS-16",
-        "10104500-DS-2",
-        "10209488-DS-30"
+        "10152878-DS-16"
       ]
     },
     {
       "id": "q10",
       "query": "Disfagia com sensação de globus faríngeo atribuída à doença do refluxo gastroesofágico",
+      "search_query": "Disfagia com sensação de globus faríngeo atribuída à doença do refluxo gastroesofágico",
+      "search_query_source": "off",
       "relevant": [
         "10000117-DS-21"
       ],
-      "first_relevant_rank": 8,
-      "reciprocal_rank": 0.125,
+      "first_relevant_rank": 11,
+      "reciprocal_rank": 0.0909,
       "recall_at_k": {
         "1": 0.0,
         "3": 0.0,
         "5": 0.0,
-        "10": 1.0
+        "10": 0.0
       },
       "ranked_notes_top10": [
         "10218466-DS-4",
-        "10033552-DS-8",
-        "10021927-DS-24",
-        "10207476-DS-28",
-        "10133367-DS-11",
-        "10105430-DS-17",
-        "10155915-DS-9",
-        "10000117-DS-21",
         "10005368-DS-9",
-        "10226856-DS-13"
+        "10033552-DS-8",
+        "10124807-DS-20",
+        "10118315-DS-18",
+        "10152121-DS-20",
+        "10183375-DS-5",
+        "10079116-DS-18",
+        "10118315-DS-17",
+        "10043115-DS-9"
       ]
     },
     {
       "id": "q11",
       "query": "Astenia e náuseas secundárias à carga tumoral em neoplasia metastática de sítio primário desconhecido",
+      "search_query": "Astenia e náuseas secundárias à carga tumoral em neoplasia metastática de sítio primário desconhecido",
+      "search_query_source": "off",
       "relevant": [
         "10000935-DS-20"
       ],
@@ -340,6 +363,8 @@
     {
       "id": "q12",
       "query": "Diverticulite de repetição complicada por infecção de ferida operatória e febre pós-operatória",
+      "search_query": "Diverticulite de repetição complicada por infecção de ferida operatória e febre pós-operatória",
+      "search_query_source": "off",
       "relevant": [
         "10001338-DS-6"
       ],
@@ -353,15 +378,15 @@
       },
       "ranked_notes_top10": [
         "10001338-DS-6",
-        "10082560-DS-19",
-        "10207476-DS-26",
-        "10119897-DS-19",
+        "10097289-DS-9",
+        "10090768-DS-7",
+        "10148993-DS-3",
+        "10097289-DS-10",
+        "10123464-DS-13",
+        "10062498-DS-18",
         "10090768-DS-8",
-        "10058856-DS-18",
-        "10123464-DS-12",
-        "10082560-DS-16",
-        "10039348-DS-7",
-        "10062498-DS-16"
+        "10146602-DS-11",
+        "10175944-DS-8"
       ]
     }
   ]

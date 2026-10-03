@@ -39,8 +39,8 @@ Três passos:
     python scripts/judged_query.py report eval/judged/stroke.json --out eval/judged/stroke.md
 
     # 3. Com todas julgadas, monta o relatório da armadilha do Family History,
-    #    com as políticas lado a lado: baseline e toda política que tiver pasta.
-    #    Por ora só os arquivos sem reescrita (ticket 04 refaz com ela).
+    #    com as políticas lado a lado: baseline e toda política que tiver pasta,
+    #    sem reescrita, e depois cada política que tiver pasta em `rewrite/`.
     python scripts/judged_query.py trap --out eval/judged/family_history_trap.md
 
 A busca é a mesma do A/B (exata, acervo de 8k), mas o vizinho aqui é a seção, e
@@ -177,7 +177,7 @@ def fetch(args: argparse.Namespace) -> int:
     from tcc_rag.cuts import FULL
     from tcc_rag.embeddings import load_embedder
     from tcc_rag.evaluation import result_config
-    from tcc_rag.retrieval import search
+    from tcc_rag.retrieval import count_searchable, search
 
     policy = get_policy(args.policy)
     queries = load_queries()
@@ -240,7 +240,15 @@ def fetch(args: argparse.Namespace) -> int:
         embedder = load_embedder(arm)
         # Sem gold set: a relevância vem dos vereditos do arquivo.
         config = result_config(
-            arm=arm, gold=None, cut=FULL, pool=args.k, num_candidates=0, k_values=[args.k], exact=True
+            arm=arm,
+            gold=None,
+            cut=FULL,
+            pool=args.k,
+            num_candidates=0,
+            k_values=[args.k],
+            exact=True,
+            query_rewrite=query_rewrite,
+            searchable=count_searchable(coll, arm),
         )
         for q in queries:
             # Mesma busca do A/B: exata, no acervo de 8k, sem filtro de seção.
@@ -320,16 +328,23 @@ def report(args: argparse.Namespace) -> int:
 def trap(args: argparse.Namespace) -> int:
     queries = load_queries()
     # A política de hoje sempre; as outras, quando já têm pasta. Uma política
-    # com pasta precisa de todas as consultas julgadas.
-    policies = [p for p in POLICIES.values() if p is BASELINE or (JUDGED_DIR / p.name).is_dir()]
+    # com pasta precisa de todas as consultas julgadas. Com a reescrita, cada
+    # política com pasta em `rewrite/` entra como uma linha a mais.
+    runs = [(p, "off") for p in POLICIES.values() if p is BASELINE or (JUDGED_DIR / p.name).is_dir()]
+    runs += [(p, "on") for p in POLICIES.values() if (JUDGED_DIR / "rewrite" / p.name).is_dir()]
     per_policy: dict[str, dict] = {}
-    for policy in policies:
-        per_query = per_policy.setdefault(policy.name, {})
+    for policy, query_rewrite in runs:
+        label = policy.name if query_rewrite == "off" else f"{policy.name} + reescrita"
+        per_query = per_policy.setdefault(label, {})
         for q in queries:
-            path = judged_path(q, policy)
+            path = judged_path(q, policy, query_rewrite)
             where = path.relative_to(JUDGED_DIR)
             if not path.exists():
-                print(f"[X] {q.id}: falta {where}; rode fetch --policy {policy.name} e julgue.", file=sys.stderr)
+                print(
+                    f"[X] {q.id}: falta {where}; rode fetch --policy {policy.name} "
+                    f"--query-rewrite {query_rewrite} e julgue.",
+                    file=sys.stderr,
+                )
                 return 1
             data = json.loads(path.read_text(encoding="utf-8"))
             # O arquivo diz se Family History pode ser acerto; tem de dizer o

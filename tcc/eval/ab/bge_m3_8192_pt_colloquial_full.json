@@ -21,28 +21,31 @@
       3,
       5,
       10
-    ]
-  },
-  "searchable": {
-    "sections": 79178,
-    "notes": 7989
+    ],
+    "query_rewrite": "off",
+    "searchable": {
+      "sections": 89426,
+      "notes": 7990
+    }
   },
   "reproduction": null,
   "aggregate": {
     "n_queries": 12,
     "mean_recall_at_k": {
-      "1": 0.4166666666666667,
-      "3": 0.4166666666666667,
+      "1": 0.16666666666666666,
+      "3": 0.25,
       "5": 0.4166666666666667,
       "10": 0.4166666666666667
     },
-    "mrr": 0.42068798449612405,
-    "elapsed_s": 35.26
+    "mrr": 0.23194444444444445,
+    "elapsed_s": 14.94
   },
   "per_query": [
     {
       "id": "q01",
       "query": "pessoa com hemofilia que levou um tombo e ficou com sangue acumulado no músculo do lado direito da cintura",
+      "search_query": "pessoa com hemofilia que levou um tombo e ficou com sangue acumulado no músculo do lado direito da cintura",
+      "search_query_source": "off",
       "relevant": [
         "10000248-DS-10"
       ],
@@ -55,21 +58,23 @@
         "10": 0.0
       },
       "ranked_notes_top10": [
+        "10225925-DS-5",
+        "10039302-DS-23",
+        "10135398-DS-19",
         "10136276-DS-15",
+        "10222859-DS-3",
         "10040202-DS-10",
         "10251182-DS-16",
         "10240409-DS-15",
-        "10208372-DS-12",
-        "10180652-DS-21",
-        "10099592-DS-18",
-        "10206189-DS-12",
-        "10094121-DS-6",
-        "10075925-DS-16"
+        "10228242-DS-14",
+        "10208372-DS-12"
       ]
     },
     {
       "id": "q02",
       "query": "a ferida da cirurgia na cabeça abriu e deixou o metal aparecendo, tiveram que tirar o metal e fazer enxerto de pele",
+      "search_query": "a ferida da cirurgia na cabeça abriu e deixou o metal aparecendo, tiveram que tirar o metal e fazer enxerto de pele",
+      "search_query_source": "off",
       "relevant": [
         "10001186-DS-9"
       ],
@@ -84,24 +89,26 @@
       "ranked_notes_top10": [
         "10001186-DS-9",
         "10001186-DS-10",
+        "10175711-DS-9",
         "10039138-DS-12",
         "10197435-DS-3",
         "10105747-DS-7",
         "10179438-DS-7",
         "10225925-DS-4",
         "10233255-DS-15",
-        "10021666-DS-21",
-        "10154473-DS-21"
+        "10021666-DS-21"
       ]
     },
     {
       "id": "q03",
       "query": "infecção no sangue e bolsa de pus na barriga depois da operação de câncer de bexiga",
+      "search_query": "infecção no sangue e bolsa de pus na barriga depois da operação de câncer de bexiga",
+      "search_query_source": "off",
       "relevant": [
         "10001401-DS-18"
       ],
-      "first_relevant_rank": 43,
-      "reciprocal_rank": 0.0233,
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
       "recall_at_k": {
         "1": 0.0,
         "3": 0.0,
@@ -109,48 +116,52 @@
         "10": 0.0
       },
       "ranked_notes_top10": [
+        "10230644-DS-5",
         "10039302-DS-19",
         "10189611-DS-16",
+        "10098215-DS-18",
+        "10136868-DS-19",
+        "10091997-DS-13",
+        "10203277-DS-13",
         "10200129-DS-8",
-        "10050440-DS-15",
-        "10110138-DS-19",
-        "10076617-DS-11",
-        "10245901-DS-5",
-        "10187075-DS-18",
-        "10023864-DS-21",
-        "10225925-DS-4"
+        "10118201-DS-25",
+        "10227305-DS-10"
       ]
     },
     {
       "id": "q04",
       "query": "fala enrolada que passou sozinha e não era derrame, com vitamina B12 baixa",
+      "search_query": "fala enrolada que passou sozinha e não era derrame, com vitamina B12 baixa",
+      "search_query_source": "off",
       "relevant": [
         "10001667-DS-10"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 4,
+      "reciprocal_rank": 0.25,
       "recall_at_k": {
-        "1": 1.0,
-        "3": 1.0,
+        "1": 0.0,
+        "3": 0.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10018845-DS-16",
+        "10094629-DS-14",
+        "10253146-DS-10",
         "10001667-DS-10",
+        "10172708-DS-14",
         "10237315-DS-5",
         "10250304-DS-6",
         "10043646-DS-9",
         "10176494-DS-13",
-        "10222892-DS-21",
-        "10114841-DS-13",
-        "10209965-DS-21",
-        "10012942-DS-11",
-        "10150912-DS-14"
+        "10222892-DS-21"
       ]
     },
     {
       "id": "q05",
       "query": "diabético que usa insulina, com uma ferida no pé que não sara, e que teve uma crise de açúcar alto no sangue",
+      "search_query": "diabético que usa insulina, com uma ferida no pé que não sara, e que teve uma crise de açúcar alto no sangue",
+      "search_query_source": "off",
       "relevant": [
         "10002013-DS-12"
       ],
@@ -178,11 +189,13 @@
     {
       "id": "q06",
       "query": "ataque cardíaco em alguém que talvez tenha câncer de pulmão",
+      "search_query": "ataque cardíaco em alguém que talvez tenha câncer de pulmão",
+      "search_query_source": "off",
       "relevant": [
         "10002155-DS-8"
       ],
-      "first_relevant_rank": 40,
-      "reciprocal_rank": 0.025,
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
       "recall_at_k": {
         "1": 0.0,
         "3": 0.0,
@@ -192,46 +205,50 @@
       "ranked_notes_top10": [
         "10009142-DS-4",
         "10005991-DS-13",
+        "10172206-DS-18",
+        "10188935-DS-5",
+        "10210981-DS-4",
+        "10212705-DS-20",
         "10220107-DS-17",
         "10078072-DS-9",
         "10233255-DS-14",
-        "10068304-DS-10",
-        "10068304-DS-11",
-        "10068304-DS-12",
-        "10068304-DS-14",
-        "10068304-DS-9"
+        "10068304-DS-10"
       ]
     },
     {
       "id": "q07",
       "query": "câncer de estômago já espalhado, em fase 4, e o canal da urina estreitado",
+      "search_query": "câncer de estômago já espalhado, em fase 4, e o canal da urina estreitado",
+      "search_query_source": "off",
       "relevant": [
         "10001919-DS-20"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 5,
+      "reciprocal_rank": 0.2,
       "recall_at_k": {
-        "1": 1.0,
-        "3": 1.0,
+        "1": 0.0,
+        "3": 0.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10105017-DS-19",
+        "10022862-DS-9",
+        "10124807-DS-20",
+        "10191482-DS-21",
         "10001919-DS-20",
+        "10003046-DS-9",
+        "10124807-DS-18",
         "10120037-DS-8",
-        "10169751-DS-26",
-        "10234573-DS-7",
-        "10250672-DS-23",
-        "10079616-DS-8",
-        "10201643-DS-19",
-        "10201643-DS-20",
-        "10095417-DS-21",
-        "10151350-DS-12"
+        "10036821-DS-6",
+        "10250672-DS-22"
       ]
     },
     {
       "id": "q08",
       "query": "diarreia por bactéria no intestino que virou infecção generalizada, e água no pulmão que precisou de um dreno",
+      "search_query": "diarreia por bactéria no intestino que virou infecção generalizada, e água no pulmão que precisou de um dreno",
+      "search_query_source": "off",
       "relevant": [
         "10002428-DS-16"
       ],
@@ -253,12 +270,14 @@
         "10216556-DS-21",
         "10037928-DS-18",
         "10246974-DS-3",
-        "10117273-DS-8"
+        "10198664-DS-20"
       ]
     },
     {
       "id": "q09",
       "query": "coágulo no pulmão junto com uma veia inflamada na perna",
+      "search_query": "coágulo no pulmão junto com uma veia inflamada na perna",
+      "search_query_source": "off",
       "relevant": [
         "10002221-DS-8"
       ],
@@ -271,21 +290,23 @@
         "10": 0.0
       },
       "ranked_notes_top10": [
-        "10175143-DS-22",
-        "10120109-DS-15",
-        "10049941-DS-21",
-        "10051043-DS-10",
-        "10019957-DS-18",
-        "10241958-DS-4",
-        "10137826-DS-21",
-        "10108435-DS-30",
-        "10156272-DS-15",
-        "10015272-DS-9"
+        "10215877-DS-13",
+        "10073737-DS-20",
+        "10024331-DS-34",
+        "10108435-DS-24",
+        "10108435-DS-56",
+        "10108132-DS-19",
+        "10223157-DS-26",
+        "10148710-DS-25",
+        "10137813-DS-6",
+        "10175143-DS-22"
       ]
     },
     {
       "id": "q10",
       "query": "dificuldade para engolir e sensação de algo entalado na garganta por causa do refluxo",
+      "search_query": "dificuldade para engolir e sensação de algo entalado na garganta por causa do refluxo",
+      "search_query_source": "off",
       "relevant": [
         "10000117-DS-21"
       ],
@@ -298,21 +319,23 @@
         "10": 0.0
       },
       "ranked_notes_top10": [
+        "10002155-DS-10",
         "10003299-DS-9",
         "10062617-DS-4",
         "10220532-DS-14",
-        "10044189-DS-4",
-        "10095258-DS-17",
-        "10095258-DS-16",
-        "10181023-DS-21",
-        "10243384-DS-5",
-        "10054753-DS-17",
-        "10071659-DS-18"
+        "10233088-DS-21",
+        "10091873-DS-19",
+        "10113898-DS-19",
+        "10032409-DS-11",
+        "10164168-DS-2",
+        "10134367-DS-15"
       ]
     },
     {
       "id": "q11",
       "query": "fraqueza e enjoo por causa de um câncer espalhado que ninguém sabe onde começou",
+      "search_query": "fraqueza e enjoo por causa de um câncer espalhado que ninguém sabe onde começou",
+      "search_query_source": "off",
       "relevant": [
         "10000935-DS-20"
       ],
@@ -329,39 +352,41 @@
         "10015568-DS-19",
         "10080640-DS-12",
         "10144359-DS-16",
+        "10237339-DS-13",
         "10209488-DS-30",
+        "10167765-DS-18",
         "10116409-DS-22",
         "10150812-DS-16",
-        "10150812-DS-17",
-        "10222191-DS-11",
-        "10116409-DS-20"
+        "10150812-DS-17"
       ]
     },
     {
       "id": "q12",
       "query": "diverticulite que sempre volta, com o corte da cirurgia infeccionado e febre depois da operação",
+      "search_query": "diverticulite que sempre volta, com o corte da cirurgia infeccionado e febre depois da operação",
+      "search_query_source": "off",
       "relevant": [
         "10001338-DS-6"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 3,
+      "reciprocal_rank": 0.3333,
       "recall_at_k": {
-        "1": 1.0,
+        "1": 0.0,
         "3": 1.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
-        "10001338-DS-6",
-        "10062498-DS-16",
-        "10184005-DS-21",
-        "10061737-DS-16",
-        "10175944-DS-8",
-        "10175944-DS-10",
         "10175944-DS-7",
-        "10123464-DS-12",
-        "10244002-DS-19",
-        "10175944-DS-9"
+        "10067821-DS-3",
+        "10001338-DS-6",
+        "10045874-DS-19",
+        "10062498-DS-15",
+        "10026011-DS-4",
+        "10053000-DS-6",
+        "10148710-DS-28",
+        "10082560-DS-18",
+        "10062498-DS-16"
       ]
     }
   ]

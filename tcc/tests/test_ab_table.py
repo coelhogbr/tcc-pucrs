@@ -24,6 +24,8 @@ def result(arm, lang, cut, mrr, recalls=None, ranks=None, **search):
         "exact": True,
         "num_candidates": None,
         "k_values": [1, 3, 5, 10],
+        "query_rewrite": "off",
+        "searchable": {"sections": 89426 if cut == "full" else 11300, "notes": 7989 if cut == "full" else 999},
     }
     config.update(search)
     return {
@@ -85,6 +87,21 @@ class BuildTableTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "parâmetros de busca"):
             build_table(results)
 
+    def test_cells_with_and_without_query_rewrite_are_refused(self):
+        results = all_cells()
+        results[7] = result("bge-m3@256", "en", "first-1000", 0.5, query_rewrite="on")
+
+        with self.assertRaisesRegex(ValueError, "reescrita"):
+            build_table(results)
+
+    def test_an_arm_that_sees_other_sections_in_the_same_cut_is_refused(self):
+        # Um braço sem o lote delta enxerga menos seções: a diferença mediria o acervo.
+        results = all_cells()
+        results[-1]["config"]["searchable"] = {"sections": 79178, "notes": 7989}
+
+        with self.assertRaisesRegex(ValueError, "seções buscáveis"):
+            build_table(results)
+
     def test_a_cut_with_a_different_note_list_is_refused(self):
         results = all_cells()
         for r in results:
@@ -138,6 +155,15 @@ class RenderMarkdownTest(unittest.TestCase):
         self.assertIn("Efeito da janela", md)
         for lang in LANGUAGES:
             self.assertIn(lang.label, md)
+
+    def test_says_the_query_rewrite_state_and_the_searchable_sections_of_each_cut(self):
+        on = render_markdown(build_table([dict(r, config={**r["config"], "query_rewrite": "on"}) for r in all_cells()]))
+        off = render_markdown(build_table(all_cells()))
+
+        self.assertIn("consulta de busca reescrita pelo LLM", on)
+        self.assertIn("a própria consulta do gold set vai ao embedder", off)
+        self.assertIn("acervo de 8k: 89 426 seções buscáveis de 7 989 notas", off)
+        self.assertIn("recorte de 1k: 11 300 seções buscáveis de 999 notas", off)
 
     def test_deltas_carry_their_sign(self):
         mrrs = {"MiniLM@256": 0.5, "bge-m3@256": 0.25, "bge-m3@8192": 0.5}

@@ -153,11 +153,16 @@ def result_config(
     num_candidates: int,
     k_values: list[int],
     exact: bool = False,
+    *,
+    query_rewrite: str,
+    searchable: dict,
 ) -> dict:
     """A procedencia de um arquivo de resultado: braco, revisao do modelo, gold
-    set, recorte e parametros da busca. Sem ela, um numero do volume nao diz de
-    onde veio. Na busca exata nao ha pool de candidatos: `num_candidates` vai
-    nulo, para que o arquivo nao sugira um parametro que nao agiu."""
+    set, recorte, parametros da busca, estado da reescrita da consulta de busca
+    e o que a busca enxergava (secoes e notas com vetor no recorte). Sem ela, um
+    numero do volume nao diz de onde veio, nem de que acervo. Na busca exata nao
+    ha pool de candidatos: `num_candidates` vai nulo, para que o arquivo nao
+    sugira um parametro que nao agiu."""
     return {
         "arm": arm.name,
         "embedding_model": arm.model,
@@ -171,6 +176,8 @@ def result_config(
         "exact": exact,
         "num_candidates": None if exact else num_candidates,
         "k_values": k_values,
+        "query_rewrite": query_rewrite,
+        "searchable": searchable,
     }
 
 

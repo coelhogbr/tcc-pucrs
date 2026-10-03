@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -142,8 +148,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -179,6 +191,14 @@
         },
         {
           "rank": 5,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8379,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 6,
           "note_id": "10187092-DS-6",
           "section": "Family History",
           "score": 0.8377,
@@ -186,7 +206,7 @@
           "reason": "Family History: pai e filho com diabetes, não o paciente"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10136921-DS-12",
           "section": "History of Present Illness",
           "score": 0.8349,
@@ -194,7 +214,7 @@
           "reason": "diabético com Charcot e úlcera plantar, operado sem amputação (exostectomia)"
         },
         {
-          "rank": 7,
+          "rank": 8,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8319,
@@ -202,7 +222,7 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 8,
+          "rank": 9,
           "note_id": "10232836-DS-17",
           "section": "History of Present Illness",
           "score": 0.8303,
@@ -210,20 +230,12 @@
           "reason": "diabético operado de úlcera do antepé, sem amputação"
         },
         {
-          "rank": 9,
+          "rank": 10,
           "note_id": "10104289-DS-13",
           "section": "Past Medical History",
           "score": 0.8297,
           "verdict": "relevant",
           "reason": "diabetes e amputação traumática prévia do braço direito; atende o critério ao pé da letra"
-        },
-        {
-          "rank": 10,
-          "note_id": "10123949-DS-24",
-          "section": "History of Present Illness",
-          "score": 0.8289,
-          "verdict": "relevant",
-          "reason": "diabético tipo 1 com amputação parcial prévia do pé esquerdo, internado por peritonite fúngica"
         }
       ]
     },
@@ -248,8 +260,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -285,6 +303,14 @@
         },
         {
           "rank": 5,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8379,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 6,
           "note_id": "10187092-DS-6",
           "section": "Family History",
           "score": 0.8377,
@@ -292,7 +318,7 @@
           "reason": "Family History: pai e filho com diabetes, não o paciente"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10136921-DS-12",
           "section": "History of Present Illness",
           "score": 0.8349,
@@ -300,7 +326,7 @@
           "reason": "diabético com Charcot e úlcera plantar, operado sem amputação (exostectomia)"
         },
         {
-          "rank": 7,
+          "rank": 8,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8314,
@@ -308,7 +334,7 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 8,
+          "rank": 9,
           "note_id": "10109398-DS-12",
           "section": "Brief Hospital Course",
           "score": 0.8307,
@@ -316,22 +342,19 @@
           "reason": "amputação transmetatarsiana e depois abaixo do joelho nesta internação; diabetes tratado com insulina"
         },
         {
-          "rank": 9,
+          "rank": 10,
           "note_id": "10232836-DS-17",
           "section": "History of Present Illness",
           "score": 0.8303,
           "verdict": "not_relevant",
           "reason": "diabético operado de úlcera do antepé, sem amputação"
-        },
-        {
-          "rank": 10,
-          "note_id": "10104289-DS-13",
-          "section": "Past Medical History",
-          "score": 0.8297,
-          "verdict": "relevant",
-          "reason": "diabetes e amputação traumática prévia do braço direito; atende o critério ao pé da letra"
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "diabetic patient who underwent an amputation",
+    "source": "off"
+  }
 }

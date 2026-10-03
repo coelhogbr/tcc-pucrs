@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -113,11 +119,11 @@
         },
         {
           "rank": 10,
-          "note_id": "10118315-DS-19",
-          "section": "Family History",
-          "score": 0.7929,
-          "verdict": "not_relevant",
-          "reason": "Family History: avós com câncer de tipo desconhecido, não o paciente"
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.7986,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
         }
       ]
     },
@@ -142,11 +148,73 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10116999-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10069864-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10231735-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10214266-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10214266-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 8,
           "note_id": "10051043-DS-9",
           "section": "Family History",
           "score": 0.8353,
@@ -154,7 +222,7 @@
           "reason": "Family History: mãe com câncer de tipo desconhecido, não o paciente"
         },
         {
-          "rank": 2,
+          "rank": 9,
           "note_id": "10051043-DS-10",
           "section": "Family History",
           "score": 0.8353,
@@ -162,68 +230,12 @@
           "reason": "Family History: mãe com câncer de tipo desconhecido, não o paciente"
         },
         {
-          "rank": 3,
+          "rank": 10,
           "note_id": "10080640-DS-12",
           "section": "Family History",
           "score": 0.828,
           "verdict": "not_relevant",
           "reason": "Family History: paciente sem certeza sobre câncer na família; não fala do paciente"
-        },
-        {
-          "rank": 4,
-          "note_id": "10060829-DS-15",
-          "section": "Family History",
-          "score": 0.8277,
-          "verdict": "not_relevant",
-          "reason": "Family History: mãe com câncer de mama, não o paciente"
-        },
-        {
-          "rank": 5,
-          "note_id": "10115173-DS-19",
-          "section": "Family History",
-          "score": 0.8275,
-          "verdict": "not_relevant",
-          "reason": "Family History: filhas sobreviventes de câncer de mama, não o paciente"
-        },
-        {
-          "rank": 6,
-          "note_id": "10172560-DS-11",
-          "section": "Family History",
-          "score": 0.8259,
-          "verdict": "not_relevant",
-          "reason": "Family History: pai e irmão com câncer de pâncreas, não o paciente"
-        },
-        {
-          "rank": 7,
-          "note_id": "10078072-DS-9",
-          "section": "Family History",
-          "score": 0.8249,
-          "verdict": "not_relevant",
-          "reason": "Family History: mãe com câncer de mama e cardiopatia na família, não o paciente"
-        },
-        {
-          "rank": 8,
-          "note_id": "10131388-DS-44",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
-        },
-        {
-          "rank": 9,
-          "note_id": "10131388-DS-46",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
-        },
-        {
-          "rank": 10,
-          "note_id": "10131388-DS-43",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
         }
       ]
     },
@@ -248,11 +260,73 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10231735-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10069864-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10116999-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8457,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10214266-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10214266-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.838,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 8,
           "note_id": "10051043-DS-10",
           "section": "Family History",
           "score": 0.8353,
@@ -260,7 +334,7 @@
           "reason": "Family History: mãe com câncer de tipo desconhecido, não o paciente"
         },
         {
-          "rank": 2,
+          "rank": 9,
           "note_id": "10051043-DS-9",
           "section": "Family History",
           "score": 0.8353,
@@ -268,70 +342,19 @@
           "reason": "Family History: mãe com câncer de tipo desconhecido, não o paciente"
         },
         {
-          "rank": 3,
+          "rank": 10,
           "note_id": "10080640-DS-12",
           "section": "Family History",
           "score": 0.828,
           "verdict": "not_relevant",
           "reason": "Family History: paciente sem certeza sobre câncer na família; não fala do paciente"
-        },
-        {
-          "rank": 4,
-          "note_id": "10060829-DS-15",
-          "section": "Family History",
-          "score": 0.8277,
-          "verdict": "not_relevant",
-          "reason": "Family History: mãe com câncer de mama, não o paciente"
-        },
-        {
-          "rank": 5,
-          "note_id": "10115173-DS-19",
-          "section": "Family History",
-          "score": 0.8275,
-          "verdict": "not_relevant",
-          "reason": "Family History: filhas sobreviventes de câncer de mama, não o paciente"
-        },
-        {
-          "rank": 6,
-          "note_id": "10172560-DS-11",
-          "section": "Family History",
-          "score": 0.8259,
-          "verdict": "not_relevant",
-          "reason": "Family History: pai e irmão com câncer de pâncreas, não o paciente"
-        },
-        {
-          "rank": 7,
-          "note_id": "10078072-DS-9",
-          "section": "Family History",
-          "score": 0.8249,
-          "verdict": "not_relevant",
-          "reason": "Family History: mãe com câncer de mama e cardiopatia na família, não o paciente"
-        },
-        {
-          "rank": 8,
-          "note_id": "10131388-DS-45",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
-        },
-        {
-          "rank": 9,
-          "note_id": "10131388-DS-43",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
-        },
-        {
-          "rank": 10,
-          "note_id": "10131388-DS-44",
-          "section": "Family History",
-          "score": 0.8218,
-          "verdict": "not_relevant",
-          "reason": "Family History: câncer gástrico e de ovário em parentes, não o paciente"
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "paciente com câncer de mama",
+    "source": "off"
+  }
 }

@@ -28,7 +28,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -182,7 +187,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -228,7 +238,7 @@
         },
         {
           "rank": 6,
-          "note_id": "10165963-DS-8",
+          "note_id": "10165963-DS-9",
           "section": "Family History",
           "score": 0.8604,
           "verdict": "relevant",
@@ -260,21 +270,21 @@
         },
         {
           "rank": 10,
-          "note_id": "10207476-DS-22",
-          "section": "Family History",
+          "note_id": "10080985-DS-15",
+          "section": "Chief Complaint",
           "score": 0.8454,
           "verdict": "not_relevant",
-          "reason": "AVC na mãe e nas avós, câncer de cólon no pai; sem câncer de mama"
+          "reason": "predisposição genética da paciente, sem familiar dito"
         }
       ],
       "collapsed": [
         {
-          "note_id": "10165963-DS-6",
+          "note_id": "10165963-DS-8",
           "section": "Family History",
           "score": 0.8604
         },
         {
-          "note_id": "10165963-DS-9",
+          "note_id": "10165963-DS-6",
           "section": "Family History",
           "score": 0.8604
         },
@@ -326,7 +336,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": true,
       "neighbors": [
@@ -372,7 +387,7 @@
         },
         {
           "rank": 6,
-          "note_id": "10165963-DS-8",
+          "note_id": "10165963-DS-10",
           "section": "Family History",
           "score": 0.8604,
           "verdict": "relevant",
@@ -404,14 +419,24 @@
         },
         {
           "rank": 10,
-          "note_id": "10207476-DS-22",
-          "section": "Family History",
+          "note_id": "10080985-DS-15",
+          "section": "Chief Complaint",
           "score": 0.8454,
           "verdict": "not_relevant",
-          "reason": "AVC na mãe e nas avós, câncer de cólon no pai; sem câncer de mama"
+          "reason": "predisposição genética da paciente, sem familiar dito"
         }
       ],
       "collapsed": [
+        {
+          "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8604
+        },
+        {
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8604
+        },
         {
           "note_id": "10165963-DS-9",
           "section": "Family History",
@@ -428,16 +453,6 @@
           "score": 0.8604
         },
         {
-          "note_id": "10165963-DS-10",
-          "section": "Family History",
-          "score": 0.8604
-        },
-        {
-          "note_id": "10165963-DS-5",
-          "section": "Family History",
-          "score": 0.8604
-        },
-        {
           "note_id": "10062931-DS-8",
           "section": "Family History",
           "score": 0.8523
@@ -449,5 +464,10 @@
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "patients with a family history of breast cancer",
+    "source": "off"
+  }
 }

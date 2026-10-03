@@ -28,12 +28,33 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
         {
           "rank": 1,
+          "note_id": "10030753-DS-31",
+          "section": "Discharge Diagnosis",
+          "score": 0.7751,
+          "verdict": "not_relevant",
+          "reason": "diabetes e desidratação, sem amputação"
+        },
+        {
+          "rank": 2,
+          "note_id": "10127480-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.7615,
+          "verdict": "not_relevant",
+          "reason": "diabetes descompensado, sem amputação"
+        },
+        {
+          "rank": 3,
           "note_id": "10030852-DS-19",
           "section": "Chief Complaint",
           "score": 0.7538,
@@ -41,7 +62,7 @@
           "reason": "cetoacidose em diabético tipo 1, sem amputação"
         },
         {
-          "rank": 2,
+          "rank": 4,
           "note_id": "10255285-DS-12",
           "section": "Discharge Diagnosis",
           "score": 0.7518,
@@ -49,7 +70,39 @@
           "reason": "diabetes crônico, sem amputação"
         },
         {
-          "rank": 3,
+          "rank": 5,
+          "note_id": "10023239-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.7504,
+          "verdict": "not_relevant",
+          "reason": "cetoacidose diabética, sem amputação"
+        },
+        {
+          "rank": 6,
+          "note_id": "10249424-DS-14",
+          "section": "Chief Complaint",
+          "score": 0.7504,
+          "verdict": "not_relevant",
+          "reason": "cetoacidose diabética, sem amputação"
+        },
+        {
+          "rank": 7,
+          "note_id": "10195266-DS-11",
+          "section": "Discharge Diagnosis",
+          "score": 0.7504,
+          "verdict": "not_relevant",
+          "reason": "cetoacidose diabética, sem amputação"
+        },
+        {
+          "rank": 8,
+          "note_id": "10250159-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.7504,
+          "verdict": "not_relevant",
+          "reason": "cetoacidose diabética, sem amputação"
+        },
+        {
+          "rank": 9,
           "note_id": "10239065-DS-24",
           "section": "Brief Hospital Course",
           "score": 0.7487,
@@ -57,60 +110,12 @@
           "reason": "diabético com hiperglicemia pós-operatória, sem amputação"
         },
         {
-          "rank": 4,
-          "note_id": "10085120-DS-16",
-          "section": "Past Medical History",
-          "score": 0.744,
-          "verdict": "not_relevant",
-          "reason": "hipertensa, nega diabetes"
-        },
-        {
-          "rank": 5,
-          "note_id": "10089119-DS-17",
-          "section": "Brief Hospital Course",
-          "score": 0.7403,
-          "verdict": "not_relevant",
-          "reason": "DM1 em cetoacidose, sem amputação"
-        },
-        {
-          "rank": 6,
-          "note_id": "10037928-DS-13",
-          "section": "Brief Hospital Course",
-          "score": 0.7391,
-          "verdict": "not_relevant",
-          "reason": "DM2 em estado hiperosmolar, sem amputação"
-        },
-        {
-          "rank": 7,
-          "note_id": "10154473-DS-15",
-          "section": "History of Present Illness",
-          "score": 0.7387,
-          "verdict": "not_relevant",
-          "reason": "diabético com queda, sem amputação"
-        },
-        {
-          "rank": 8,
-          "note_id": "10250159-DS-6",
-          "section": "Discharge Diagnosis",
-          "score": 0.7375,
-          "verdict": "not_relevant",
-          "reason": "cetoacidose diabética, sem amputação"
-        },
-        {
-          "rank": 9,
-          "note_id": "10200942-DS-17",
-          "section": "Past Medical History",
-          "score": 0.7374,
-          "verdict": "not_relevant",
-          "reason": "diabetes com neuropatia e desbridamento de pé, não amputação"
-        },
-        {
           "rank": 10,
-          "note_id": "10037928-DS-17",
+          "note_id": "10250159-DS-5",
           "section": "Discharge Diagnosis",
-          "score": 0.7364,
+          "score": 0.7457,
           "verdict": "not_relevant",
-          "reason": "cetoacidose diabética, sem amputação"
+          "reason": "insuficiência renal e diabetes, sem amputação"
         }
       ],
       "collapsed": []
@@ -136,7 +141,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -166,6 +176,14 @@
         },
         {
           "rank": 4,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8338,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 5,
           "note_id": "10235387-DS-13",
           "section": "Past Medical History",
           "score": 0.8284,
@@ -173,7 +191,7 @@
           "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
         },
         {
-          "rank": 5,
+          "rank": 6,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8284,
@@ -181,7 +199,7 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10013502-DS-21",
           "section": "History of Present Illness",
           "score": 0.8278,
@@ -189,7 +207,7 @@
           "reason": "diabético com amputação abaixo do joelho direita prévia, agora com ferida no coto"
         },
         {
-          "rank": 7,
+          "rank": 8,
           "note_id": "10123949-DS-24",
           "section": "History of Present Illness",
           "score": 0.8256,
@@ -197,28 +215,20 @@
           "reason": "diabético tipo 1 com amputação parcial prévia do pé esquerdo, internado por peritonite fúngica"
         },
         {
-          "rank": 8,
-          "note_id": "10107733-DS-5",
-          "section": "History of Present Illness",
-          "score": 0.8217,
-          "verdict": "not_relevant",
-          "reason": "diabético com úlceras nos pés e fratura de tíbia infectada, sem amputação"
-        },
-        {
           "rank": 9,
-          "note_id": "10119992-DS-9",
-          "section": "History of Present Illness",
-          "score": 0.8204,
-          "verdict": "relevant",
-          "reason": "diabético tipo 2 com amputação parcial do hálux por osteomielite"
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8248,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
         },
         {
           "rank": 10,
-          "note_id": "10070581-DS-22",
-          "section": "History of Present Illness",
-          "score": 0.8185,
-          "verdict": "relevant",
-          "reason": "DM2 internado para amputação abaixo do joelho"
+          "note_id": "10031470-DS-15",
+          "section": "Chief Complaint",
+          "score": 0.8235,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia de redução, sem diabetes nem amputação"
         }
       ],
       "collapsed": []
@@ -244,7 +254,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -274,6 +289,14 @@
         },
         {
           "rank": 4,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8338,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 5,
           "note_id": "10235387-DS-13",
           "section": "Past Medical History",
           "score": 0.8284,
@@ -281,7 +304,7 @@
           "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
         },
         {
-          "rank": 5,
+          "rank": 6,
           "note_id": "10013502-DS-21",
           "section": "History of Present Illness",
           "score": 0.8278,
@@ -289,7 +312,7 @@
           "reason": "diabético com amputação abaixo do joelho direita prévia, agora com ferida no coto"
         },
         {
-          "rank": 6,
+          "rank": 7,
           "note_id": "10142213-DS-3",
           "section": "Brief Hospital Course",
           "score": 0.8257,
@@ -297,39 +320,36 @@
           "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
         },
         {
-          "rank": 7,
+          "rank": 8,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8248,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 9,
+          "note_id": "10031470-DS-15",
+          "section": "Chief Complaint",
+          "score": 0.8235,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia de redução, sem diabetes nem amputação"
+        },
+        {
+          "rank": 10,
           "note_id": "10119992-DS-9",
           "section": "History of Present Illness",
           "score": 0.8204,
           "verdict": "relevant",
           "reason": "diabético tipo 2 com amputação parcial do hálux por osteomielite"
-        },
-        {
-          "rank": 8,
-          "note_id": "10070581-DS-22",
-          "section": "History of Present Illness",
-          "score": 0.8185,
-          "verdict": "relevant",
-          "reason": "DM2 internado para amputação abaixo do joelho"
-        },
-        {
-          "rank": 9,
-          "note_id": "10109398-DS-12",
-          "section": "Brief Hospital Course",
-          "score": 0.8175,
-          "verdict": "relevant",
-          "reason": "amputação transmetatarsal e depois abaixo do joelho, diabetes acompanhado na internação"
-        },
-        {
-          "rank": 10,
-          "note_id": "10114527-DS-16",
-          "section": "History of Present Illness",
-          "score": 0.8169,
-          "verdict": "relevant",
-          "reason": "diabética com amputação abaixo do joelho esquerda prévia"
         }
       ],
       "collapsed": []
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "paciente diabético que sofreu amputação",
+    "source": "off"
+  }
 }

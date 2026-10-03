@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -149,8 +155,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -267,8 +279,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -320,7 +338,7 @@
         },
         {
           "rank": 7,
-          "note_id": "10150423-DS-3",
+          "note_id": "10150423-DS-2",
           "section": "Family History",
           "score": 0.8293,
           "verdict": "not_relevant",
@@ -358,11 +376,16 @@
           "score": 0.8442
         },
         {
-          "note_id": "10150423-DS-2",
+          "note_id": "10150423-DS-3",
           "section": "Family History",
           "score": 0.8293
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de infarto do miocárdio",
+    "source": "off"
+  }
 }

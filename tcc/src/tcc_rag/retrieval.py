@@ -226,3 +226,17 @@ def search(
         neighbors=found[: len(kept) + len(collapsed)],
         family_history=family_history,
     )
+
+
+def count_searchable(coll: Collection, arm: Arm, note_ids: Sequence[str] | None = None) -> dict[str, int]:
+    """O que a busca do braço enxerga: seções e notas com vetor no campo dele,
+    dentro do recorte. Vai à procedência de todo arquivo de resultado — um campo
+    vazio, um recorte que não casa com o acervo ou um acervo que mudou aparecem
+    aqui, e não como métrica baixa."""
+    match: dict[str, Any] = {arm.field: {"$exists": True}}
+    if note_ids is not None:
+        match["note_id"] = {"$in": list(note_ids)}
+    return {
+        "sections": coll.count_documents(match),
+        "notes": len(coll.distinct("note_id", match)),
+    }

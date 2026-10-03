@@ -104,10 +104,11 @@ def get_arm(name: str) -> Arm:
         raise KeyError(f"Braço desconhecido: {name!r}. Válidos: {', '.join(ARM_NAMES)}.") from None
 
 
-# O braço que a interface usa quando nada é configurado. A troca do MiniLM
-# dependeu de medir memória e latência no notebook (ticket 09; os números estão
-# em eval/serving/). Voltar ao MiniLM é EMBEDDING_ARM=MiniLM@256, sem código.
-DEFAULT_ARM = BGE_M3_8192
+# O braço que a interface usa quando nada é configurado. Com a reescrita da
+# consulta de busca, o embedder recebe inglês clínico e a vantagem multilíngue
+# do bge-m3 deixa de agir; o MiniLM acerta mais a nota do caso (ADR-0006).
+# Voltar ao bge-m3 é EMBEDDING_ARM=bge-m3@8192, sem código.
+DEFAULT_ARM = MINILM_256
 
 
 def resolve_arm(name: str | None, environ: Mapping[str, str] = os.environ) -> Arm:

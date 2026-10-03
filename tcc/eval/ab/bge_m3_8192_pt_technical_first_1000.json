@@ -21,28 +21,31 @@
       3,
       5,
       10
-    ]
-  },
-  "searchable": {
-    "sections": 10015,
-    "notes": 999
+    ],
+    "query_rewrite": "off",
+    "searchable": {
+      "sections": 11271,
+      "notes": 1000
+    }
   },
   "reproduction": null,
   "aggregate": {
     "n_queries": 12,
     "mean_recall_at_k": {
       "1": 0.75,
-      "3": 0.9166666666666666,
+      "3": 0.8333333333333334,
       "5": 0.9166666666666666,
-      "10": 1.0
+      "10": 0.9166666666666666
     },
-    "mrr": 0.8416666666666667,
-    "elapsed_s": 14.39
+    "mrr": 0.8189102564102564,
+    "elapsed_s": 3.52
   },
   "per_query": [
     {
       "id": "q01",
       "query": "Sangramento intramuscular no flanco direito após queda em paciente com hemofilia A",
+      "search_query": "Sangramento intramuscular no flanco direito após queda em paciente com hemofilia A",
+      "search_query_source": "off",
       "relevant": [
         "10000248-DS-10"
       ],
@@ -56,20 +59,22 @@
       },
       "ranked_notes_top10": [
         "10000248-DS-10",
+        "10028767-DS-6",
         "10026061-DS-8",
+        "10025463-DS-4",
+        "10027602-DS-8",
+        "10026354-DS-21",
+        "10017492-DS-10",
+        "10005858-DS-13",
         "10030753-DS-35",
-        "10030487-DS-16",
-        "10026165-DS-14",
-        "10004955-DS-12",
-        "10001877-DS-19",
-        "10010993-DS-18",
-        "10013653-DS-10",
-        "10030579-DS-11"
+        "10030487-DS-16"
       ]
     },
     {
       "id": "q02",
       "query": "Exposição do material de síntese de craniotomia com retirada do material e enxerto de pele no couro cabeludo",
+      "search_query": "Exposição do material de síntese de craniotomia com retirada do material e enxerto de pele no couro cabeludo",
+      "search_query_source": "off",
       "relevant": [
         "10001186-DS-9"
       ],
@@ -83,6 +88,7 @@
       },
       "ranked_notes_top10": [
         "10001186-DS-9",
+        "10001186-DS-8",
         "10001186-DS-10",
         "10017035-DS-13",
         "10001217-DS-4",
@@ -90,13 +96,14 @@
         "10010440-DS-6",
         "10010440-DS-7",
         "10001217-DS-5",
-        "10010440-DS-5",
-        "10001186-DS-8"
+        "10010440-DS-5"
       ]
     },
     {
       "id": "q03",
       "query": "Abscesso abdominopélvico por Bacteroides fragilis e bacteremia por Citrobacter no pós-operatório de câncer de bexiga",
+      "search_query": "Abscesso abdominopélvico por Bacteroides fragilis e bacteremia por Citrobacter no pós-operatório de câncer de bexiga",
+      "search_query_source": "off",
       "relevant": [
         "10001401-DS-18"
       ],
@@ -112,18 +119,20 @@
         "10001401-DS-18",
         "10021487-DS-26",
         "10023864-DS-22",
+        "10009657-DS-3",
         "10004638-DS-21",
+        "10004401-DS-33",
         "10021487-DS-23",
         "10018081-DS-17",
-        "10009657-DS-3",
         "10021487-DS-25",
-        "10001401-DS-20",
-        "10024982-DS-20"
+        "10021487-DS-24"
       ]
     },
     {
       "id": "q04",
       "query": "Disartria transitória sem etiologia vascular, com AVC e AIT descartados, associada a deficiência de vitamina B12",
+      "search_query": "Disartria transitória sem etiologia vascular, com AVC e AIT descartados, associada a deficiência de vitamina B12",
+      "search_query_source": "off",
       "relevant": [
         "10001667-DS-10"
       ],
@@ -151,33 +160,37 @@
     {
       "id": "q05",
       "query": "Úlcera de pé diabético complicada por cetoacidose em paciente com diabetes insulinodependente",
+      "search_query": "Úlcera de pé diabético complicada por cetoacidose em paciente com diabetes insulinodependente",
+      "search_query_source": "off",
       "relevant": [
         "10002013-DS-12"
       ],
-      "first_relevant_rank": 2,
-      "reciprocal_rank": 0.5,
+      "first_relevant_rank": 4,
+      "reciprocal_rank": 0.25,
       "recall_at_k": {
         "1": 0.0,
-        "3": 1.0,
+        "3": 0.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10007462-DS-11",
         "10015860-DS-17",
+        "10019596-DS-21",
         "10002013-DS-12",
+        "10002013-DS-13",
         "10015860-DS-18",
         "10009628-DS-14",
         "10015860-DS-16",
         "10030753-DS-29",
-        "10015860-DS-14",
-        "10015860-DS-19",
-        "10023239-DS-18",
-        "10007462-DS-11"
+        "10015860-DS-14"
       ]
     },
     {
       "id": "q06",
       "query": "IAM com supradesnivelamento do segmento ST em paciente com suspeita de carcinoma bronquioloalveolar",
+      "search_query": "IAM com supradesnivelamento do segmento ST em paciente com suspeita de carcinoma bronquioloalveolar",
+      "search_query_source": "off",
       "relevant": [
         "10002155-DS-8"
       ],
@@ -199,12 +212,14 @@
         "10000980-DS-26",
         "10013653-DS-15",
         "10024331-DS-22",
-        "10023708-DS-19"
+        "10000826-DS-17"
       ]
     },
     {
       "id": "q07",
       "query": "Neoplasia gástrica metastática estádio IV com estenose de uretra",
+      "search_query": "Neoplasia gástrica metastática estádio IV com estenose de uretra",
+      "search_query_source": "off",
       "relevant": [
         "10001919-DS-20"
       ],
@@ -218,20 +233,22 @@
       },
       "ranked_notes_top10": [
         "10001919-DS-20",
+        "10002769-DS-15",
+        "10004606-DS-21",
         "10021493-DS-18",
         "10002155-DS-10",
+        "10011607-DS-11",
         "10015860-DS-23",
         "10025862-DS-12",
         "10017285-DS-3",
-        "10002167-DS-9",
-        "10002167-DS-10",
-        "10002221-DS-12",
-        "10030753-DS-26"
+        "10002167-DS-9"
       ]
     },
     {
       "id": "q08",
       "query": "Colite por C. difficile com sepse e derrame pleural drenado por cateter pigtail",
+      "search_query": "Colite por C. difficile com sepse e derrame pleural drenado por cateter pigtail",
+      "search_query_source": "off",
       "relevant": [
         "10002428-DS-16"
       ],
@@ -245,47 +262,51 @@
       },
       "ranked_notes_top10": [
         "10002428-DS-16",
+        "10027957-DS-20",
         "10029291-DS-17",
+        "10021927-DS-30",
         "10007795-DS-16",
         "10005606-DS-17",
         "10023328-DS-3",
+        "10009203-DS-9",
         "10002495-DS-13",
-        "10022429-DS-14",
-        "10002428-DS-18",
-        "10006431-DS-22",
-        "10006431-DS-21"
+        "10022429-DS-14"
       ]
     },
     {
       "id": "q09",
       "query": "TEP concomitante a tromboflebite superficial",
+      "search_query": "TEP concomitante a tromboflebite superficial",
+      "search_query_source": "off",
       "relevant": [
         "10002221-DS-8"
       ],
-      "first_relevant_rank": 10,
-      "reciprocal_rank": 0.1,
+      "first_relevant_rank": 13,
+      "reciprocal_rank": 0.0769,
       "recall_at_k": {
         "1": 0.0,
         "3": 0.0,
         "5": 0.0,
-        "10": 1.0
+        "10": 0.0
       },
       "ranked_notes_top10": [
+        "10022862-DS-9",
         "10027722-DS-17",
         "10024982-DS-20",
         "10017041-DS-8",
         "10029224-DS-3",
         "10002430-DS-6",
         "10017531-DS-19",
+        "10012853-DS-8",
         "10005123-DS-18",
-        "10017531-DS-18",
-        "10002013-DS-4",
-        "10002221-DS-8"
+        "10017531-DS-18"
       ]
     },
     {
       "id": "q10",
       "query": "Disfagia com sensação de globus faríngeo atribuída à doença do refluxo gastroesofágico",
+      "search_query": "Disfagia com sensação de globus faríngeo atribuída à doença do refluxo gastroesofágico",
+      "search_query_source": "off",
       "relevant": [
         "10000117-DS-21"
       ],
@@ -298,9 +319,9 @@
         "10": 1.0
       },
       "ranked_notes_top10": [
-        "10021927-DS-24",
-        "10000117-DS-21",
         "10005368-DS-9",
+        "10000117-DS-21",
+        "10021927-DS-24",
         "10030487-DS-16",
         "10018862-DS-22",
         "10005866-DS-20",
@@ -313,6 +334,8 @@
     {
       "id": "q11",
       "query": "Astenia e náuseas secundárias à carga tumoral em neoplasia metastática de sítio primário desconhecido",
+      "search_query": "Astenia e náuseas secundárias à carga tumoral em neoplasia metastática de sítio primário desconhecido",
+      "search_query_source": "off",
       "relevant": [
         "10000935-DS-20"
       ],
@@ -334,12 +357,14 @@
         "10005024-DS-4",
         "10011126-DS-23",
         "10015129-DS-6",
-        "10028159-DS-5"
+        "10018052-DS-16"
       ]
     },
     {
       "id": "q12",
       "query": "Diverticulite de repetição complicada por infecção de ferida operatória e febre pós-operatória",
+      "search_query": "Diverticulite de repetição complicada por infecção de ferida operatória e febre pós-operatória",
+      "search_query_source": "off",
       "relevant": [
         "10001338-DS-6"
       ],
@@ -353,15 +378,15 @@
       },
       "ranked_notes_top10": [
         "10001338-DS-6",
+        "10026011-DS-4",
         "10027653-DS-10",
         "10020852-DS-21",
         "10021927-DS-29",
         "10017393-DS-6",
         "10005605-DS-22",
         "10001338-DS-7",
-        "10014610-DS-26",
-        "10012768-DS-20",
-        "10007326-DS-17"
+        "10013502-DS-18",
+        "10014610-DS-26"
       ]
     }
   ]

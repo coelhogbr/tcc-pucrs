@@ -36,8 +36,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -142,8 +148,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -179,7 +191,7 @@
         },
         {
           "rank": 5,
-          "note_id": "10165963-DS-8",
+          "note_id": "10165963-DS-9",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -187,7 +199,7 @@
         },
         {
           "rank": 6,
-          "note_id": "10165963-DS-6",
+          "note_id": "10165963-DS-8",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -195,7 +207,7 @@
         },
         {
           "rank": 7,
-          "note_id": "10165963-DS-9",
+          "note_id": "10165963-DS-6",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -248,8 +260,14 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
+      "family_history": true,
       "neighbors": [
         {
           "rank": 1,
@@ -285,38 +303,6 @@
         },
         {
           "rank": 5,
-          "note_id": "10165963-DS-8",
-          "section": "Family History",
-          "score": 0.8453,
-          "verdict": "relevant",
-          "reason": "mãe com história de câncer de mama"
-        },
-        {
-          "rank": 6,
-          "note_id": "10165963-DS-9",
-          "section": "Family History",
-          "score": 0.8453,
-          "verdict": "relevant",
-          "reason": "mãe com história de câncer de mama"
-        },
-        {
-          "rank": 7,
-          "note_id": "10165963-DS-6",
-          "section": "Family History",
-          "score": 0.8453,
-          "verdict": "relevant",
-          "reason": "mãe com história de câncer de mama"
-        },
-        {
-          "rank": 8,
-          "note_id": "10165963-DS-7",
-          "section": "Family History",
-          "score": 0.8453,
-          "verdict": "relevant",
-          "reason": "mãe com história de câncer de mama"
-        },
-        {
-          "rank": 9,
           "note_id": "10165963-DS-10",
           "section": "Family History",
           "score": 0.8453,
@@ -324,8 +310,40 @@
           "reason": "mãe com história de câncer de mama"
         },
         {
-          "rank": 10,
+          "rank": 6,
           "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 7,
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 8,
+          "note_id": "10165963-DS-9",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 9,
+          "note_id": "10165963-DS-6",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 10,
+          "note_id": "10165963-DS-7",
           "section": "Family History",
           "score": 0.8453,
           "verdict": "relevant",
@@ -333,5 +351,10 @@
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de câncer de mama",
+    "source": "off"
+  }
 }

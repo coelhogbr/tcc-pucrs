@@ -28,7 +28,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -106,11 +111,11 @@
         },
         {
           "rank": 10,
-          "note_id": "10053006-DS-4",
-          "section": "History of Present Illness",
-          "score": 0.7576,
+          "note_id": "10107317-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.7584,
           "verdict": "not_relevant",
-          "reason": "infarto prévio do próprio paciente, nenhum familiar"
+          "reason": "STEMI do próprio paciente, sem familiar"
         }
       ],
       "collapsed": [
@@ -142,7 +147,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -271,7 +281,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -369,5 +384,10 @@
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de infarto do miocárdio",
+    "source": "off"
+  }
 }

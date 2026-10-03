@@ -21,28 +21,31 @@
       3,
       5,
       10
-    ]
-  },
-  "searchable": {
-    "sections": 10015,
-    "notes": 999
+    ],
+    "query_rewrite": "off",
+    "searchable": {
+      "sections": 11271,
+      "notes": 1000
+    }
   },
   "reproduction": null,
   "aggregate": {
     "n_queries": 12,
     "mean_recall_at_k": {
-      "1": 0.8333333333333334,
-      "3": 1.0,
-      "5": 1.0,
+      "1": 0.75,
+      "3": 0.9166666666666666,
+      "5": 0.9166666666666666,
       "10": 1.0
     },
-    "mrr": 0.9166666666666666,
-    "elapsed_s": 12.61
+    "mrr": 0.8313492063492064,
+    "elapsed_s": 2.52
   },
   "per_query": [
     {
       "id": "q01",
       "query": "Bleeding into the right flank muscle in a patient with factor VIII deficiency",
+      "search_query": "Bleeding into the right flank muscle in a patient with factor VIII deficiency",
+      "search_query_source": "off",
       "relevant": [
         "10000248-DS-10"
       ],
@@ -56,20 +59,22 @@
       },
       "ranked_notes_top10": [
         "10000248-DS-10",
-        "10013419-DS-15",
-        "10026061-DS-8",
-        "10023864-DS-21",
-        "10012343-DS-3",
-        "10013419-DS-16",
-        "10013419-DS-14",
-        "10015320-DS-8",
-        "10012476-DS-19",
-        "10009614-DS-8"
+        "10020852-DS-19",
+        "10013310-DS-17",
+        "10011668-DS-24",
+        "10030046-DS-2",
+        "10026354-DS-21",
+        "10019607-DS-10",
+        "10011365-DS-15",
+        "10017764-DS-3",
+        "10013419-DS-15"
       ]
     },
     {
       "id": "q02",
       "query": "Management of an exposed craniotomy wound requiring hardware removal and a skin graft to the scalp",
+      "search_query": "Management of an exposed craniotomy wound requiring hardware removal and a skin graft to the scalp",
+      "search_query_source": "off",
       "relevant": [
         "10001186-DS-9"
       ],
@@ -83,20 +88,22 @@
       },
       "ranked_notes_top10": [
         "10001186-DS-9",
+        "10001186-DS-8",
         "10010440-DS-6",
         "10001186-DS-10",
         "10010066-DS-6",
         "10009129-DS-21",
         "10002769-DS-15",
-        "10001186-DS-8",
         "10016142-DS-19",
         "10017035-DS-13",
-        "10005866-DS-15"
+        "10010993-DS-18"
       ]
     },
     {
       "id": "q03",
       "query": "Abdominopelvic abscess with Bacteroides fragilis and Citrobacter bloodstream infection after bladder cancer surgery",
+      "search_query": "Abdominopelvic abscess with Bacteroides fragilis and Citrobacter bloodstream infection after bladder cancer surgery",
+      "search_query_source": "off",
       "relevant": [
         "10001401-DS-18"
       ],
@@ -110,20 +117,22 @@
       },
       "ranked_notes_top10": [
         "10001401-DS-18",
+        "10021487-DS-24",
         "10002167-DS-9",
         "10002167-DS-10",
         "10021487-DS-25",
+        "10018081-DS-17",
+        "10004401-DS-33",
         "10029874-DS-20",
         "10001401-DS-22",
-        "10021487-DS-26",
-        "10003019-DS-17",
-        "10001401-DS-20",
-        "10005605-DS-22"
+        "10001401-DS-17"
       ]
     },
     {
       "id": "q04",
       "query": "Transient slurred speech that was not caused by a stroke or TIA, together with low vitamin B12",
+      "search_query": "Transient slurred speech that was not caused by a stroke or TIA, together with low vitamin B12",
+      "search_query_source": "off",
       "relevant": [
         "10001667-DS-10"
       ],
@@ -137,47 +146,51 @@
       },
       "ranked_notes_top10": [
         "10001667-DS-10",
-        "10023708-DS-21",
         "10017041-DS-8",
-        "10012688-DS-17",
-        "10029874-DS-21",
-        "10003299-DS-4",
+        "10018845-DS-16",
         "10029776-DS-4",
+        "10023708-DS-21",
+        "10016150-DS-6",
+        "10012688-DS-17",
         "10017492-DS-9",
-        "10011365-DS-13",
-        "10009142-DS-4"
+        "10029874-DS-21",
+        "10003299-DS-4"
       ]
     },
     {
       "id": "q05",
       "query": "Diabetic foot ulcer complicated by ketoacidosis in an insulin-dependent patient",
+      "search_query": "Diabetic foot ulcer complicated by ketoacidosis in an insulin-dependent patient",
+      "search_query_source": "off",
       "relevant": [
         "10002013-DS-12"
       ],
-      "first_relevant_rank": 2,
-      "reciprocal_rank": 0.5,
+      "first_relevant_rank": 7,
+      "reciprocal_rank": 0.1429,
       "recall_at_k": {
         "1": 0.0,
-        "3": 1.0,
-        "5": 1.0,
+        "3": 0.0,
+        "5": 0.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
-        "10015860-DS-18",
-        "10002013-DS-12",
-        "10015860-DS-17",
-        "10015860-DS-16",
         "10007462-DS-11",
         "10002013-DS-13",
+        "10019596-DS-21",
+        "10015860-DS-18",
+        "10015860-DS-16",
         "10023239-DS-18",
-        "10015860-DS-14",
+        "10002013-DS-12",
+        "10015860-DS-17",
         "10013502-DS-19",
-        "10030753-DS-29"
+        "10015860-DS-13"
       ]
     },
     {
       "id": "q06",
       "query": "ST-elevation myocardial infarction in a patient with a suspected bronchoalveolar lung carcinoma",
+      "search_query": "ST-elevation myocardial infarction in a patient with a suspected bronchoalveolar lung carcinoma",
+      "search_query_source": "off",
       "relevant": [
         "10002155-DS-8"
       ],
@@ -197,14 +210,16 @@
         "10029106-DS-20",
         "10024913-DS-22",
         "10024331-DS-28",
-        "10002155-DS-10",
-        "10021312-DS-19",
-        "10024331-DS-32"
+        "10017531-DS-18",
+        "10003299-DS-6",
+        "10002155-DS-10"
       ]
     },
     {
       "id": "q07",
       "query": "Stage IV metastatic gastric cancer with a urethral stricture",
+      "search_query": "Stage IV metastatic gastric cancer with a urethral stricture",
+      "search_query_source": "off",
       "relevant": [
         "10001919-DS-20"
       ],
@@ -222,16 +237,18 @@
         "10025862-DS-13",
         "10025862-DS-12",
         "10018052-DS-17",
+        "10002769-DS-15",
         "10006431-DS-24",
-        "10000935-DS-20",
-        "10025862-DS-14",
-        "10006029-DS-15",
-        "10001725-DS-12"
+        "10024331-DS-24",
+        "10001401-DS-17",
+        "10006716-DS-6"
       ]
     },
     {
       "id": "q08",
       "query": "Clostridium difficile colitis with sepsis and a pleural effusion drained by a pigtail catheter",
+      "search_query": "Clostridium difficile colitis with sepsis and a pleural effusion drained by a pigtail catheter",
+      "search_query_source": "off",
       "relevant": [
         "10002428-DS-16"
       ],
@@ -246,19 +263,21 @@
       "ranked_notes_top10": [
         "10002428-DS-16",
         "10007795-DS-16",
+        "10004749-DS-20",
         "10023374-DS-12",
+        "10021927-DS-30",
         "10029291-DS-17",
         "10025862-DS-12",
         "10002428-DS-18",
         "10012552-DS-12",
-        "10002428-DS-17",
-        "10018081-DS-15",
-        "10027957-DS-20"
+        "10014610-DS-37"
       ]
     },
     {
       "id": "q09",
       "query": "Pulmonary embolism occurring together with superficial thrombophlebitis",
+      "search_query": "Pulmonary embolism occurring together with superficial thrombophlebitis",
+      "search_query_source": "off",
       "relevant": [
         "10002221-DS-8"
       ],
@@ -273,24 +292,26 @@
       "ranked_notes_top10": [
         "10002221-DS-8",
         "10015272-DS-9",
+        "10012853-DS-8",
+        "10003299-DS-6",
         "10020852-DS-20",
         "10014449-DS-11",
         "10020852-DS-21",
         "10018928-DS-18",
-        "10019097-DS-16",
-        "10026754-DS-2",
-        "10002013-DS-7",
-        "10015568-DS-19"
+        "10002769-DS-16",
+        "10019097-DS-16"
       ]
     },
     {
       "id": "q10",
       "query": "Difficulty swallowing with a sensation of a foreign body in the throat attributed to reflux",
+      "search_query": "Difficulty swallowing with a sensation of a foreign body in the throat attributed to reflux",
+      "search_query_source": "off",
       "relevant": [
         "10000117-DS-21"
       ],
-      "first_relevant_rank": 2,
-      "reciprocal_rank": 0.5,
+      "first_relevant_rank": 3,
+      "reciprocal_rank": 0.3333,
       "recall_at_k": {
         "1": 0.0,
         "3": 1.0,
@@ -298,21 +319,23 @@
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10002155-DS-10",
         "10003299-DS-9",
         "10000117-DS-21",
         "10002013-DS-7",
         "10015129-DS-6",
+        "10028480-DS-14",
         "10012292-DS-9",
-        "10027704-DS-16",
-        "10022037-DS-22",
-        "10021927-DS-24",
-        "10022041-DS-3",
-        "10018852-DS-17"
+        "10027100-DS-24",
+        "10016150-DS-6",
+        "10027704-DS-16"
       ]
     },
     {
       "id": "q11",
       "query": "Weakness and nausea caused by tumor burden from metastatic cancer of unknown primary",
+      "search_query": "Weakness and nausea caused by tumor burden from metastatic cancer of unknown primary",
+      "search_query_source": "off",
       "relevant": [
         "10000935-DS-20"
       ],
@@ -333,35 +356,37 @@
         "10005012-DS-21",
         "10006431-DS-24",
         "10021927-DS-23",
-        "10015129-DS-6",
-        "10012292-DS-9"
+        "10017886-DS-7",
+        "10015129-DS-6"
       ]
     },
     {
       "id": "q12",
       "query": "Recurrent diverticulitis complicated by a post-operative wound infection and fever",
+      "search_query": "Recurrent diverticulitis complicated by a post-operative wound infection and fever",
+      "search_query_source": "off",
       "relevant": [
         "10001338-DS-6"
       ],
-      "first_relevant_rank": 1,
-      "reciprocal_rank": 1.0,
+      "first_relevant_rank": 2,
+      "reciprocal_rank": 0.5,
       "recall_at_k": {
-        "1": 1.0,
+        "1": 0.0,
         "3": 1.0,
         "5": 1.0,
         "10": 1.0
       },
       "ranked_notes_top10": [
+        "10026011-DS-4",
         "10001338-DS-6",
+        "10013502-DS-18",
+        "10005605-DS-21",
+        "10005858-DS-14",
         "10023374-DS-12",
         "10001338-DS-7",
         "10021927-DS-29",
-        "10026011-DS-4",
         "10005605-DS-22",
-        "10005605-DS-21",
-        "10013502-DS-18",
-        "10018081-DS-17",
-        "10010997-DS-9"
+        "10013502-DS-19"
       ]
     }
   ]

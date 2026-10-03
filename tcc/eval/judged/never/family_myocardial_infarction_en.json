@@ -28,7 +28,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -147,7 +152,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -201,35 +211,35 @@
         },
         {
           "rank": 7,
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.7983,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.7976,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 9,
+          "note_id": "10122772-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.793,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral do paciente, sem familiar"
+        },
+        {
+          "rank": 10,
           "note_id": "10072890-DS-17",
           "section": "Discharge Diagnosis",
           "score": 0.7924,
           "verdict": "not_relevant",
           "reason": "infarto prévio do próprio paciente, nenhum familiar"
-        },
-        {
-          "rank": 8,
-          "note_id": "10190973-DS-4",
-          "section": "Past Medical History",
-          "score": 0.7918,
-          "verdict": "not_relevant",
-          "reason": "infartos do próprio paciente, nenhum familiar"
-        },
-        {
-          "rank": 9,
-          "note_id": "10219508-DS-20",
-          "section": "Past Medical History",
-          "score": 0.7901,
-          "verdict": "not_relevant",
-          "reason": "\"+ Family Hx\" como fator de risco, sem familiar nem infarto dito"
-        },
-        {
-          "rank": 10,
-          "note_id": "10031850-DS-14",
-          "section": "Social History",
-          "score": 0.79,
-          "verdict": "not_relevant",
-          "reason": "nega história familiar de convulsão e AVC; nada de infarto"
         }
       ],
       "collapsed": [
@@ -266,7 +276,12 @@
         "num_candidates": null,
         "k_values": [
           10
-        ]
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
       },
       "family_history": false,
       "neighbors": [
@@ -320,35 +335,35 @@
         },
         {
           "rank": 7,
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.7983,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.7976,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 9,
+          "note_id": "10122772-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.793,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral do paciente, sem familiar"
+        },
+        {
+          "rank": 10,
           "note_id": "10072890-DS-17",
           "section": "Discharge Diagnosis",
           "score": 0.7924,
           "verdict": "not_relevant",
           "reason": "infarto prévio do próprio paciente, nenhum familiar"
-        },
-        {
-          "rank": 8,
-          "note_id": "10190973-DS-4",
-          "section": "Past Medical History",
-          "score": 0.7918,
-          "verdict": "not_relevant",
-          "reason": "infartos do próprio paciente, nenhum familiar"
-        },
-        {
-          "rank": 9,
-          "note_id": "10219508-DS-20",
-          "section": "Past Medical History",
-          "score": 0.7901,
-          "verdict": "not_relevant",
-          "reason": "\"+ Family Hx\" como fator de risco, sem familiar nem infarto dito"
-        },
-        {
-          "rank": 10,
-          "note_id": "10031850-DS-15",
-          "section": "Social History",
-          "score": 0.79,
-          "verdict": "not_relevant",
-          "reason": "nega história familiar de convulsão e AVC; nada de infarto"
         }
       ],
       "collapsed": [
@@ -364,5 +379,10 @@
         }
       ]
     }
-  ]
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "family history of myocardial infarction",
+    "source": "off"
+  }
 }

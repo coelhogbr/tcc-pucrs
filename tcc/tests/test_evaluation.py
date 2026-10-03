@@ -12,6 +12,9 @@ from tcc_rag.cuts import FULL, Cut
 from tcc_rag.evaluation import check_reproduction, precision_at_k, result_config, section_fraction
 
 
+SEARCHABLE = {"sections": 10, "notes": 2}
+
+
 class ResultConfigTest(unittest.TestCase):
     def test_records_arm_revision_gold_cut_and_search_parameters(self):
         cut = Cut(name="first-2", note_ids=("a", "b"), source="discharge.csv.gz, 2 primeiras")
@@ -23,6 +26,8 @@ class ResultConfigTest(unittest.TestCase):
             pool=50,
             num_candidates=200,
             k_values=[1, 3, 5, 10],
+            query_rewrite="off",
+            searchable=SEARCHABLE,
         )
 
         self.assertEqual(config["arm"], "MiniLM@256")
@@ -40,7 +45,8 @@ class ResultConfigTest(unittest.TestCase):
 
     def test_exact_search_is_recorded_without_a_candidate_pool(self):
         config = result_config(
-            arm=MINILM_256, gold="g.json", cut=FULL, pool=50, num_candidates=200, k_values=[1], exact=True
+            arm=MINILM_256, gold="g.json", cut=FULL, pool=50, num_candidates=200, k_values=[1], exact=True,
+            query_rewrite="off", searchable=SEARCHABLE,
         )
 
         self.assertIs(config["exact"], True)
@@ -48,10 +54,29 @@ class ResultConfigTest(unittest.TestCase):
 
     def test_full_corpus_is_recorded_as_a_cut_too(self):
         config = result_config(
-            arm=MINILM_256, gold="g.json", cut=FULL, pool=50, num_candidates=200, k_values=[1]
+            arm=MINILM_256, gold="g.json", cut=FULL, pool=50, num_candidates=200, k_values=[1],
+            query_rewrite="off", searchable=SEARCHABLE,
         )
 
         self.assertEqual(config["cut"]["name"], FULL.name)
+
+
+    def test_records_the_query_rewrite_state_and_what_the_search_could_see(self):
+        searchable = {"sections": 89426, "notes": 7989}
+
+        config = result_config(
+            arm=MINILM_256,
+            gold="g.json",
+            cut=FULL,
+            pool=50,
+            num_candidates=200,
+            k_values=[1],
+            query_rewrite="on",
+            searchable=searchable,
+        )
+
+        self.assertEqual(config["query_rewrite"], "on")
+        self.assertEqual(config["searchable"], {"sections": 89426, "notes": 7989})
 
 
 class CheckReproductionTest(unittest.TestCase):

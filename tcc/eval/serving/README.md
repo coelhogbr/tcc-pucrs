@@ -67,6 +67,9 @@ medição que falta é a da máquina só com a pilha do TCC de pé.
 Voltar ao MiniLM é só configuração: `EMBEDDING_ARM=MiniLM@256` no `.env`, ou
 `./run.sh -- --arm MiniLM@256`.
 
+Revista em 2026-10-03 pela ADR-0006: com a reescrita da consulta de busca, o braço padrão
+voltou ao MiniLM@256. A medição acima continua valendo para quem sobe o bge-m3@8192.
+
 ## O acervo completo
 
 Linear no número de notas, supondo que as 331 794 notas do discharge do MIMIC-IV têm a

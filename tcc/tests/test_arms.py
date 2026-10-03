@@ -123,16 +123,16 @@ class LookupTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             get_arm("legacy")
 
-    def test_resolve_arm_defaults_to_bge_m3_at_its_native_window(self):
-        # O braço padrão da interface desde o ticket 09, medido no notebook.
-        self.assertEqual(resolve_arm(None, environ={}).name, "bge-m3@8192")
+    def test_resolve_arm_defaults_to_minilm(self):
+        # Com a reescrita da consulta de busca, o embedder recebe inglês (ADR-0006).
+        self.assertEqual(resolve_arm(None, environ={}).name, "MiniLM@256")
 
     def test_an_empty_configuration_falls_back_to_the_default(self):
-        self.assertEqual(resolve_arm(None, environ={"EMBEDDING_ARM": ""}).name, "bge-m3@8192")
+        self.assertEqual(resolve_arm(None, environ={"EMBEDDING_ARM": ""}).name, "MiniLM@256")
 
-    def test_going_back_to_minilm_is_only_configuration(self):
-        got = resolve_arm(None, environ={"EMBEDDING_ARM": "MiniLM@256"})
-        self.assertEqual(got.name, "MiniLM@256")
+    def test_going_back_to_bge_m3_is_only_configuration(self):
+        got = resolve_arm(None, environ={"EMBEDDING_ARM": "bge-m3@8192"})
+        self.assertEqual(got.name, "bge-m3@8192")
 
     def test_resolve_arm_reads_the_configured_arm(self):
         self.assertEqual(

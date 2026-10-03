@@ -20,6 +20,10 @@ de discharge (as que `ingest_discharge.py --limit N` ingeriu), como filtro de
 `--exact` troca o ANN (pool de `--num-candidates`) pela busca exata, que nao
 depende do grafo HNSW do indice.
 
+`--query-rewrite on|off` (ou `QUERY_REWRITE`, ligada por padrao; ADR-0005): ligada,
+cada consulta do gold set vai ao embedder como a consulta de busca reescrita pelo
+LLM, como na API. O estado e as consultas de busca vao ao arquivo.
+
 `--expect-mrr` compara o MRR com um valor publicado e diz se reproduziu.
 """
 
@@ -28,6 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -46,7 +51,15 @@ from tcc_rag.evaluation import (  # noqa: E402
     evaluate_query,
     result_config,
 )
-from tcc_rag.retrieval import retrieve  # noqa: E402
+from tcc_rag.retrieval import count_searchable, retrieve  # noqa: E402
+from tcc_rag.search_query import (  # noqa: E402
+    FALLBACK,
+    REWRITE,
+    SearchQuery,
+    add_query_rewrite_argument,
+    build_search_query,
+    resolve_query_rewrite,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,6 +98,14 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="MRR publicado a reproduzir (tres casas); o resultado diz se bateu e por quanto diverge.",
     )
+    add_query_rewrite_argument(p)
+    p.add_argument(
+        "--search-queries",
+        default=None,
+        metavar="ARQUIVO",
+        help="Com a reescrita ligada, reaproveita as consultas de busca deste arquivo e grava nele as "
+        "novas: a mesma frase vale em todas as células, e a diferença entre braços não mede o LLM.",
+    )
     p.add_argument("--out", default=None, help="Salva resultados detalhados em JSON.")
     return p.parse_args()
 
@@ -93,6 +114,20 @@ def main() -> int:
     args = parse_args()
     load_dotenv()
     arm = resolve_arm(args.arm)
+    try:
+        query_rewrite = resolve_query_rewrite(args.query_rewrite)
+    except ValueError as exc:
+        print(f"[X] {exc}", file=sys.stderr)
+        return 2
+    llm = None
+    if query_rewrite == "on":
+        from tcc_rag.llm import ProviderConfigError, load_llm
+
+        try:
+            llm = load_llm()
+        except ProviderConfigError as exc:
+            print(f"[X] {exc}", file=sys.stderr)
+            return 2
 
     gold = json.loads(Path(args.gold).read_text(encoding="utf-8"))
     queries = gold["queries"]
@@ -113,16 +148,7 @@ def main() -> int:
         notes_dir = Path(os.environ.get("MIMIC_NOTES_DIR", "./dataset/mimic-iv-note/2.2/note"))
         cut = first_notes_cut(notes_dir / "discharge.csv.gz", args.first_notes)
 
-    # O que a busca de fato enxerga: secoes com vetor no campo do braco, dentro
-    # do recorte. Um campo vazio ou um recorte que nao casa com o acervo
-    # aparecem aqui, e nao como MRR baixo.
-    searchable_match: dict = {arm.field: {"$exists": True}}
-    if cut.note_ids is not None:
-        searchable_match["note_id"] = {"$in": list(cut.note_ids)}
-    searchable = {
-        "sections": coll.count_documents(searchable_match),
-        "notes": len(coll.distinct("note_id", searchable_match)),
-    }
+    searchable = count_searchable(coll, arm, cut.note_ids)
 
     print(f"[*] Braco: {arm.name}  ({arm.model}@{arm.window}, campo {arm.field})")
     embedder = load_embedder(arm)
@@ -135,14 +161,38 @@ def main() -> int:
         print(f"[X] Nenhuma secao com vetor em {arm.field!r} no recorte.", file=sys.stderr)
         return 1
     search = "exata" if args.exact else f"ANN num_candidates={args.num_candidates}"
-    print(f"[*] pool={args.pool}  K={k_values}  busca={search}  index={arm.index}  device={embedder.device}\n")
+    print(f"[*] pool={args.pool}  K={k_values}  busca={search}  index={arm.index}  device={embedder.device}")
+    print(f"[*] Reescrita da consulta de busca: {query_rewrite}\n")
+
+    # A consulta de busca sai antes do cronômetro: o tempo medido é o da busca,
+    # e a latência da reescrita vai à procedência à parte.
+    # O recuo não vai ao arquivo: a próxima execução tenta reescrever de novo.
+    cache_path = Path(args.search_queries) if args.search_queries and query_rewrite == "on" else None
+    cache: dict[str, str] = (
+        json.loads(cache_path.read_text(encoding="utf-8")) if cache_path and cache_path.exists() else {}
+    )
+    search_queries = {}
+    rewrite_ms: list[float] = []
+    for q in queries:
+        if q["query"] in cache:
+            search_queries[q["id"]] = SearchQuery(cache[q["query"]], REWRITE)
+            continue
+        t_rewrite = time.perf_counter()
+        search_queries[q["id"]] = build_search_query(q["query"], llm, enabled=query_rewrite == "on")
+        rewrite_ms.append((time.perf_counter() - t_rewrite) * 1000)
+        if search_queries[q["id"]].source == REWRITE:
+            cache[q["query"]] = search_queries[q["id"]].text
+    if cache_path:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[*] Consultas de busca em {cache_path} ({len(rewrite_ms)} reescritas agora)")
 
     results = []
     t0 = time.perf_counter()
     for q in queries:
         chunks = retrieve(
             coll=coll,
-            query=q["query"],
+            query=search_queries[q["id"]].text,
             embedder=embedder,
             arm=arm,
             k=args.pool,
@@ -202,8 +252,9 @@ def main() -> int:
                 num_candidates=args.num_candidates,
                 k_values=k_values,
                 exact=args.exact,
+                query_rewrite=query_rewrite,
+                searchable=searchable,
             ),
-            "searchable": searchable,
             "reproduction": reproduction,
             "aggregate": {
                 "n_queries": report.n_queries,
@@ -215,6 +266,8 @@ def main() -> int:
                 {
                     "id": r.id,
                     "query": r.query,
+                    "search_query": search_queries[r.id].text,
+                    "search_query_source": search_queries[r.id].source,
                     "relevant": r.relevant,
                     "first_relevant_rank": r.first_relevant_rank,
                     "reciprocal_rank": round(r.reciprocal_rank, 4),
@@ -224,6 +277,16 @@ def main() -> int:
                 for r in report.per_query
             ],
         }
+        if llm is not None:
+            out["config"]["rewrite"] = {
+                "provider": llm.name,
+                "model": llm.model,
+                "search_queries": args.search_queries,
+                "rewritten_now": len(rewrite_ms),
+                "median_ms": round(statistics.median(rewrite_ms)) if rewrite_ms else None,
+                "max_ms": round(max(rewrite_ms)) if rewrite_ms else None,
+                "fallbacks": sum(sq.source == FALLBACK for sq in search_queries.values()),
+            }
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(out, indent=2, ensure_ascii=False))
         print(f"[OK] Resultados salvos em {args.out}")
