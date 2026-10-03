@@ -2,6 +2,7 @@
 
 Uso:
     python scripts/import_batch.py vetores/MiniLM@256 --arm MiniLM@256
+    python scripts/import_batch.py delta-vetores/MiniLM@256 --arm MiniLM@256 --delta
 
 Le `vectors.npy`, `ids.json` e `manifest.json` do diretorio e grava cada vetor
 como vetor binario do Atlas (float32) no campo do braco. Antes de escrever
@@ -9,7 +10,12 @@ qualquer coisa, confere braco, dimensao, contagem e a impressao digital contra
 uma exportacao fresca do acervo; qualquer divergencia aborta sem escrita.
 Nunca toca o campo de outro braco, e repetir e seguro.
 
-Depois: `python scripts/create_vector_index.py --arm MiniLM@256 --wait`.
+Com `--delta`, o lote e o de `export_batch.py --delta`: o delta somado as secoes
+que ja tem vetor tem de bater, em contagem e impressao digital, com o acervo
+inteiro, e nenhuma secao que ja tem vetor do braco e escrita.
+
+Depois: `python scripts/create_vector_index.py --arm MiniLM@256 --wait`, que
+espera o indice existente ficar queryable (ou o cria).
 """
 
 from __future__ import annotations
@@ -31,7 +37,9 @@ from tcc_rag.arms import ARM_NAMES, get_arm  # noqa: E402
 from tcc_rag.batch import (  # noqa: E402
     BatchRefused,
     find_embeddable,
+    find_embeddable_marking_vector,
     fingerprint_of_export,
+    plan_delta_import,
     plan_import,
 )
 
@@ -47,6 +55,7 @@ def parse_args() -> argparse.Namespace:
         choices=ARM_NAMES,
         help="Braco em cujo campo os vetores serao gravados.",
     )
+    p.add_argument("--delta", action="store_true", help="O lote e um delta (export_batch.py --delta).")
     return p.parse_args()
 
 
@@ -65,11 +74,17 @@ def main() -> int:
 
     print(f"[*] Braco : {arm.name} (campo {arm.field}, dim {arm.dim})")
     print(f"[*] Lote  : {len(ids)} identificadores, manifesto de {manifest.get('arm')!r}")
-    print("[*] Conferindo a impressao digital contra uma exportacao fresca do acervo...")
-    current = fingerprint_of_export(find_embeddable(coll))
-
     try:
-        writes = plan_import(arm, manifest, ids, vectors, current)
+        if args.delta:
+            print("[*] Conferindo o delta contra as secoes embedaveis do acervo, com e sem vetor...")
+            docs = list(find_embeddable_marking_vector(coll, arm))
+            with_vector = sum(d["has_vector"] for d in docs)
+            print(f"[*] Acervo: {len(docs)} secoes embedaveis, {with_vector} ja com vetor de {arm.name}.")
+            writes = plan_delta_import(arm, manifest, ids, vectors, docs)
+        else:
+            print("[*] Conferindo a impressao digital contra uma exportacao fresca do acervo...")
+            current = fingerprint_of_export(find_embeddable(coll))
+            writes = plan_import(arm, manifest, ids, vectors, current)
     except BatchRefused as exc:
         print(f"[X] Lote recusado, nada foi escrito: {exc}")
         return 1

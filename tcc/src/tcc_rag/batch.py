@@ -38,15 +38,36 @@ BLOCKLIST_SECTIONS: tuple[str, ...] = (
     "Discharge Disposition",
 )
 
-# Comprimento mínimo (em caracteres) para uma seção ser embedada.
+# Comprimento mínimo (em caracteres) para uma seção ser embedada. Discharge
+# Diagnosis e Chief Complaint curtos são os mais limpos da nota ("Pneumonia",
+# "Acute appendicitis"): com o mínimo geral, 41% dos DX e 92% dos CC ficavam
+# sem vetor (`.scratch/nota-do-caso/issues/03`).
 MIN_CHARS = 50
+MIN_CHARS_BY_SECTION: dict[str, int] = {
+    "Discharge Diagnosis": 3,
+    "Chief Complaint": 3,
+}
+
+
+def min_chars(section: str) -> int:
+    """O comprimento mínimo para uma seção com esse nome ser embedada."""
+    return MIN_CHARS_BY_SECTION.get(section, MIN_CHARS)
+
+
+def _embeddable_query() -> dict:
+    short = list(MIN_CHARS_BY_SECTION)
+    return {
+        "section": {"$nin": list(BLOCKLIST_SECTIONS)},
+        "$or": [
+            *({"section": name, "char_count": {"$gte": n}} for name, n in MIN_CHARS_BY_SECTION.items()),
+            {"section": {"$nin": short}, "char_count": {"$gte": MIN_CHARS}},
+        ],
+    }
+
 
 # O que a exportação lê do Mongo: o filtro das seções embedáveis, os campos
 # necessários e a ordem (a do índice único de ingestão, então não custa nada).
-EMBEDDABLE_QUERY: dict = {
-    "section": {"$nin": list(BLOCKLIST_SECTIONS)},
-    "char_count": {"$gte": MIN_CHARS},
-}
+EMBEDDABLE_QUERY: dict = _embeddable_query()
 EXPORT_PROJECTION: dict = {
     "_id": 1, "note_id": 1, "section_order": 1, "section": 1, "text": 1, "char_count": 1,
 }
@@ -79,9 +100,21 @@ def find_embeddable(coll):
     return coll.find(EMBEDDABLE_QUERY, projection=EXPORT_PROJECTION).sort(EXPORT_SORT)
 
 
+def find_embeddable_marking_vector(coll, arm: Arm):
+    """As seções embedáveis, na ordem da exportação, cada uma com `has_vector`:
+    se já tem o vetor do braço. A marca vem de uma expressão na projeção, então
+    o vetor em si nunca sai do Mongo. A exportação delta e a conferência da
+    importação delta leem por aqui."""
+    projection = {
+        **EXPORT_PROJECTION,
+        "has_vector": {"$ne": [{"$type": f"${arm.field}"}, "missing"]},
+    }
+    return coll.find(EMBEDDABLE_QUERY, projection=projection).sort(EXPORT_SORT)
+
+
 def is_embeddable(doc: Mapping) -> bool:
     """O mesmo critério de `EMBEDDABLE_QUERY`, para documentos já lidos."""
-    return doc["section"] not in BLOCKLIST_SECTIONS and doc["char_count"] >= MIN_CHARS
+    return doc["section"] not in BLOCKLIST_SECTIONS and doc["char_count"] >= min_chars(doc["section"])
 
 
 def export_batch(docs: Iterable[Mapping], sink: BinaryIO) -> ExportSummary:
@@ -108,6 +141,13 @@ def export_batch(docs: Iterable[Mapping], sink: BinaryIO) -> ExportSummary:
     return ExportSummary(sections=len(rows), size_bytes=size, fingerprint=f"sha256:{digest.hexdigest()}")
 
 
+def export_delta(docs: Iterable[Mapping], sink: BinaryIO) -> ExportSummary:
+    """A exportação só das seções embedáveis que ainda não têm o vetor do braço
+    (`has_vector` falso, ver `find_embeddable_marking_vector`), no mesmo
+    formato de `export_batch`."""
+    return export_batch((d for d in docs if not d["has_vector"]), sink)
+
+
 def fingerprint_of_export(docs: Iterable[Mapping]) -> str:
     """A impressão digital que uma exportação destes documentos teria."""
     return export_batch(docs, _HashSink()).fingerprint
@@ -126,6 +166,17 @@ def plan_import(
     produz escrita nenhuma. As escritas são chaveadas pelo `_id` e só tocam
     `arm.field`, então repetir a importação deixa o banco igual.
     """
+    _check_arm(arm, manifest, ids, vectors)
+    if manifest.get("input_fingerprint") != current_fingerprint:
+        raise BatchRefused(
+            "A impressão digital do lote não bate com uma exportação fresca do acervo: "
+            f"lote {manifest.get('input_fingerprint')}, acervo {current_fingerprint}."
+        )
+    return _writes(arm, ids, vectors)
+
+
+def _check_arm(arm: Arm, manifest: Mapping, ids: Sequence[str], vectors: np.ndarray) -> None:
+    """Braço, dimensão e contagem: a conferência que não depende do acervo."""
     if manifest.get("arm") != arm.name:
         raise BatchRefused(f"O manifesto é do braço {manifest.get('arm')!r}, não de {arm.name!r}.")
     if manifest.get("dim") != arm.dim or vectors.ndim != 2 or vectors.shape[1] != arm.dim:
@@ -135,15 +186,54 @@ def plan_import(
         )
     if len(vectors) != len(ids):
         raise BatchRefused(f"{len(vectors)} vetores para {len(ids)} identificadores.")
-    if manifest.get("input_fingerprint") != current_fingerprint:
+
+
+def plan_delta_import(
+    arm: Arm,
+    manifest: Mapping,
+    ids: Sequence[str],
+    vectors: np.ndarray,
+    docs: Iterable[Mapping],
+) -> Iterator[tuple[dict, dict]]:
+    """Confere um lote delta contra as seções embedáveis do acervo, marcadas
+    com `has_vector` (`find_embeddable_marking_vector`), e devolve as escritas
+    `$set` do campo do braço.
+
+    Cada escrita só casa com a seção se ela ainda não tiver o vetor do braço:
+    um vetor existente nunca é alterado.
+
+    O delta somado às seções que já têm vetor tem de reproduzir a exportação
+    fresca do acervo inteiro: os identificadores do lote são exatamente os das
+    embedáveis sem vetor, na ordem da exportação, e a impressão digital bate
+    com a exportação delta de agora. Uma seção que ganhou vetor, perdeu,
+    entrou ou mudou de texto desde a exportação recusa o lote.
+    """
+    _check_arm(arm, manifest, ids, vectors)
+    embeddable = [d for d in docs if is_embeddable(d)]
+    missing = sorted((d for d in embeddable if not d["has_vector"]), key=lambda d: (d["note_id"], d["section_order"]))
+    with_vector = len(embeddable) - len(missing)
+    if list(ids) != [str(d["_id"]) for d in missing]:
+        overlap = len(set(ids) & {str(d["_id"]) for d in embeddable if d["has_vector"]})
         raise BatchRefused(
-            "A impressão digital do lote não bate com uma exportação fresca do acervo: "
-            f"lote {manifest.get('input_fingerprint')}, acervo {current_fingerprint}."
+            f"O delta não fecha com o acervo: {len(ids)} no lote + {with_vector} com vetor, "
+            f"mas o acervo tem {len(embeddable)} seções embedáveis ({len(missing)} sem vetor; "
+            f"{overlap} do lote já têm vetor de {arm.name!r})."
         )
-    return _writes(arm, ids, vectors)
+    current = fingerprint_of_export(missing)
+    if manifest.get("input_fingerprint") != current:
+        raise BatchRefused(
+            "A impressão digital do delta não bate com a exportação delta fresca do acervo: "
+            f"lote {manifest.get('input_fingerprint')}, acervo {current}."
+        )
+    return _writes(arm, ids, vectors, only_missing=True)
 
 
-def _writes(arm: Arm, ids: Sequence[str], vectors: np.ndarray) -> Iterator[tuple[dict, dict]]:
+def _writes(
+    arm: Arm, ids: Sequence[str], vectors: np.ndarray, only_missing: bool = False
+) -> Iterator[tuple[dict, dict]]:
     for _id, vec in zip(ids, vectors):
         value = Binary.from_vector(np.asarray(vec, dtype=np.float32).tolist(), BinaryVectorDtype.FLOAT32)
-        yield {"_id": ObjectId(_id)}, {"$set": {arm.field: value}}
+        filt: dict = {"_id": ObjectId(_id)}
+        if only_missing:
+            filt[arm.field] = {"$exists": False}
+        yield filt, {"$set": {arm.field: value}}

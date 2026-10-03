@@ -3,6 +3,9 @@
 Uso:
     python scripts/create_vector_index.py [--arm NOME] [--drop] [--wait]
 
+Com `--wait` e o indice ja existente (sem `--drop`), so espera ele ficar
+queryable: e o passo depois de uma importacao.
+
 Campo, nome do indice e dimensao vem do registro de bracos (`tcc_rag.arms`);
 sem `--arm`, vale `EMBEDDING_ARM` ou o braco padrao (bge-m3@8192).
 
@@ -66,6 +69,11 @@ def main() -> int:
                 if arm.index not in still:
                     break
                 time.sleep(1)
+        elif args.wait:
+            # Depois de uma importacao, o indice existente absorve os vetores
+            # novos sozinho; basta esperar ele voltar a responder.
+            print(f"[*] Indice {arm.index} ja existe; aguardando queryable...")
+            return wait_queryable(coll, arm.index)
         else:
             print(f"[!] Indice {arm.index} ja existe. Use --drop pra recriar.")
             return 0
@@ -82,16 +90,20 @@ def main() -> int:
 
     if args.wait:
         print("[*] Aguardando READY...")
-        for i in range(120):
-            idx = next((x for x in coll.list_search_indexes() if x["name"] == arm.index), None)
-            if idx and idx.get("queryable"):
-                print(f"[OK] {arm.index} esta READY apos {i*2}s.")
-                return 0
-            time.sleep(2)
-        print("[!] Timeout esperando READY. Cheque depois com list_search_indexes().")
-        return 1
+        return wait_queryable(coll, arm.index)
 
     return 0
+
+
+def wait_queryable(coll, index: str) -> int:
+    for i in range(120):
+        idx = next((x for x in coll.list_search_indexes() if x["name"] == index), None)
+        if idx and idx.get("queryable") and idx.get("status", "READY") == "READY":
+            print(f"[OK] {index} esta READY apos {i*2}s.")
+            return 0
+        time.sleep(2)
+    print("[!] Timeout esperando READY. Cheque depois com list_search_indexes().")
+    return 1
 
 
 if __name__ == "__main__":

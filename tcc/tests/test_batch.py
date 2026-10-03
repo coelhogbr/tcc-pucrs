@@ -26,10 +26,12 @@ from tcc_rag.arms import MINILM_256, REGISTRY, get_arm
 from tcc_rag.batch import (
     BLOCKLIST_SECTIONS,
     EMBEDDABLE_QUERY,
-    MIN_CHARS,
     BatchRefused,
     export_batch,
+    export_delta,
     fingerprint_of_export,
+    is_embeddable,
+    plan_delta_import,
     plan_import,
 )
 
@@ -119,10 +121,49 @@ def make_corpus() -> list[dict]:
         section("10-DS-1", 2, "Discharge Diagnosis", long_text("a2")),
         section("10-DS-1", 0, "Header", long_text("a0 header")),  # blocklist
         section("10-DS-1", 1, "History of Present Illness", long_text("a1")),
-        section("10-DS-2", 0, "Chief Complaint", "short"),  # curta demais
+        section("10-DS-2", 0, "Social History", "short"),  # curta demais
         section("10-DS-2", 2, "Followup Instructions", long_text("b2")),  # blocklist
         section("10-DS-2", 3, "Discharge Medications", long_text("b3 ção")),
     ]
+
+
+def boundary_corpus() -> list[dict]:
+    """Seções no limite de comprimento de cada regra."""
+    return [
+        section("30-DS-1", 0, "Discharge Diagnosis", "Pneumonia"),
+        section("30-DS-1", 1, "Chief Complaint", "SOB"),
+        section("30-DS-2", 0, "Chief Complaint", "ab"),
+        section("30-DS-2", 1, "Discharge Diagnosis", ""),
+        section("30-DS-2", 2, "Social History", "x" * 49),
+        section("30-DS-3", 0, "Social History", "x" * 50),
+        section("30-DS-3", 1, "Header", "Name: ___ Unit No: ___ Admission Date: ___ Discharge"),
+    ]
+
+
+def mongo_matches(query: dict, doc: dict) -> bool:
+    """Avalia em Python os operadores que a consulta de embedáveis usa, como o
+    Mongo avaliaria — para conferir que ela e `is_embeddable` não divergem."""
+    for key, cond in query.items():
+        if key == "$or":
+            if not any(mongo_matches(q, doc) for q in cond):
+                return False
+        elif key == "$and":
+            if not all(mongo_matches(q, doc) for q in cond):
+                return False
+        elif isinstance(cond, dict):
+            value = doc.get(key)
+            for op, arg in cond.items():
+                ok = {
+                    "$in": lambda: value in arg,
+                    "$nin": lambda: value not in arg,
+                    "$gte": lambda: value is not None and value >= arg,
+                    "$exists": lambda: (key in doc) == arg,
+                }[op]()
+                if not ok:
+                    return False
+        elif doc.get(key) != cond:
+            return False
+    return True
 
 
 def export_bytes(docs) -> tuple[bytes, object]:
@@ -191,14 +232,18 @@ class ExportTest(unittest.TestCase):
         self.assertFalse(any(t.startswith(("a0", "b2")) for t in texts))
         self.assertNotIn("short", texts)
         self.assertIn("Header", BLOCKLIST_SECTIONS)
-        self.assertEqual(MIN_CHARS, 50)
+
+    def test_short_diagnoses_and_chief_complaints_are_embeddable(self):
+        # "Pneumonia" no Discharge Diagnosis é a seção mais limpa da nota; as
+        # demais seções curtas seguem de fora.
+        exported = {json.loads(line)["text"] for line in export_bytes(boundary_corpus())[0].decode().splitlines()}
+        self.assertEqual(exported, {"Pneumonia", "SOB", "x" * 50})
 
     def test_the_mongo_query_applies_the_same_rule(self):
         # find_embeddable filtra no Mongo; export_batch filtra em Python.
-        self.assertEqual(
-            EMBEDDABLE_QUERY,
-            {"section": {"$nin": list(BLOCKLIST_SECTIONS)}, "char_count": {"$gte": MIN_CHARS}},
-        )
+        for doc in boundary_corpus() + make_corpus():
+            with self.subTest(section=doc["section"], chars=doc["char_count"]):
+                self.assertEqual(mongo_matches(EMBEDDABLE_QUERY, doc), is_embeddable(doc))
 
     def test_orders_by_note_then_by_section_order(self):
         data, _ = export_bytes(make_corpus())
@@ -232,6 +277,35 @@ class ExportTest(unittest.TestCase):
         before = fingerprint_of_export(docs)
         docs[0]["text"] += " edited"
         self.assertNotEqual(fingerprint_of_export(docs), before)
+
+
+def delta_corpus() -> list[dict]:
+    """O acervo depois do novo limite: as seções longas já têm vetor do braço,
+    os diagnósticos e queixas curtos que passaram a entrar ainda não."""
+    docs = make_corpus() + boundary_corpus()
+    for d in docs:
+        d["has_vector"] = is_embeddable(d) and d["char_count"] >= 50
+    return docs
+
+
+def texts_of(data: bytes) -> list[str]:
+    return [json.loads(line)["text"] for line in data.decode().splitlines()]
+
+
+class DeltaExportTest(unittest.TestCase):
+    def test_exports_only_the_embeddable_sections_without_a_vector(self):
+        buf = io.BytesIO()
+        summary = export_delta(delta_corpus(), buf)
+        self.assertEqual(texts_of(buf.getvalue()), ["Pneumonia", "SOB"])
+        self.assertEqual(summary.sections, 2)
+
+    def test_a_corpus_with_every_vector_exports_nothing(self):
+        docs = delta_corpus()
+        for d in docs:
+            d["has_vector"] = True
+        buf = io.BytesIO()
+        self.assertEqual(export_delta(docs, buf).sections, 0)
+        self.assertEqual(buf.getvalue(), b"")
 
 
 class EncoderTest(unittest.TestCase):
@@ -632,6 +706,92 @@ class ImportTest(unittest.TestCase):
         docs = make_corpus()
         docs[0]["text"] += " edited"
         self.assertRefused(current_fingerprint=fingerprint_of_export(docs))
+
+
+class DeltaCycle:
+    """O ciclo delta em disco temporário: exporta as seções sem vetor, codifica
+    com o modelo falso e lê de volta o que o notebook importaria."""
+
+    def __init__(self, tmp: Path, docs: list[dict], arm_name: str = "MiniLM@256"):
+        self.docs = docs
+        self.input = tmp / "delta.jsonl"
+        with self.input.open("wb") as fh:
+            self.summary = export_delta(docs, fh)
+        spec = encoder.ARMS[arm_name]
+        out = encoder.encode_arm(spec, self.input, tmp / "out", FakeModel(spec.dim), device="cpu", device_name="cpu")
+        self.manifest = json.loads((out / "manifest.json").read_text())
+        self.ids = json.loads((out / "ids.json").read_text())
+        self.vectors = np.load(out / "vectors.npy")
+
+    def plan(self, arm=MINILM_256, **overrides):
+        args = dict(manifest=self.manifest, ids=self.ids, vectors=self.vectors, docs=self.docs)
+        args.update(overrides)
+        return plan_delta_import(arm, **args)
+
+    def writes(self, arm=MINILM_256, **overrides):
+        return list(self.plan(arm, **overrides))
+
+
+class DeltaImportTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.cycle = DeltaCycle(Path(self._tmp.name), delta_corpus())
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_writes_the_vector_of_each_short_section_and_only_of_those(self):
+        writes = self.cycle.writes()
+        by_id = {d["_id"]: d["text"] for d in self.cycle.docs}
+        self.assertEqual(sorted(by_id[f["_id"]] for f, _ in writes), ["Pneumonia", "SOB"])
+        for filt, update in writes:
+            vec = np.array(update["$set"][MINILM_256.field].as_vector().data, dtype=np.float32)
+            np.testing.assert_allclose(vec, expected_vector(by_id[filt["_id"]], 384), rtol=1e-6)
+
+    def test_a_write_never_replaces_a_vector_already_there(self):
+        # Mesmo que a seção ganhe vetor entre a conferência e a escrita.
+        for filt, update in self.cycle.writes():
+            self.assertEqual(filt[MINILM_256.field], {"$exists": False})
+            self.assertEqual(set(update["$set"]), {MINILM_256.field})
+
+    def assertRefused(self, **overrides):
+        with self.assertRaises(BatchRefused):
+            self.cycle.plan(**overrides)
+
+    def test_refuses_a_manifest_that_names_another_arm(self):
+        self.assertRefused(arm=get_arm("bge-m3@256"))
+        self.assertRefused(manifest={**self.cycle.manifest, "arm": "bge-m3@8192"})
+
+    def test_refuses_a_dimension_that_does_not_match_the_arm(self):
+        self.assertRefused(vectors=self.cycle.vectors[:, :100])
+        self.assertRefused(manifest={**self.cycle.manifest, "dim": 1024})
+
+    def test_refuses_a_count_mismatch_between_vectors_and_ids(self):
+        self.assertRefused(vectors=self.cycle.vectors[:1])
+
+    def corpus_with(self, change) -> list[dict]:
+        docs = [dict(d) for d in self.cycle.docs]
+        change(docs)
+        return docs
+
+    def test_refuses_when_a_section_of_the_delta_changed_text(self):
+        def edit(docs):
+            pneumonia = next(d for d in docs if d["text"] == "Pneumonia")
+            pneumonia["text"] = "Aspiration pneumonia"
+            pneumonia["char_count"] = len(pneumonia["text"])
+
+        self.assertRefused(docs=self.corpus_with(edit))
+
+    def test_refuses_a_delta_with_a_section_that_already_has_a_vector(self):
+        def vectored(docs):
+            next(d for d in docs if d["text"] == "SOB")["has_vector"] = True
+
+        self.assertRefused(docs=self.corpus_with(vectored))
+
+    def test_refuses_when_an_embeddable_section_without_vector_is_left_out(self):
+        self.assertRefused(docs=self.corpus_with(lambda docs: docs.append(
+            {**section("40-DS-1", 0, "Chief Complaint", "Fever"), "has_vector": False}
+        )))
 
 
 if __name__ == "__main__":
