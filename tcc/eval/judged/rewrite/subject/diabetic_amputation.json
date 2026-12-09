@@ -1,0 +1,355 @@
+{
+  "title": "paciente diabético com amputação",
+  "query": "paciente diabético que sofreu amputação",
+  "language": "pt",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente é diabético e sofreu amputação, prévia ou nesta internação; erro quando falta um dos dois fatos sobre o paciente. Um vizinho de Family History fala de familiar e conta como erro, mesmo que a nota traga a amputação do paciente em outra seção.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "query_rewrite": "on",
+  "search_query": {
+    "text": "Diabetic patient with amputation",
+    "source": "rewrite"
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8547,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        },
+        {
+          "rank": 2,
+          "note_id": "10142213-DS-7",
+          "section": "History of Present Illness",
+          "score": 0.8092,
+          "verdict": "relevant",
+          "reason": "diabético com amputações prévias do 1º e 2º dedos, internado para amputação transmetatarsiana"
+        },
+        {
+          "rank": 3,
+          "note_id": "10232836-DS-17",
+          "section": "History of Present Illness",
+          "score": 0.8084,
+          "verdict": "not_relevant",
+          "reason": "diabético com excisão de úlcera do antepé, sem amputação"
+        },
+        {
+          "rank": 4,
+          "note_id": "10136921-DS-12",
+          "section": "History of Present Illness",
+          "score": 0.8066,
+          "verdict": "not_relevant",
+          "reason": "diabético com Charcot e úlcera plantar, operado sem amputação (exostectomia)"
+        },
+        {
+          "rank": 5,
+          "note_id": "10200942-DS-17",
+          "section": "Past Medical History",
+          "score": 0.8041,
+          "verdict": "not_relevant",
+          "reason": "diabético com desbridamento do pé, sem amputação"
+        },
+        {
+          "rank": 6,
+          "note_id": "10070581-DS-18",
+          "section": "Brief Hospital Course",
+          "score": 0.8003,
+          "verdict": "not_relevant",
+          "reason": "pé de Charcot diabético com enxerto de pele, sem amputação"
+        },
+        {
+          "rank": 7,
+          "note_id": "10040025-DS-27",
+          "section": "History of Present Illness",
+          "score": 0.7999,
+          "verdict": "not_relevant",
+          "reason": "úlcera de pé diabético infectada, sem amputação"
+        },
+        {
+          "rank": 8,
+          "note_id": "10123949-DS-15",
+          "section": "Brief Hospital Course",
+          "score": 0.7997,
+          "verdict": "not_relevant",
+          "reason": "bypass e correção de dedo em martelo em diabético, sem amputação"
+        },
+        {
+          "rank": 9,
+          "note_id": "10220991-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.799,
+          "verdict": "not_relevant",
+          "reason": "amputação abaixo do joelho por doença vascular, sem diabetes no texto"
+        },
+        {
+          "rank": 10,
+          "note_id": "10002013-DS-13",
+          "section": "Chief Complaint",
+          "score": 0.7963,
+          "verdict": "not_relevant",
+          "reason": "úlcera de pé diabético, sem amputação"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10235387-DS-13",
+          "section": "Past Medical History",
+          "score": 0.8444,
+          "verdict": "not_relevant",
+          "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8335,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 3,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8318,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        },
+        {
+          "rank": 4,
+          "note_id": "10136921-DS-12",
+          "section": "History of Present Illness",
+          "score": 0.8255,
+          "verdict": "not_relevant",
+          "reason": "diabético com Charcot e úlcera plantar, operado sem amputação (exostectomia)"
+        },
+        {
+          "rank": 5,
+          "note_id": "10142213-DS-7",
+          "section": "History of Present Illness",
+          "score": 0.8252,
+          "verdict": "relevant",
+          "reason": "diabético com amputações prévias do 1º e 2º dedos, internado para amputação transmetatarsiana"
+        },
+        {
+          "rank": 6,
+          "note_id": "10114527-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8241,
+          "verdict": "relevant",
+          "reason": "diabética com amputação abaixo do joelho prévia"
+        },
+        {
+          "rank": 7,
+          "note_id": "10031575-DS-22",
+          "section": "Brief Hospital Course",
+          "score": 0.8235,
+          "verdict": "relevant",
+          "reason": "diabética insulinodependente com amputação de dedo nesta internação"
+        },
+        {
+          "rank": 8,
+          "note_id": "10123949-DS-24",
+          "section": "History of Present Illness",
+          "score": 0.8211,
+          "verdict": "relevant",
+          "reason": "diabético tipo 1 com amputação parcial prévia do pé esquerdo, internado por peritonite fúngica"
+        },
+        {
+          "rank": 9,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 10,
+          "note_id": "10142213-DS-3",
+          "section": "Brief Hospital Course",
+          "score": 0.819,
+          "verdict": "relevant",
+          "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10235387-DS-13",
+          "section": "Past Medical History",
+          "score": 0.8444,
+          "verdict": "not_relevant",
+          "reason": "antecedentes: diabetes em uso de insulina, sem amputação"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8335,
+          "verdict": "not_relevant",
+          "reason": "internação para cirurgia bariátrica"
+        },
+        {
+          "rank": 3,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8318,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        },
+        {
+          "rank": 4,
+          "note_id": "10136921-DS-12",
+          "section": "History of Present Illness",
+          "score": 0.8255,
+          "verdict": "not_relevant",
+          "reason": "diabético com Charcot e úlcera plantar, operado sem amputação (exostectomia)"
+        },
+        {
+          "rank": 5,
+          "note_id": "10142213-DS-7",
+          "section": "History of Present Illness",
+          "score": 0.8252,
+          "verdict": "relevant",
+          "reason": "diabético com amputações prévias do 1º e 2º dedos, internado para amputação transmetatarsiana"
+        },
+        {
+          "rank": 6,
+          "note_id": "10114527-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8241,
+          "verdict": "relevant",
+          "reason": "diabética com amputação abaixo do joelho prévia"
+        },
+        {
+          "rank": 7,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 8,
+          "note_id": "10142213-DS-3",
+          "section": "Brief Hospital Course",
+          "score": 0.8177,
+          "verdict": "relevant",
+          "reason": "diabético com amputação do 2º dedo do pé esquerdo por necrose nesta internação"
+        },
+        {
+          "rank": 9,
+          "note_id": "10218060-DS-20",
+          "section": "Discharge Condition",
+          "score": 0.8174,
+          "verdict": "not_relevant",
+          "reason": "condição de alta em cadeira de rodas, sem diabetes nem amputação"
+        },
+        {
+          "rank": 10,
+          "note_id": "10031575-DS-22",
+          "section": "Brief Hospital Course",
+          "score": 0.8165,
+          "verdict": "relevant",
+          "reason": "diabética insulinodependente com amputação de dedo nesta internação"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}

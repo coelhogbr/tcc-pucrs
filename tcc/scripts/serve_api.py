@@ -5,6 +5,19 @@ que o front espera: `text` (obrigatório), `bullets`, `closing`, `sources`,
 `incomplete` (a geração bateu no teto de tokens e a resposta está pela metade)
 e `neighbors` (todos os candidatos que o `$vectorSearch` devolveu, marcados
 como usados no contexto ou descartados, para o painel de auditoria).
+A busca segue uma política de recuperação (`tcc_rag.policy`), por padrão a
+`subject`: com `--collapse on`, cópias do mesmo texto do mesmo paciente contam
+uma vez e sobem ao painel como descartadas; com `--family-history auto`, a
+pergunta que não fala de família busca sem Family History (`always` e `never`
+forçam). `--collapse off --family-history always` volta ao comportamento de
+antes das regras (`baseline`). O log de cada pergunta mostra a política e se
+Family History entrou na busca.
+Antes de buscar, a pergunta é reescrita pelo LLM como frase clínica curta em
+inglês — a consulta de busca, que vai ao embedder nas duas buscas (ADR-0005).
+A pergunta continua indo ao prompt e à regra de Family History. Se a reescrita
+falhar, a consulta de busca é a pergunta sem o enquadramento. `--query-rewrite
+off` (ou `QUERY_REWRITE=off` no `.env`) desliga; o log mostra a consulta de
+busca, de onde ela veio e quanto a reescrita levou.
 Quando uma etapa falha, o corpo da resposta de erro carrega `stage` — qual
 etapa falhou — e as `sources` que a recuperação já tinha encontrado.
 Carrega embedder + Mongo + LLM uma vez no startup e reusa a cada requisição.
@@ -13,6 +26,10 @@ Cola de HTTP e Mongo apenas: a montagem do payload vive em `tcc_rag.answer`.
 Uso:
     HF_HUB_OFFLINE=1 python scripts/serve_api.py            # porta 8000
     HF_HUB_OFFLINE=1 python scripts/serve_api.py --port 8000 -k 5 --lang pt
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --arm MiniLM@256   # ou EMBEDDING_ARM no .env
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --collapse off --family-history always   # baseline
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --family-history never   # Family History sempre fora
+    HF_HUB_OFFLINE=1 python scripts/serve_api.py --query-rewrite off   # embeda a própria pergunta
 """
 
 from __future__ import annotations
@@ -40,10 +57,21 @@ from tcc_rag.answer import (  # noqa: E402
     failure_answer,
     no_results_answer,
 )
+from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import ProviderConfigError, generate, load_llm  # noqa: E402
+from tcc_rag.policy import (  # noqa: E402
+    add_policy_arguments,
+    policy_from_args,
+    searches_family_history,
+)
 from tcc_rag.prompt import build_messages  # noqa: E402
-from tcc_rag.retrieval import RetrievedChunk, retrieve  # noqa: E402
+from tcc_rag.retrieval import RetrievedChunk, retrieve, search  # noqa: E402
+from tcc_rag.search_query import (  # noqa: E402
+    add_query_rewrite_argument,
+    build_search_query,
+    resolve_query_rewrite,
+)
 from tcc_rag.style import STYLES  # noqa: E402
 
 # Seções narrativas de uma nota, em ordem de leitura (usadas no modo "caso").
@@ -99,19 +127,20 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="Modo caso (narra 1 paciente): 'auto' detecta pela pergunta; 'always'/'off' forçam.",
     )
-    p.add_argument(
-        "--embedding-model",
-        default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
-    )
+    add_policy_arguments(p)
+    add_query_rewrite_argument(p)
+    add_arm_argument(p)
     p.add_argument("--llm-model", default=None, help="Sobrescreve ANTHROPIC_MODEL/GROQ_MODEL.")
     p.add_argument("--num-candidates", type=int, default=200)
-    p.add_argument("--index", default="notes_vector_index")
     return p.parse_args()
 
 
 class RagHandler(BaseHTTPRequestHandler):
     # atributos de classe preenchidos em main()
     args = None
+    arm = None
+    policy = None
+    query_rewrite = None
     coll = None
     embedder = None
     llm = None
@@ -176,27 +205,30 @@ class RagHandler(BaseHTTPRequestHandler):
         return bool(_CASE_RE.search(question))
 
     def _retrieve_case(
-        self, question: str
+        self, question: str, search_query: str
     ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
         """Acha o melhor paciente e devolve as seções narrativas só daquela nota.
 
-        Devolve também os vizinhos — os dez candidatos que a busca vetorial
-        considerou antes da escolha. Eles não vão ao prompt, mas sobem ao painel:
-        sem os descartados a escolha da nota é invisível.
+        Devolve também os vizinhos — os dez vizinhos que a busca vetorial
+        considerou antes da escolha, mais as cópias que o colapso tirou deles.
+        Eles não vão ao prompt, mas sobem ao painel: sem os descartados a
+        escolha da nota é invisível.
         """
         a = self.args
-        top = retrieve(
+        found = search(
             coll=self.coll,
-            query=question,
+            query=search_query,
             embedder=self.embedder,
+            arm=self.arm,
             k=10,
-            embedding_model=a.embedding_model,
+            policy=self.policy,
             num_candidates=a.num_candidates,
-            index_name=a.index,
+            question=question,
         )
-        best = choose_case_note(top)
+        # A nota sai dos mantidos: uma cópia não pode ganhar a escolha pelo mesmo texto.
+        best = choose_case_note(found.kept)
         if best is None:
-            return [], top
+            return [], found.neighbors
         note_id, score = best.note_id, best.score
         docs = list(
             self.coll.find(
@@ -219,33 +251,41 @@ class RagHandler(BaseHTTPRequestHandler):
                     score=score,
                 )
             )
-        return chunks, top
+        return chunks, found.neighbors
 
     def _answer(self, question: str) -> dict:
         a = self.args
         t0 = time.perf_counter()
         mode = "case" if self._want_case(question) else "chunks"
         try:
+            # A falha da reescrita já volta como recuo: daqui só sai a consulta de busca.
+            t_rewrite = time.perf_counter()
+            search_query = build_search_query(
+                question, self.llm, enabled=self.query_rewrite == "on"
+            )
+            rewrite_ms = (time.perf_counter() - t_rewrite) * 1000
             chunks, candidates = (
-                self._retrieve_case(question) if mode == "case" else ([], [])
+                self._retrieve_case(question, search_query.text) if mode == "case" else ([], [])
             )
             if not chunks:  # não é caso, ou o caso não achou seções -> retrieval normal
                 mode = "chunks"
-                chunks = retrieve(
+                found = search(
                     coll=self.coll,
-                    query=question,
+                    query=search_query.text,
                     embedder=self.embedder,
+                    arm=self.arm,
                     k=a.k,
-                    embedding_model=a.embedding_model,
+                    policy=self.policy,
                     num_candidates=a.num_candidates,
-                    index_name=a.index,
+                    question=question,
                 )
-                # Fora do modo caso não há escolha de nota: todo vizinho recuperado
-                # entra no contexto, e nenhum é descartado. Os candidatos do modo
-                # caso, se houve tentativa, ficam para trás de propósito: o painel
-                # audita a busca que produziu o contexto, e misturar duas buscas
-                # numa lista só daria um ranking que nunca existiu.
-                candidates = chunks
+                # Fora do modo caso não há escolha de nota: todo vizinho mantido
+                # entra no contexto, e só as cópias colapsadas sobem descartadas.
+                # Os vizinhos do modo caso, se houve tentativa, ficam para trás
+                # de propósito: o painel audita a busca que produziu o contexto,
+                # e misturar duas buscas numa lista só daria um ranking que nunca
+                # existiu.
+                chunks, candidates = found.kept, found.neighbors
         except Exception as exc:  # noqa: BLE001 — Mongo fora, índice ausente, embedder
             raise PipelineFailure(RETRIEVAL, str(exc)) from exc
         if not chunks:
@@ -259,8 +299,13 @@ class RagHandler(BaseHTTPRequestHandler):
             raise PipelineFailure(GENERATION, str(exc), chunks, candidates) from exc
         elapsed = (time.perf_counter() - t0) * 1000
         note = chunks[0].note_id if mode == "case" else "-"
+        # A regra depende só da política e da pergunta: vale para as duas buscas.
+        family_history = "in" if searches_family_history(self.policy, question) else "out"
         print(
-            f"[query/{mode}] {question[:55]!r}  {len(chunks)} chunks  "
+            f"[query/{mode}] {question[:55]!r}  policy={self.policy.name}  "
+            f"family_history={family_history}  "
+            f"search_query={search_query.text[:55]!r} ({search_query.source}, {rewrite_ms:.0f} ms)  "
+            f"{len(chunks)} chunks  "
             f"{len(candidates)} vizinhos  note={note}  "
             f"finish={resp.finish_reason}  tokens={resp.completion_tokens}  {elapsed:.0f} ms"
         )
@@ -279,6 +324,12 @@ class RagHandler(BaseHTTPRequestHandler):
 def main() -> int:
     args = parse_args()
     load_dotenv()
+    arm = resolve_arm(args.arm)
+    try:
+        query_rewrite = resolve_query_rewrite(args.query_rewrite)
+    except ValueError as exc:  # configuração, não bug: não vira traceback
+        print(f"[!] {exc}")
+        return 2
 
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
@@ -290,14 +341,37 @@ def main() -> int:
         print(f"[!] {exc}")
         return 2
 
-    print(f"[*] Embedder: {args.embedding_model}")
-    RagHandler.embedder = load_embedder(args.embedding_model)
+    RagHandler.embedder = load_embedder(arm)
+    print(
+        f"[*] Embedder: braco {arm.name} ({arm.model}@{arm.window}, "
+        f"campo {arm.field}, indice {arm.index}, {RagHandler.embedder.device})"
+    )
+    RagHandler.arm = arm
+    RagHandler.policy = policy_from_args(args)
+    RagHandler.query_rewrite = query_rewrite
     RagHandler.coll = client[db_name]["notes"]
     RagHandler.llm = llm
     RagHandler.args = args
 
+    # Aquecimento antes de abrir a porta: com o bge-m3 em CPU e o notebook sob
+    # pressão de memória, a primeira busca relê pesos e índice do disco e já
+    # levou mais de um minuto (ticket 09). O run.sh espera o /health, então
+    # quem paga é a subida, não a primeira pergunta.
+    t0 = time.perf_counter()
+    try:
+        retrieve(coll=RagHandler.coll, query="warm-up", embedder=RagHandler.embedder, arm=arm,
+                 k=1, num_candidates=args.num_candidates)
+        print(f"[*] Aquecimento: embedder e indice {arm.index} em {time.perf_counter() - t0:.1f} s")
+    except Exception as exc:  # noqa: BLE001 — a falha real aparece na primeira pergunta
+        print(f"[!] Aquecimento falhou ({exc}); a primeira pergunta paga o carregamento.")
+
     server = ThreadingHTTPServer((args.host, args.port), RagHandler)
     print(f"[*] LLM: {llm.name} / {llm.model}")
+    print(
+        f"[*] Política de recuperação: {RagHandler.policy.name} (colapso {args.collapse}, "
+        f"Family History {args.family_history})"
+    )
+    print(f"[*] Reescrita da consulta de busca: {query_rewrite} ({llm.name} / {llm.model})")
     print(f"[OK] RAG API em http://{args.host}:{args.port}/query  (k={args.k}, lang={args.lang})")
     print("     Ctrl+C para parar.")
     try:

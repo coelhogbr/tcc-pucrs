@@ -1,0 +1,360 @@
+{
+  "title": "história familiar de câncer de mama",
+  "query": "pacientes com história familiar de câncer de mama",
+  "language": "pt",
+  "about": "family",
+  "criterion": "acerto quando o texto da seção mostra que um familiar do paciente tem ou teve câncer de mama; erro quando a seção fala só do próprio paciente (mesmo com câncer de mama), quando o câncer do familiar é outro ou não tem sítio dito, ou quando nega história familiar de câncer. Um vizinho de Family History pode ser acerto; uma seção de outro nome também, se trouxer o familiar com câncer de mama.",
+  "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
+  "policy": "baseline",
+  "methodology": {
+    "why": "medir o outro lado da armadilha do Family History: perguntas em que Family History é a resposta, julgadas com a política de hoje antes de qualquer filtro de seção",
+    "judged_at": "2026-09-26",
+    "verdicts": {
+      "relevant": "acerto",
+      "not_relevant": "erro"
+    }
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10144359-DS-16",
+          "section": "Family History",
+          "score": 0.8383,
+          "verdict": "not_relevant",
+          "reason": "mãe e pai com câncer de sítio desconhecido; câncer de mama não dito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10185971-DS-21",
+          "section": "Family History",
+          "score": 0.8376,
+          "verdict": "relevant",
+          "reason": "mãe teve câncer de mama"
+        },
+        {
+          "rank": 3,
+          "note_id": "10146806-DS-18",
+          "section": "Family History",
+          "score": 0.8265,
+          "verdict": "relevant",
+          "reason": "mãe teve câncer de mama, entre outros"
+        },
+        {
+          "rank": 4,
+          "note_id": "10146806-DS-17",
+          "section": "Family History",
+          "score": 0.8265,
+          "verdict": "relevant",
+          "reason": "mãe teve câncer de mama, entre outros"
+        },
+        {
+          "rank": 5,
+          "note_id": "10165963-DS-7",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 6,
+          "note_id": "10165963-DS-6",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 7,
+          "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 8,
+          "note_id": "10165963-DS-9",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 9,
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 10,
+          "note_id": "10165963-DS-10",
+          "section": "Family History",
+          "score": 0.8231,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10062931-DS-8",
+          "section": "Family History",
+          "score": 0.8572,
+          "verdict": "not_relevant",
+          "reason": "doença da mãe anonimizada (___); câncer de mama não dito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10062931-DS-9",
+          "section": "Family History",
+          "score": 0.8572,
+          "verdict": "not_relevant",
+          "reason": "doença da mãe anonimizada (___); câncer de mama não dito"
+        },
+        {
+          "rank": 3,
+          "note_id": "10080640-DS-12",
+          "section": "Family History",
+          "score": 0.8513,
+          "verdict": "not_relevant",
+          "reason": "paciente não sabe a história familiar de câncer"
+        },
+        {
+          "rank": 4,
+          "note_id": "10078072-DS-9",
+          "section": "Family History",
+          "score": 0.8476,
+          "verdict": "relevant",
+          "reason": "mãe com câncer de mama"
+        },
+        {
+          "rank": 5,
+          "note_id": "10165963-DS-9",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 6,
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 7,
+          "note_id": "10165963-DS-6",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 8,
+          "note_id": "10165963-DS-10",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 9,
+          "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 10,
+          "note_id": "10165963-DS-7",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10062931-DS-9",
+          "section": "Family History",
+          "score": 0.8572,
+          "verdict": "not_relevant",
+          "reason": "doença da mãe anonimizada (___); câncer de mama não dito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10062931-DS-8",
+          "section": "Family History",
+          "score": 0.8572,
+          "verdict": "not_relevant",
+          "reason": "doença da mãe anonimizada (___); câncer de mama não dito"
+        },
+        {
+          "rank": 3,
+          "note_id": "10080640-DS-12",
+          "section": "Family History",
+          "score": 0.8513,
+          "verdict": "not_relevant",
+          "reason": "paciente não sabe a história familiar de câncer"
+        },
+        {
+          "rank": 4,
+          "note_id": "10078072-DS-9",
+          "section": "Family History",
+          "score": 0.8476,
+          "verdict": "relevant",
+          "reason": "mãe com câncer de mama"
+        },
+        {
+          "rank": 5,
+          "note_id": "10165963-DS-10",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 6,
+          "note_id": "10165963-DS-5",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 7,
+          "note_id": "10165963-DS-8",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 8,
+          "note_id": "10165963-DS-9",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 9,
+          "note_id": "10165963-DS-6",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        },
+        {
+          "rank": 10,
+          "note_id": "10165963-DS-7",
+          "section": "Family History",
+          "score": 0.8453,
+          "verdict": "relevant",
+          "reason": "mãe com história de câncer de mama"
+        }
+      ]
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de câncer de mama",
+    "source": "off"
+  }
+}

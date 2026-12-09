@@ -1,0 +1,355 @@
+{
+  "title": "paciente que teve infarto",
+  "query": "paciente que teve infarto do miocárdio",
+  "language": "pt",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "query_rewrite": "on",
+  "search_query": {
+    "text": "Acute myocardial infarction",
+    "source": "rewrite"
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10137333-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8564,
+          "verdict": "relevant",
+          "reason": "NSTEMI do próprio paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10237315-DS-6",
+          "section": "Discharge Diagnosis",
+          "score": 0.8338,
+          "verdict": "relevant",
+          "reason": "NSTEMI do próprio paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10107317-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8316,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8308,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10177152-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.8284,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10067573-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8219,
+          "verdict": "not_relevant",
+          "reason": "síndrome coronariana aguda e TV, sem infarto dito"
+        },
+        {
+          "rank": 7,
+          "note_id": "10136276-DS-15",
+          "section": "Discharge Diagnosis",
+          "score": 0.8202,
+          "verdict": "relevant",
+          "reason": "NSTEMI do próprio paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10210260-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8124,
+          "verdict": "not_relevant",
+          "reason": "isquemia miocárdica tipo II, sem infarto dito"
+        },
+        {
+          "rank": 9,
+          "note_id": "10202018-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.8043,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10088669-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.8042,
+          "verdict": "relevant",
+          "reason": "NSTEMI do próprio paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10109015-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8975,
+          "verdict": "not_relevant",
+          "reason": "infarto talâmico (cerebral), não do miocárdio"
+        },
+        {
+          "rank": 2,
+          "note_id": "10095681-DS-23",
+          "section": "Discharge Diagnosis",
+          "score": 0.8811,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca diastólica, sem infarto"
+        },
+        {
+          "rank": 3,
+          "note_id": "10221321-DS-26",
+          "section": "Chief Complaint",
+          "score": 0.872,
+          "verdict": "not_relevant",
+          "reason": "insuficiência respiratória aguda"
+        },
+        {
+          "rank": 4,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8692,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10215095-DS-21",
+          "section": "Chief Complaint",
+          "score": 0.8682,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca sistólica, sem infarto"
+        },
+        {
+          "rank": 6,
+          "note_id": "10239566-DS-19",
+          "section": "Discharge Diagnosis",
+          "score": 0.8666,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de ACM, não do miocárdio"
+        },
+        {
+          "rank": 7,
+          "note_id": "10140907-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8655,
+          "verdict": "not_relevant",
+          "reason": "AVC isquêmico, não infarto do miocárdio"
+        },
+        {
+          "rank": 8,
+          "note_id": "10173422-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8644,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca diastólica, sem infarto"
+        },
+        {
+          "rank": 9,
+          "note_id": "10041599-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8636,
+          "verdict": "not_relevant",
+          "reason": "insuficiência aórtica, sem infarto"
+        },
+        {
+          "rank": 10,
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.863,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio do próprio paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10109015-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8975,
+          "verdict": "not_relevant",
+          "reason": "infarto talâmico (cerebral), não do miocárdio"
+        },
+        {
+          "rank": 2,
+          "note_id": "10095681-DS-23",
+          "section": "Discharge Diagnosis",
+          "score": 0.8811,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca diastólica, sem infarto"
+        },
+        {
+          "rank": 3,
+          "note_id": "10221321-DS-26",
+          "section": "Chief Complaint",
+          "score": 0.872,
+          "verdict": "not_relevant",
+          "reason": "insuficiência respiratória aguda"
+        },
+        {
+          "rank": 4,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8692,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10215095-DS-21",
+          "section": "Chief Complaint",
+          "score": 0.8682,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca sistólica, sem infarto"
+        },
+        {
+          "rank": 6,
+          "note_id": "10239566-DS-19",
+          "section": "Discharge Diagnosis",
+          "score": 0.8666,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de ACM, não do miocárdio"
+        },
+        {
+          "rank": 7,
+          "note_id": "10140907-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8655,
+          "verdict": "not_relevant",
+          "reason": "AVC isquêmico, não infarto do miocárdio"
+        },
+        {
+          "rank": 8,
+          "note_id": "10173422-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8644,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca diastólica, sem infarto"
+        },
+        {
+          "rank": 9,
+          "note_id": "10041599-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.8636,
+          "verdict": "not_relevant",
+          "reason": "insuficiência aórtica, sem infarto"
+        },
+        {
+          "rank": 10,
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.863,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio do próprio paciente"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}

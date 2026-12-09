@@ -1,0 +1,85 @@
+{
+  "description": "Versao em portugues coloquial do gold set em ingles (eval/gold_set.json): as mesmas 12 consultas known-item, redigidas como um leigo as digitaria ('ataque cardiaco', nao 'infarto agudo do miocardio'). Mesmos ids e mesmas notas de gabarito; so muda a lingua e o registro da consulta, as notas continuam em ingles.",
+  "methodology": {
+    "relevance_granularity": "note_id (uma nota clinica = varios chunks de secao)",
+    "source_gold_set": "eval/gold_set.json — ids e relevant_note_ids herdados sem alteracao; rationale diz qual termo leigo cobre qual achado da nota",
+    "language": "pt-BR",
+    "register": "coloquial — vocabulario de leigo (ataque cardiaco, coagulo no pulmao, fala enrolada, canal da urina), sem siglas nem nomes de microrganismos; termos que o leigo de fato conhece (hemofilia, diverticulite, refluxo, insulina) sao mantidos",
+    "produced_by": "Redigidas lendo Chief Complaint, Major Surgical or Invasive Procedure, Discharge Diagnosis e trechos do HPI de cada nota-alvo. Cada consulta cobre os mesmos achados da consulta em ingles, trocando cada termo tecnico pelo que um paciente ou familiar diria; nenhum trecho da nota e reproduzido.",
+    "reviewed_by": "pesquisador (Gabriel Coelho), 2026-09-25 — 24 consultas aprovadas sem alteracao, antes de qualquer numero do A/B; revisao registrada em .scratch/embedding-bge-m3/issues/06-gold-set-em-portugues.md"
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "pessoa com hemofilia que levou um tombo e ficou com sangue acumulado no músculo do lado direito da cintura",
+      "relevant_note_ids": ["10000248-DS-10"],
+      "rationale": "sangue acumulado no musculo = hematoma muscular; lado direito da cintura = flanco direito; hemofilia = deficiencia de fator VIII."
+    },
+    {
+      "id": "q02",
+      "query": "a ferida da cirurgia na cabeça abriu e deixou o metal aparecendo, tiveram que tirar o metal e fazer enxerto de pele",
+      "relevant_note_ids": ["10001186-DS-9"],
+      "rationale": "cirurgia na cabeca = craniotomia; metal aparecendo = hardware exposto; enxerto de pele no couro cabeludo."
+    },
+    {
+      "id": "q03",
+      "query": "infecção no sangue e bolsa de pus na barriga depois da operação de câncer de bexiga",
+      "relevant_note_ids": ["10001401-DS-18"],
+      "rationale": "infeccao no sangue = bacteremia (Citrobacter); bolsa de pus na barriga = abscesso abdominopelvico (Bacteroides); operacao de cancer de bexiga."
+    },
+    {
+      "id": "q04",
+      "query": "fala enrolada que passou sozinha e não era derrame, com vitamina B12 baixa",
+      "relevant_note_ids": ["10001667-DS-10"],
+      "rationale": "fala enrolada = disartria; nao era derrame = AVC/AIT descartados; vitamina B12 baixa = deficiencia de B12."
+    },
+    {
+      "id": "q05",
+      "query": "diabético que usa insulina, com uma ferida no pé que não sara, e que teve uma crise de açúcar alto no sangue",
+      "relevant_note_ids": ["10002013-DS-12"],
+      "rationale": "ferida no pe que nao sara = ulcera de pe diabetico; crise de acucar alto = cetoacidose diabetica; usa insulina = DM insulino-dependente."
+    },
+    {
+      "id": "q06",
+      "query": "ataque cardíaco em alguém que talvez tenha câncer de pulmão",
+      "relevant_note_ids": ["10002155-DS-8"],
+      "rationale": "ataque cardiaco = IAM com supra de ST; talvez tenha cancer de pulmao = presumido carcinoma broncoalveolar."
+    },
+    {
+      "id": "q07",
+      "query": "câncer de estômago já espalhado, em fase 4, e o canal da urina estreitado",
+      "relevant_note_ids": ["10001919-DS-20"],
+      "rationale": "cancer de estomago espalhado, fase 4 = cancer gastrico metastatico estagio IV; canal da urina estreitado = estenose uretral."
+    },
+    {
+      "id": "q08",
+      "query": "diarreia por bactéria no intestino que virou infecção generalizada, e água no pulmão que precisou de um dreno",
+      "relevant_note_ids": ["10002428-DS-16"],
+      "rationale": "diarreia por bacteria no intestino = colite por C. difficile; infeccao generalizada = sepse; agua no pulmao com dreno = derrame pleural com cateter pigtail."
+    },
+    {
+      "id": "q09",
+      "query": "coágulo no pulmão junto com uma veia inflamada na perna",
+      "relevant_note_ids": ["10002221-DS-8"],
+      "rationale": "coagulo no pulmao = embolia pulmonar; veia inflamada na perna = tromboflebite superficial (membro inferior direito na nota)."
+    },
+    {
+      "id": "q10",
+      "query": "dificuldade para engolir e sensação de algo entalado na garganta por causa do refluxo",
+      "relevant_note_ids": ["10000117-DS-21"],
+      "rationale": "dificuldade para engolir = disfagia; algo entalado na garganta = sensacao de corpo estranho; refluxo = DRGE."
+    },
+    {
+      "id": "q11",
+      "query": "fraqueza e enjoo por causa de um câncer espalhado que ninguém sabe onde começou",
+      "relevant_note_ids": ["10000935-DS-20"],
+      "rationale": "cancer espalhado que ninguem sabe onde comecou = doenca metastatica de primario desconhecido; fraqueza e enjoo = fraqueza e nausea por carga tumoral."
+    },
+    {
+      "id": "q12",
+      "query": "diverticulite que sempre volta, com o corte da cirurgia infeccionado e febre depois da operação",
+      "relevant_note_ids": ["10001338-DS-6"],
+      "rationale": "diverticulite que sempre volta = diverticulite recorrente; corte da cirurgia infeccionado = celulite de ferida pos-op; febre depois da operacao = febre pos-op."
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "config": {
+    "arm": "bge-m3@8192",
+    "embedding_model": "BAAI/bge-m3",
+    "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "window": 8192,
+    "field": "embedding_bge_m3_8192",
+    "index": "vector_bge_m3_8192",
+    "gold": "eval/gold_set.json",
+    "cut": {
+      "name": "first-1000",
+      "notes": 1000,
+      "note_ids_sha256": "sha256:ccdd62ceead62824636e42040315d3cf9d99b997b51ac698ebe199d52995ddb3",
+      "source": "discharge.csv.gz, primeiras 1000 linhas (ordem da ingestão)"
+    },
+    "pool": 50,
+    "exact": true,
+    "num_candidates": null,
+    "k_values": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "query_rewrite": "on",
+    "searchable": {
+      "sections": 11271,
+      "notes": 1000
+    },
+    "rewrite": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5",
+      "search_queries": "eval/ab/rewrite/search_queries/gold_sets.json",
+      "rewritten_now": 0,
+      "median_ms": null,
+      "max_ms": null,
+      "fallbacks": 0
+    }
+  },
+  "reproduction": null,
+  "aggregate": {
+    "n_queries": 12,
+    "mean_recall_at_k": {
+      "1": 0.75,
+      "3": 0.9166666666666666,
+      "5": 0.9166666666666666,
+      "10": 1.0
+    },
+    "mrr": 0.8298611111111112,
+    "elapsed_s": 2.87
+  },
+  "per_query": [
+    {
+      "id": "q01",
+      "query": "Bleeding into the right flank muscle in a patient with factor VIII deficiency",
+      "search_query": "Right flank intramuscular hematoma in hemophilia A patient with factor VIII deficiency",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000248-DS-10"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10000248-DS-10",
+        "10013419-DS-15",
+        "10013419-DS-16",
+        "10013419-DS-14",
+        "10017285-DS-3",
+        "10009614-DS-8",
+        "10020306-DS-8",
+        "10020306-DS-9",
+        "10009142-DS-4",
+        "10012942-DS-11"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "Management of an exposed craniotomy wound requiring hardware removal and a skin graft to the scalp",
+      "search_query": "Exposed craniotomy wound with hardware removal and scalp skin grafting",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001186-DS-9"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001186-DS-9",
+        "10001186-DS-8",
+        "10001186-DS-10",
+        "10010440-DS-6",
+        "10010066-DS-6",
+        "10002769-DS-15",
+        "10016142-DS-19",
+        "10010993-DS-18",
+        "10009129-DS-21",
+        "10005866-DS-15"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "Abdominopelvic abscess with Bacteroides fragilis and Citrobacter bloodstream infection after bladder cancer surgery",
+      "search_query": "Postoperative abdominopelvic abscess with Bacteroides fragilis and Citrobacter bacteremia following cystectomy for bladder cancer",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001401-DS-18"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001401-DS-18",
+        "10025425-DS-4",
+        "10001401-DS-22",
+        "10002167-DS-9",
+        "10002167-DS-10",
+        "10029874-DS-20",
+        "10021487-DS-24",
+        "10004235-DS-22",
+        "10021487-DS-23",
+        "10001401-DS-20"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "Transient slurred speech that was not caused by a stroke or TIA, together with low vitamin B12",
+      "search_query": "Dysarthria due to vitamin B12 deficiency, non-stroke etiology",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001667-DS-10"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001667-DS-10",
+        "10008408-DS-14",
+        "10009142-DS-4",
+        "10022903-DS-2",
+        "10025747-DS-20",
+        "10014471-DS-24",
+        "10010718-DS-19",
+        "10003299-DS-7",
+        "10014610-DS-31",
+        "10017437-DS-18"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "Diabetic foot ulcer complicated by ketoacidosis in an insulin-dependent patient",
+      "search_query": "Diabetic foot ulcer with diabetic ketoacidosis in insulin-dependent diabetes mellitus",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002013-DS-12"
+      ],
+      "first_relevant_rank": 8,
+      "reciprocal_rank": 0.125,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10007462-DS-11",
+        "10002013-DS-13",
+        "10015860-DS-16",
+        "10019596-DS-21",
+        "10015860-DS-18",
+        "10023239-DS-18",
+        "10015860-DS-17",
+        "10002013-DS-12",
+        "10013502-DS-19",
+        "10015860-DS-13"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "ST-elevation myocardial infarction in a patient with a suspected bronchoalveolar lung carcinoma",
+      "search_query": "STEMI in patient with suspected bronchoalveolar carcinoma of the lung",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002155-DS-8"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10002155-DS-8",
+        "10010058-DS-14",
+        "10002155-DS-9",
+        "10026263-DS-6",
+        "10012438-DS-16",
+        "10021312-DS-20",
+        "10021312-DS-19",
+        "10026161-DS-7",
+        "10024331-DS-28",
+        "10021704-DS-11"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "Stage IV metastatic gastric cancer with a urethral stricture",
+      "search_query": "Stage IV metastatic gastric cancer with urethral stricture",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001919-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001919-DS-20",
+        "10021493-DS-18",
+        "10025862-DS-13",
+        "10025862-DS-12",
+        "10018052-DS-17",
+        "10002769-DS-15",
+        "10024331-DS-24",
+        "10006431-DS-24",
+        "10000935-DS-20",
+        "10025862-DS-14"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "Clostridium difficile colitis with sepsis and a pleural effusion drained by a pigtail catheter",
+      "search_query": "Clostridium difficile colitis with sepsis and pigtail catheter drainage of pleural effusion",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002428-DS-16"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10002428-DS-16",
+        "10007795-DS-16",
+        "10021927-DS-30",
+        "10015834-DS-16",
+        "10029291-DS-17",
+        "10004749-DS-20",
+        "10025862-DS-12",
+        "10014610-DS-37",
+        "10012552-DS-12",
+        "10023374-DS-12"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "Pulmonary embolism occurring together with superficial thrombophlebitis",
+      "search_query": "Pulmonary embolism with superficial thrombophlebitis",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002221-DS-8"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10002221-DS-8",
+        "10012853-DS-8",
+        "10003299-DS-6",
+        "10015272-DS-9",
+        "10005348-DS-10",
+        "10002769-DS-16",
+        "10020852-DS-20",
+        "10014610-DS-37",
+        "10018928-DS-18",
+        "10002013-DS-7"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "Difficulty swallowing with a sensation of a foreign body in the throat attributed to reflux",
+      "search_query": "Globus sensation secondary to gastroesophageal reflux disease",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000117-DS-21"
+      ],
+      "first_relevant_rank": 3,
+      "reciprocal_rank": 0.3333,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10005368-DS-9",
+        "10021927-DS-24",
+        "10000117-DS-21",
+        "10014378-DS-19",
+        "10015129-DS-6",
+        "10030487-DS-16",
+        "10021927-DS-23",
+        "10021938-DS-20",
+        "10030753-DS-26",
+        "10005817-DS-12"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "Weakness and nausea caused by tumor burden from metastatic cancer of unknown primary",
+      "search_query": "Weakness and nausea secondary to tumor burden in metastatic cancer of unknown primary (CUP)",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000935-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10000935-DS-20",
+        "10000935-DS-21",
+        "10014234-DS-5",
+        "10005012-DS-21",
+        "10000935-DS-19",
+        "10005024-DS-4",
+        "10012292-DS-9",
+        "10011126-DS-23",
+        "10015129-DS-6",
+        "10014354-DS-24"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "Recurrent diverticulitis complicated by a post-operative wound infection and fever",
+      "search_query": "Recurrent diverticulitis with postoperative wound infection and fever",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001338-DS-6"
+      ],
+      "first_relevant_rank": 2,
+      "reciprocal_rank": 0.5,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10026011-DS-4",
+        "10001338-DS-6",
+        "10005858-DS-14",
+        "10013502-DS-18",
+        "10005605-DS-21",
+        "10001338-DS-7",
+        "10001217-DS-5",
+        "10013502-DS-19",
+        "10018081-DS-17",
+        "10010997-DS-9"
+      ]
+    }
+  ]
+}

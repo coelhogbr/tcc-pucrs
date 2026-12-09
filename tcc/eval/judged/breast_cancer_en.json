@@ -1,0 +1,360 @@
+{
+  "title": "paciente com câncer de mama (inglês)",
+  "query": "patient with breast cancer",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente tem ou teve câncer de mama (ativo, em tratamento ou tratado); erro quando é outro câncer, suspeita não confirmada ou câncer de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, top-10 seções (sem colapsar por nota), a mesma consulta nos três braços",
+  "policy": "baseline",
+  "methodology": {
+    "why": "medir a armadilha do Family History em mais de uma consulta e nos dois idiomas",
+    "judged_at": "2026-09-25",
+    "verdicts": {
+      "relevant": "acerto",
+      "not_relevant": "erro"
+    }
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10069864-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10116999-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10214266-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10167294-DS-9",
+          "section": "Chief Complaint",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10231735-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10214266-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.9039,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10124191-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.8989,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10124191-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8989,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10116999-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10069864-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10231735-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10214266-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10214266-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10115173-DS-19",
+          "section": "Family History",
+          "score": 0.8499,
+          "verdict": "not_relevant",
+          "reason": "Family History: filhas sobreviventes de câncer de mama, não o paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10078072-DS-9",
+          "section": "Family History",
+          "score": 0.8482,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com câncer de mama e cardiopatia na família, não o paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10203277-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8448,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": true,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10231735-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10069864-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10116999-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10116999-DS-8",
+          "section": "Chief Complaint",
+          "score": 0.8953,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10214266-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10041990-DS-21",
+          "section": "Discharge Diagnosis",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10214266-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.8837,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10115173-DS-19",
+          "section": "Family History",
+          "score": 0.8499,
+          "verdict": "not_relevant",
+          "reason": "Family History: filhas sobreviventes de câncer de mama, não o paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10078072-DS-9",
+          "section": "Family History",
+          "score": 0.8482,
+          "verdict": "not_relevant",
+          "reason": "Family History: mãe com câncer de mama e cardiopatia na família, não o paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10203277-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.8448,
+          "verdict": "relevant",
+          "reason": "câncer de mama da própria paciente"
+        }
+      ]
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "patient with breast cancer",
+    "source": "off"
+  }
+}

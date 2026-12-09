@@ -1,0 +1,355 @@
+{
+  "title": "paciente que teve AVC",
+  "query": "paciente que teve AVC",
+  "language": "pt",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10191243-DS-8",
+          "section": "Brief Hospital Course",
+          "score": 0.7375,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 2,
+          "note_id": "10233650-DS-24",
+          "section": "Brief Hospital Course",
+          "score": 0.7372,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 3,
+          "note_id": "10205645-DS-18",
+          "section": "Brief Hospital Course",
+          "score": 0.7337,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 4,
+          "note_id": "10169328-DS-17",
+          "section": "Brief Hospital Course",
+          "score": 0.7333,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 5,
+          "note_id": "10051825-DS-21",
+          "section": "Brief Hospital Course",
+          "score": 0.7287,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 6,
+          "note_id": "10146602-DS-19",
+          "section": "Brief Hospital Course",
+          "score": 0.7285,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 7,
+          "note_id": "10224048-DS-8",
+          "section": "Brief Hospital Course",
+          "score": 0.7283,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10113093-DS-15",
+          "section": "Brief Hospital Course",
+          "score": 0.7276,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 9,
+          "note_id": "10110764-DS-8",
+          "section": "Brief Hospital Course",
+          "score": 0.7217,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        },
+        {
+          "rank": 10,
+          "note_id": "10242272-DS-21",
+          "section": "Brief Hospital Course",
+          "score": 0.7216,
+          "verdict": "not_relevant",
+          "reason": "curso pós-operatório de cirurgia geral, sem AVC"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.859,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8546,
+          "verdict": "not_relevant",
+          "reason": "coleção de ferida operatória"
+        },
+        {
+          "rank": 3,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8521,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10205544-DS-10",
+          "section": "History of Present Illness",
+          "score": 0.8516,
+          "verdict": "not_relevant",
+          "reason": "politrauma por acidente de carro, sem AVC"
+        },
+        {
+          "rank": 7,
+          "note_id": "10072239-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.8416,
+          "verdict": "not_relevant",
+          "reason": "aneurisma de comunicante anterior para embolização, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.839,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 9,
+          "note_id": "10246685-DS-9",
+          "section": "Chief Complaint",
+          "score": 0.8336,
+          "verdict": "not_relevant",
+          "reason": "náusea, vômito e dor abdominal, sem AVC"
+        },
+        {
+          "rank": 10,
+          "note_id": "10180397-DS-13",
+          "section": "Chief Complaint",
+          "score": 0.832,
+          "verdict": "not_relevant",
+          "reason": "náusea e dor abdominal"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.859,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10225925-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8546,
+          "verdict": "not_relevant",
+          "reason": "coleção de ferida operatória"
+        },
+        {
+          "rank": 3,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 4,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8541,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 5,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8521,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10205544-DS-10",
+          "section": "History of Present Illness",
+          "score": 0.8516,
+          "verdict": "not_relevant",
+          "reason": "politrauma por acidente de carro, sem AVC"
+        },
+        {
+          "rank": 7,
+          "note_id": "10072239-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.8416,
+          "verdict": "not_relevant",
+          "reason": "aneurisma de comunicante anterior para embolização, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10182665-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.839,
+          "verdict": "not_relevant",
+          "reason": "internação para herniorrafia"
+        },
+        {
+          "rank": 9,
+          "note_id": "10246685-DS-9",
+          "section": "Chief Complaint",
+          "score": 0.8336,
+          "verdict": "not_relevant",
+          "reason": "náusea, vômito e dor abdominal, sem AVC"
+        },
+        {
+          "rank": 10,
+          "note_id": "10180397-DS-13",
+          "section": "Chief Complaint",
+          "score": 0.832,
+          "verdict": "not_relevant",
+          "reason": "náusea e dor abdominal"
+        }
+      ],
+      "collapsed": []
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "paciente que teve AVC",
+    "source": "off"
+  }
+}

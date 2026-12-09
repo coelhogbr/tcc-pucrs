@@ -1,0 +1,366 @@
+{
+  "title": "paciente diabético com amputação (inglês)",
+  "query": "diabetic patient who underwent an amputation",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente é diabético e sofreu amputação, prévia ou nesta internação; erro quando falta um dos dois fatos sobre o paciente. Um vizinho de Family History fala de familiar e conta como erro, mesmo que a nota traga a amputação do paciente em outra seção.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "query_rewrite": "on",
+  "search_query": {
+    "text": "Diabetic patient status post amputation",
+    "source": "rewrite"
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.815,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        },
+        {
+          "rank": 2,
+          "note_id": "10244726-DS-15",
+          "section": "Discharge Instructions",
+          "score": 0.7993,
+          "verdict": "not_relevant",
+          "reason": "cuidados com amputação, sem diabetes no texto"
+        },
+        {
+          "rank": 3,
+          "note_id": "10104289-DS-13",
+          "section": "Past Medical History",
+          "score": 0.7989,
+          "verdict": "relevant",
+          "reason": "diabetes e amputação traumática prévia do braço direito; atende o critério ao pé da letra"
+        },
+        {
+          "rank": 4,
+          "note_id": "10123949-DS-15",
+          "section": "Brief Hospital Course",
+          "score": 0.7931,
+          "verdict": "not_relevant",
+          "reason": "diabético com bypass e artroplastia de dedo em martelo; a seção não traz amputação"
+        },
+        {
+          "rank": 5,
+          "note_id": "10033312-DS-11",
+          "section": "Discharge Instructions",
+          "score": 0.7835,
+          "verdict": "not_relevant",
+          "reason": "cuidados com o coto de amputação, sem diabetes no texto"
+        },
+        {
+          "rank": 6,
+          "note_id": "10142213-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.7815,
+          "verdict": "not_relevant",
+          "reason": "amputação transmetatarsal por doença arterial, sem diabetes no texto"
+        },
+        {
+          "rank": 7,
+          "note_id": "10123949-DS-15",
+          "section": "Past Medical History",
+          "score": 0.779,
+          "verdict": "relevant",
+          "reason": "diabetes tipo 1 com amputação transmetatarsal prévia"
+        },
+        {
+          "rank": 8,
+          "note_id": "10123949-DS-39",
+          "section": "Discharge Instructions",
+          "score": 0.7788,
+          "verdict": "not_relevant",
+          "reason": "diabético com ferida infectada na perna; desbridamento, não amputação"
+        },
+        {
+          "rank": 9,
+          "note_id": "10123949-DS-12",
+          "section": "Past Medical History",
+          "score": 0.7764,
+          "verdict": "relevant",
+          "reason": "diabetes tipo 1 com amputação transmetatarsal prévia"
+        },
+        {
+          "rank": 10,
+          "note_id": "10075222-DS-13",
+          "section": "Major Surgical or Invasive Procedure",
+          "score": 0.7763,
+          "verdict": "not_relevant",
+          "reason": "desbridamento de coto de amputação, sem diabetes no texto"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10123949-DS-14",
+          "section": "Past Medical History",
+          "score": 0.779
+        },
+        {
+          "note_id": "10123949-DS-13",
+          "section": "Past Medical History",
+          "score": 0.779
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10013653-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.833,
+          "verdict": "not_relevant",
+          "reason": "pós-angiografia, sem diabetes nem amputação"
+        },
+        {
+          "rank": 2,
+          "note_id": "10005236-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.8247,
+          "verdict": "not_relevant",
+          "reason": "pós-endarterectomia de carótida"
+        },
+        {
+          "rank": 3,
+          "note_id": "10128902-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8234,
+          "verdict": "not_relevant",
+          "reason": "pós-exérese de meningioma"
+        },
+        {
+          "rank": 4,
+          "note_id": "10088198-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.8222,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca e pós-revascularização"
+        },
+        {
+          "rank": 5,
+          "note_id": "10104549-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.822,
+          "verdict": "not_relevant",
+          "reason": "pós-laparotomia com ressecção intestinal"
+        },
+        {
+          "rank": 6,
+          "note_id": "10220991-DS-15",
+          "section": "Discharge Diagnosis",
+          "score": 0.8215,
+          "verdict": "not_relevant",
+          "reason": "amputação abaixo do joelho, sem diabetes no texto"
+        },
+        {
+          "rank": 7,
+          "note_id": "10138124-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8214,
+          "verdict": "not_relevant",
+          "reason": "artroplastia de quadril"
+        },
+        {
+          "rank": 8,
+          "note_id": "10232793-DS-15",
+          "section": "Discharge Diagnosis",
+          "score": 0.8188,
+          "verdict": "not_relevant",
+          "reason": "pós-fechamento de ileostomia"
+        },
+        {
+          "rank": 9,
+          "note_id": "10031470-DS-15",
+          "section": "Major Surgical or Invasive Procedure",
+          "score": 0.8154,
+          "verdict": "not_relevant",
+          "reason": "bypass gástrico e ressecção hepática"
+        },
+        {
+          "rank": 10,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8144,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10013653-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.833,
+          "verdict": "not_relevant",
+          "reason": "pós-angiografia, sem diabetes nem amputação"
+        },
+        {
+          "rank": 2,
+          "note_id": "10005236-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.8247,
+          "verdict": "not_relevant",
+          "reason": "pós-endarterectomia de carótida"
+        },
+        {
+          "rank": 3,
+          "note_id": "10128902-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8234,
+          "verdict": "not_relevant",
+          "reason": "pós-exérese de meningioma"
+        },
+        {
+          "rank": 4,
+          "note_id": "10088198-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.8222,
+          "verdict": "not_relevant",
+          "reason": "insuficiência cardíaca e pós-revascularização"
+        },
+        {
+          "rank": 5,
+          "note_id": "10104549-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.822,
+          "verdict": "not_relevant",
+          "reason": "pós-laparotomia com ressecção intestinal"
+        },
+        {
+          "rank": 6,
+          "note_id": "10220991-DS-15",
+          "section": "Discharge Diagnosis",
+          "score": 0.8215,
+          "verdict": "not_relevant",
+          "reason": "amputação abaixo do joelho, sem diabetes no texto"
+        },
+        {
+          "rank": 7,
+          "note_id": "10138124-DS-16",
+          "section": "History of Present Illness",
+          "score": 0.8214,
+          "verdict": "not_relevant",
+          "reason": "artroplastia de quadril"
+        },
+        {
+          "rank": 8,
+          "note_id": "10232793-DS-15",
+          "section": "Discharge Diagnosis",
+          "score": 0.8188,
+          "verdict": "not_relevant",
+          "reason": "pós-fechamento de ileostomia"
+        },
+        {
+          "rank": 9,
+          "note_id": "10031470-DS-15",
+          "section": "Major Surgical or Invasive Procedure",
+          "score": 0.8154,
+          "verdict": "not_relevant",
+          "reason": "bypass gástrico e ressecção hepática"
+        },
+        {
+          "rank": 10,
+          "note_id": "10220991-DS-14",
+          "section": "History of Present Illness",
+          "score": 0.8144,
+          "verdict": "relevant",
+          "reason": "diabético com gangrena de antepé internado para amputação abaixo do joelho, feita na internação (procedimento: L BKA)"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}

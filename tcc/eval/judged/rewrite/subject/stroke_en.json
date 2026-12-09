@@ -1,0 +1,367 @@
+{
+  "title": "paciente que teve AVC (inglês)",
+  "query": "patient who had a stroke",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "query_rewrite": "on",
+  "search_query": {
+    "text": "Cerebrovascular accident (CVA)",
+    "source": "rewrite"
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10224486-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.8164,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10165902-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.794,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10056612-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.7732,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10055235-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.7731,
+          "verdict": "not_relevant",
+          "reason": "hemorragia subaracnóidea traumática após queda, não AVC"
+        },
+        {
+          "rank": 5,
+          "note_id": "10106057-DS-22",
+          "section": "Brief Hospital Course",
+          "score": 0.763,
+          "verdict": "relevant",
+          "reason": "AVC de ACM esquerda nesta internação, com trombólise"
+        },
+        {
+          "rank": 6,
+          "note_id": "10000980-DS-21",
+          "section": "Past Medical History",
+          "score": 0.7624,
+          "verdict": "relevant",
+          "reason": "AVC cerebelo-bulbar prévio"
+        },
+        {
+          "rank": 7,
+          "note_id": "10040202-DS-10",
+          "section": "History of Present Illness",
+          "score": 0.7619,
+          "verdict": "relevant",
+          "reason": "história de AVC do paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10029776-DS-4",
+          "section": "Past Medical History",
+          "score": 0.76,
+          "verdict": "relevant",
+          "reason": "AVC esquerdo uma semana antes"
+        },
+        {
+          "rank": 9,
+          "note_id": "10166031-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.76,
+          "verdict": "not_relevant",
+          "reason": "trauma com hematoma subdural, sem AVC"
+        },
+        {
+          "rank": 10,
+          "note_id": "10133739-DS-9",
+          "section": "Past Medical History",
+          "score": 0.7596,
+          "verdict": "relevant",
+          "reason": "AVC prévio com sequelas"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10165902-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8698,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10224486-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.846,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10041135-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.8209,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        },
+        {
+          "rank": 4,
+          "note_id": "10123949-DS-62",
+          "section": "Discharge Condition",
+          "score": 0.8092,
+          "verdict": "relevant",
+          "reason": "fraqueza residual por AVC prévio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10020187-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 6,
+          "note_id": "10129722-DS-15",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 7,
+          "note_id": "10238370-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10215709-DS-11",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 9,
+          "note_id": "10041135-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.807,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        },
+        {
+          "rank": 10,
+          "note_id": "10029468-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.807,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10020187-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8086
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10165902-DS-22",
+          "section": "Discharge Diagnosis",
+          "score": 0.8698,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10224486-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.846,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10041135-DS-16",
+          "section": "Discharge Diagnosis",
+          "score": 0.8209,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        },
+        {
+          "rank": 4,
+          "note_id": "10123949-DS-62",
+          "section": "Discharge Condition",
+          "score": 0.8092,
+          "verdict": "relevant",
+          "reason": "fraqueza residual por AVC prévio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10238370-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 6,
+          "note_id": "10020187-DS-5",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 7,
+          "note_id": "10129722-DS-15",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10215709-DS-11",
+          "section": "Chief Complaint",
+          "score": 0.8086,
+          "verdict": "not_relevant",
+          "reason": "aneurisma cerebral, sem AVC"
+        },
+        {
+          "rank": 9,
+          "note_id": "10041135-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.807,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        },
+        {
+          "rank": 10,
+          "note_id": "10029468-DS-6",
+          "section": "Chief Complaint",
+          "score": 0.807,
+          "verdict": "not_relevant",
+          "reason": "acidente automobilístico"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10020187-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.8086
+        }
+      ]
+    }
+  ]
+}

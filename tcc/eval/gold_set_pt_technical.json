@@ -1,0 +1,85 @@
+{
+  "description": "Versao em portugues tecnico do gold set em ingles (eval/gold_set.json): as mesmas 12 consultas known-item, redigidas como um medico brasileiro as digitaria. Mesmos ids e mesmas notas de gabarito; so muda a lingua da consulta, as notas continuam em ingles.",
+  "methodology": {
+    "relevance_granularity": "note_id (uma nota clinica = varios chunks de secao)",
+    "source_gold_set": "eval/gold_set.json — ids, relevant_note_ids e rationale herdados sem alteracao",
+    "language": "pt-BR",
+    "register": "tecnico — vocabulario de prontuario brasileiro (hematoma, disartria, TEP, estadio IV, sitio primario desconhecido), como um medico digitaria na busca",
+    "produced_by": "Redigidas lendo Chief Complaint, Major Surgical or Invasive Procedure, Discharge Diagnosis e trechos do HPI de cada nota-alvo. Cada consulta cobre os mesmos achados da consulta em ingles, redigida na terminologia medica brasileira e nao como traducao palavra a palavra da nota; nomes de microrganismos e siglas consagradas (C. difficile, IAM, TEP) sao mantidos porque e assim que o medico escreve.",
+    "reviewed_by": "pesquisador (Gabriel Coelho), 2026-09-25 — 24 consultas aprovadas sem alteracao, antes de qualquer numero do A/B; revisao registrada em .scratch/embedding-bge-m3/issues/06-gold-set-em-portugues.md"
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "Sangramento intramuscular no flanco direito após queda em paciente com hemofilia A",
+      "relevant_note_ids": ["10000248-DS-10"],
+      "rationale": "Hematoma muscular agudo em flanco direito + hemofilia (deficiencia de fator VIII)."
+    },
+    {
+      "id": "q02",
+      "query": "Exposição do material de síntese de craniotomia com retirada do material e enxerto de pele no couro cabeludo",
+      "relevant_note_ids": ["10001186-DS-9"],
+      "rationale": "Ferida de craniotomia exposta, remocao de hardware, enxerto de pele no couro cabeludo."
+    },
+    {
+      "id": "q03",
+      "query": "Abscesso abdominopélvico por Bacteroides fragilis e bacteremia por Citrobacter no pós-operatório de câncer de bexiga",
+      "relevant_note_ids": ["10001401-DS-18"],
+      "rationale": "Cancer de bexiga, ileo pos-operatorio, bacteremia por Citrobacter koseri, abscesso por Bacteroides fragilis."
+    },
+    {
+      "id": "q04",
+      "query": "Disartria transitória sem etiologia vascular, com AVC e AIT descartados, associada a deficiência de vitamina B12",
+      "relevant_note_ids": ["10001667-DS-10"],
+      "rationale": "Disartria transitoria nao secundaria a AVC/AIT + deficiencia de vitamina B12."
+    },
+    {
+      "id": "q05",
+      "query": "Úlcera de pé diabético complicada por cetoacidose em paciente com diabetes insulinodependente",
+      "relevant_note_ids": ["10002013-DS-12"],
+      "rationale": "Ulcera de pe diabetico + cetoacidose diabetica em diabetes insulino-dependente."
+    },
+    {
+      "id": "q06",
+      "query": "IAM com supradesnivelamento do segmento ST em paciente com suspeita de carcinoma bronquioloalveolar",
+      "relevant_note_ids": ["10002155-DS-8"],
+      "rationale": "Infarto com supra de ST (STEMI) + presumido carcinoma broncoalveolar."
+    },
+    {
+      "id": "q07",
+      "query": "Neoplasia gástrica metastática estádio IV com estenose de uretra",
+      "relevant_note_ids": ["10001919-DS-20"],
+      "rationale": "Cancer gastrico metastatico estagio IV + estenose uretral."
+    },
+    {
+      "id": "q08",
+      "query": "Colite por C. difficile com sepse e derrame pleural drenado por cateter pigtail",
+      "relevant_note_ids": ["10002428-DS-16"],
+      "rationale": "Colite por C. difficile e sepse + derrame pleural com cateter pigtail."
+    },
+    {
+      "id": "q09",
+      "query": "TEP concomitante a tromboflebite superficial",
+      "relevant_note_ids": ["10002221-DS-8"],
+      "rationale": "Embolia pulmonar + tromboflebite superficial."
+    },
+    {
+      "id": "q10",
+      "query": "Disfagia com sensação de globus faríngeo atribuída à doença do refluxo gastroesofágico",
+      "relevant_note_ids": ["10000117-DS-21"],
+      "rationale": "Disfagia e sensacao de corpo estranho + DRGE (GERD)."
+    },
+    {
+      "id": "q11",
+      "query": "Astenia e náuseas secundárias à carga tumoral em neoplasia metastática de sítio primário desconhecido",
+      "relevant_note_ids": ["10000935-DS-20"],
+      "rationale": "Doenca metastatica de primario desconhecido; fraqueza e nausea por carga tumoral."
+    },
+    {
+      "id": "q12",
+      "query": "Diverticulite de repetição complicada por infecção de ferida operatória e febre pós-operatória",
+      "relevant_note_ids": ["10001338-DS-6"],
+      "rationale": "Diverticulite recorrente + celulite de ferida pos-op + febre pos-op."
+    }
+  ]
+}

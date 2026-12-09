@@ -8,7 +8,9 @@ tqdm==4.67.1
 # Fase 2 (embeddings): torch CPU-only + sentence-transformers.
 # torch precisa do index https://download.pytorch.org/whl/cpu para evitar baixar
 # wheels com CUDA. sentence-transformers traz transformers/tokenizers/hf-hub.
-torch==2.5.1
+# 2.9.1: a mesma versão com que o desktop gerou os vetores, e o transformers
+# exige torch >= 2.6 para carregar o pytorch_model.bin do bge-m3.
+torch==2.9.1
 sentence-transformers==3.3.1
 
 # Fase 3 (RAG pipeline): SDK oficial Groq (API compativel com OpenAI).

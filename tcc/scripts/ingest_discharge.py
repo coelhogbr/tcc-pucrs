@@ -11,8 +11,6 @@ A combinacao (note_id, section_order) e unica.
 from __future__ import annotations
 
 import argparse
-import csv
-import gzip
 import os
 import sys
 from datetime import datetime
@@ -26,6 +24,7 @@ from pymongo import ASCENDING, MongoClient  # noqa: E402
 from pymongo.errors import BulkWriteError  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
+from tcc_rag.cuts import iter_discharge_rows  # noqa: E402
 from tcc_rag.sections import parse_sections  # noqa: E402
 
 
@@ -91,50 +90,48 @@ def main() -> int:
     coll.create_index([("hadm_id", ASCENDING)])
     coll.create_index([("section", ASCENDING)])
 
-    csv.field_size_limit(10_000_000)
-
     notes_seen = 0
     sections_total = 0
     batch: list[dict] = []
 
-    with gzip.open(discharge_path, mode="rt", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        with tqdm(total=args.limit, desc="notas") as pbar:
-            for row in reader:
-                if notes_seen >= args.limit:
-                    break
+    # A mesma leitura do recorte de avaliacao (`tcc_rag.cuts`): o recorte de
+    # --first-notes N so reproduz o acervo de N notas se as duas leem igual.
+    with tqdm(total=args.limit, desc="notas") as pbar:
+        for row in iter_discharge_rows(discharge_path):
+            if notes_seen >= args.limit:
+                break
 
-                note_id = row["note_id"]
-                subject_id = int(row["subject_id"]) if row.get("subject_id") else None
-                hadm_id = int(row["hadm_id"]) if row.get("hadm_id") else None
-                note_type = row.get("note_type")
-                note_seq = int(row["note_seq"]) if row.get("note_seq") else None
-                charttime = parse_dt(row.get("charttime"))
-                storetime = parse_dt(row.get("storetime"))
-                text = row.get("text") or ""
+            note_id = row["note_id"]
+            subject_id = int(row["subject_id"]) if row.get("subject_id") else None
+            hadm_id = int(row["hadm_id"]) if row.get("hadm_id") else None
+            note_type = row.get("note_type")
+            note_seq = int(row["note_seq"]) if row.get("note_seq") else None
+            charttime = parse_dt(row.get("charttime"))
+            storetime = parse_dt(row.get("storetime"))
+            text = row.get("text") or ""
 
-                for section in parse_sections(text):
-                    batch.append(
-                        {
-                            "note_id": note_id,
-                            "subject_id": subject_id,
-                            "hadm_id": hadm_id,
-                            "note_type": note_type,
-                            "note_seq": note_seq,
-                            "charttime": charttime,
-                            "storetime": storetime,
-                            "section": section.name,
-                            "section_order": section.order,
-                            "text": section.text,
-                            "char_count": section.char_count,
-                        }
-                    )
+            for section in parse_sections(text):
+                batch.append(
+                    {
+                        "note_id": note_id,
+                        "subject_id": subject_id,
+                        "hadm_id": hadm_id,
+                        "note_type": note_type,
+                        "note_seq": note_seq,
+                        "charttime": charttime,
+                        "storetime": storetime,
+                        "section": section.name,
+                        "section_order": section.order,
+                        "text": section.text,
+                        "char_count": section.char_count,
+                    }
+                )
 
-                notes_seen += 1
-                pbar.update(1)
+            notes_seen += 1
+            pbar.update(1)
 
-                if len(batch) >= args.batch_size:
-                    sections_total += flush(coll, batch)
+            if len(batch) >= args.batch_size:
+                sections_total += flush(coll, batch)
 
     if batch:
         sections_total += flush(coll, batch)

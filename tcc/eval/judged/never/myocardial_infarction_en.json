@@ -1,0 +1,355 @@
+{
+  "title": "paciente que teve infarto (inglês)",
+  "query": "patient who had a myocardial infarction",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve infarto do miocárdio (IAM, STEMI, NSTEMI), prévio ou nesta internação; erro quando há só doença coronariana sem infarto, infarto descartado ou infarto de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "never",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10207476-DS-25",
+          "section": "History of Present Illness",
+          "score": 0.8356,
+          "verdict": "relevant",
+          "reason": "STEMI prévio tratado com trombectomia e stent na coronária direita"
+        },
+        {
+          "rank": 2,
+          "note_id": "10180134-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.829,
+          "verdict": "relevant",
+          "reason": "infarto inferior prévio e NSTEMI nesta apresentação"
+        },
+        {
+          "rank": 3,
+          "note_id": "10196711-DS-4",
+          "section": "History of Present Illness",
+          "score": 0.8239,
+          "verdict": "relevant",
+          "reason": "coronariopatia com infarto do miocárdio prévio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8211,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 5,
+          "note_id": "10065024-DS-18",
+          "section": "History of Present Illness",
+          "score": 0.8166,
+          "verdict": "not_relevant",
+          "reason": "coronariopatia triarterial com isquemia, sem infarto"
+        },
+        {
+          "rank": 6,
+          "note_id": "10218060-DS-16",
+          "section": "Brief Hospital Course",
+          "score": 0.8159,
+          "verdict": "not_relevant",
+          "reason": "ECG sugeria STEMI, mas cateterismo e enzimas descartaram infarto"
+        },
+        {
+          "rank": 7,
+          "note_id": "10070201-DS-19",
+          "section": "History of Present Illness",
+          "score": 0.8145,
+          "verdict": "relevant",
+          "reason": "NSTEMI nesta apresentação, encaminhado para revascularização"
+        },
+        {
+          "rank": 8,
+          "note_id": "10150812-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8118,
+          "verdict": "not_relevant",
+          "reason": "dor torácica antiga presumida cardíaca, sem infarto confirmado"
+        },
+        {
+          "rank": 9,
+          "note_id": "10196757-DS-3",
+          "section": "Brief Hospital Course",
+          "score": 0.8117,
+          "verdict": "not_relevant",
+          "reason": "infarto descartado com enzimas negativas"
+        },
+        {
+          "rank": 10,
+          "note_id": "10024913-DS-20",
+          "section": "Brief Hospital Course",
+          "score": 0.8105,
+          "verdict": "not_relevant",
+          "reason": "infarto descartado; angina instável"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8479,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10104335-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10003299-DS-6",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10164277-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8424,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 6,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8423,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 8,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8364,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 10,
+          "note_id": "10017531-DS-18",
+          "section": "Chief Complaint",
+          "score": 0.8336,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio do próprio paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8479,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 2,
+          "note_id": "10003299-DS-6",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 3,
+          "note_id": "10104335-DS-5",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 4,
+          "note_id": "10164277-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.845,
+          "verdict": "not_relevant",
+          "reason": "embolia cerebral com infarto, não do miocárdio"
+        },
+        {
+          "rank": 5,
+          "note_id": "10065584-DS-16",
+          "section": "Chief Complaint",
+          "score": 0.8424,
+          "verdict": "not_relevant",
+          "reason": "infarto cerebral de circulação posterior, não do miocárdio"
+        },
+        {
+          "rank": 6,
+          "note_id": "10250159-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8423,
+          "verdict": "relevant",
+          "reason": "STEMI do próprio paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 8,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8392,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
+          "note_id": "10145959-DS-2",
+          "section": "History of Present Illness",
+          "score": 0.8364,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio confirmado antes da transferência"
+        },
+        {
+          "rank": 10,
+          "note_id": "10178639-DS-15",
+          "section": "History of Present Illness",
+          "score": 0.8344,
+          "verdict": "relevant",
+          "reason": "infarto do miocárdio prévio relatado pelo paciente"
+        }
+      ],
+      "collapsed": []
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "patient who had a myocardial infarction",
+    "source": "off"
+  }
+}

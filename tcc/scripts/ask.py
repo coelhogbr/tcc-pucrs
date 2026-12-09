@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from dotenv import load_dotenv  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
+from tcc_rag.arms import add_arm_argument, resolve_arm  # noqa: E402
 from tcc_rag.embeddings import load_embedder  # noqa: E402
 from tcc_rag.llm import (  # noqa: E402
     DEFAULT_MAX_TOKENS,
@@ -41,10 +42,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("query", help="Pergunta em texto livre.")
     p.add_argument("-k", type=int, default=5, help="Top-k chunks no retrieval.")
     p.add_argument("--section", default=None, help="Filtra retrieval por secao.")
-    p.add_argument(
-        "--embedding-model",
-        default=os.environ.get("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
-    )
+    add_arm_argument(p)
     p.add_argument(
         "--llm-model",
         default=None,
@@ -59,7 +57,6 @@ def parse_args() -> argparse.Namespace:
         help="Idioma da resposta final (default en).",
     )
     p.add_argument("--num-candidates", type=int, default=100)
-    p.add_argument("--index", default="notes_vector_index")
     p.add_argument(
         "--trace",
         default=None,
@@ -76,28 +73,28 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     load_dotenv()
+    arm = resolve_arm(args.arm)
 
     uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/?directConnection=true")
     db_name = os.environ.get("MONGO_DB", "tcc_rag")
     client: MongoClient = MongoClient(uri, serverSelectionTimeoutMS=5_000)
     coll = client[db_name]["notes"]
 
-    print(f"[*] Embedder: {args.embedding_model}")
-    embedder = load_embedder(args.embedding_model)
+    print(f"[*] Braco: {arm.name}  ({arm.model}@{arm.window})")
+    embedder = load_embedder(arm)
 
     print(f"[*] Query: {args.query!r}")
-    print(f"[*] k={args.k}  section={args.section!r}  index={args.index}\n")
+    print(f"[*] k={args.k}  section={args.section!r}  index={arm.index}\n")
 
     t0 = time.perf_counter()
     chunks = retrieve(
         coll=coll,
         query=args.query,
         embedder=embedder,
+        arm=arm,
         k=args.k,
         section=args.section,
-        embedding_model=args.embedding_model,
         num_candidates=args.num_candidates,
-        index_name=args.index,
     )
     t_retrieval = time.perf_counter() - t0
 
@@ -152,7 +149,8 @@ def main() -> int:
             "params": {
                 "k": args.k,
                 "section": args.section,
-                "embedding_model": args.embedding_model,
+                "arm": arm.name,
+                "embedding_model": arm.model,
                 "llm_model": resp.model,
                 "temperature": args.temperature,
                 "max_tokens": args.max_tokens,

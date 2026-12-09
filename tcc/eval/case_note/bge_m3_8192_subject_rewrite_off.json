@@ -1,0 +1,284 @@
+{
+  "config": {
+    "arm": "bge-m3@8192",
+    "embedding_model": "BAAI/bge-m3",
+    "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "window": 8192,
+    "field": "embedding_bge_m3_8192",
+    "index": "vector_bge_m3_8192",
+    "policy": "subject",
+    "query_rewrite": "off",
+    "k": 10,
+    "num_candidates": 200,
+    "choice": "choose_case_note",
+    "questions": "eval/case_note/questions.json"
+  },
+  "score": {
+    "correct": 12,
+    "total": 22,
+    "pt": {
+      "correct": 4,
+      "total": 12
+    },
+    "en": {
+      "correct": 8,
+      "total": 10
+    },
+    "pending_review": [
+      "Me fale sobre um paciente que teve um ataque cardíaco.",
+      "Me fale sobre um paciente que teve um infarto.",
+      "Tell me about a patient who had a heart attack.",
+      "Me fale sobre um paciente com cetoacidose diabética.",
+      "Me fale sobre um paciente que teve um AVC.",
+      "Me fale sobre um paciente que teve um derrame.",
+      "Tell me about a patient who had a stroke.",
+      "Me fale sobre um paciente com sepse.",
+      "Me fale sobre um paciente com cirrose.",
+      "Me fale sobre um paciente com apendicite."
+    ]
+  },
+  "questions": [
+    {
+      "question": "Me fale sobre um paciente que teve um ataque cardíaco.",
+      "language": "pt",
+      "condition": "infarto",
+      "search_query": "Me fale sobre um paciente que teve um ataque cardíaco.",
+      "search_query_source": "off",
+      "note_id": "10237748-DS-13",
+      "section": "Discharge Diagnosis",
+      "score": 0.8271,
+      "judge": "wrong"
+    },
+    {
+      "question": "Me fale sobre um paciente que teve um infarto.",
+      "language": "pt",
+      "condition": "infarto",
+      "search_query": "Me fale sobre um paciente que teve um infarto.",
+      "search_query_source": "off",
+      "note_id": "10237748-DS-13",
+      "section": "Discharge Diagnosis",
+      "score": 0.8343,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient who had a heart attack.",
+      "language": "en",
+      "condition": "infarto",
+      "search_query": "Tell me about a patient who had a heart attack.",
+      "search_query_source": "off",
+      "note_id": "10237748-DS-13",
+      "section": "Discharge Diagnosis",
+      "score": 0.8459,
+      "judge": "wrong"
+    },
+    {
+      "question": "Me fale sobre um paciente com cetoacidose diabética.",
+      "language": "pt",
+      "condition": "cetoacidose_diabetica",
+      "search_query": "Me fale sobre um paciente com cetoacidose diabética.",
+      "search_query_source": "off",
+      "note_id": "10040737-DS-12",
+      "section": "Discharge Diagnosis",
+      "score": 0.8107,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient with diabetic ketoacidosis.",
+      "language": "en",
+      "condition": "cetoacidose_diabetica",
+      "search_query": "Tell me about a patient with diabetic ketoacidosis.",
+      "search_query_source": "off",
+      "note_id": "10148126-DS-15",
+      "section": "Brief Hospital Course",
+      "score": 0.8321,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com pneumonia.",
+      "language": "pt",
+      "condition": "pneumonia",
+      "search_query": "Me fale sobre um paciente com pneumonia.",
+      "search_query_source": "off",
+      "note_id": "10064049-DS-18",
+      "section": "Chief Complaint",
+      "score": 0.8739,
+      "judge": "correct"
+    },
+    {
+      "question": "Tell me about a patient with pneumonia.",
+      "language": "en",
+      "condition": "pneumonia",
+      "search_query": "Tell me about a patient with pneumonia.",
+      "search_query_source": "off",
+      "note_id": "10064049-DS-18",
+      "section": "Chief Complaint",
+      "score": 0.8774,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com diverticulite.",
+      "language": "pt",
+      "condition": "diverticulite",
+      "search_query": "Me fale sobre um paciente com diverticulite.",
+      "search_query_source": "off",
+      "note_id": "10062498-DS-15",
+      "section": "Discharge Diagnosis",
+      "score": 0.8533,
+      "judge": "correct"
+    },
+    {
+      "question": "Tell me about a patient with diverticulitis.",
+      "language": "en",
+      "condition": "diverticulite",
+      "search_query": "Tell me about a patient with diverticulitis.",
+      "search_query_source": "off",
+      "note_id": "10062498-DS-15",
+      "section": "Discharge Diagnosis",
+      "score": 0.8673,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente que teve um AVC.",
+      "language": "pt",
+      "condition": "avc",
+      "search_query": "Me fale sobre um paciente que teve um AVC.",
+      "search_query_source": "off",
+      "note_id": "10206125-DS-4",
+      "section": "Discharge Diagnosis",
+      "score": 0.8354,
+      "judge": "wrong"
+    },
+    {
+      "question": "Me fale sobre um paciente que teve um derrame.",
+      "language": "pt",
+      "condition": "avc",
+      "search_query": "Me fale sobre um paciente que teve um derrame.",
+      "search_query_source": "off",
+      "note_id": "10206125-DS-4",
+      "section": "Discharge Diagnosis",
+      "score": 0.8311,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient who had a stroke.",
+      "language": "en",
+      "condition": "avc",
+      "search_query": "Tell me about a patient who had a stroke.",
+      "search_query_source": "off",
+      "note_id": "10237748-DS-13",
+      "section": "Discharge Diagnosis",
+      "score": 0.8433,
+      "judge": "wrong"
+    },
+    {
+      "question": "Me fale sobre um paciente com câncer de mama.",
+      "language": "pt",
+      "condition": "cancer_de_mama",
+      "search_query": "Me fale sobre um paciente com câncer de mama.",
+      "search_query_source": "off",
+      "note_id": "10116999-DS-8",
+      "section": "Discharge Diagnosis",
+      "score": 0.8216,
+      "judge": "correct"
+    },
+    {
+      "question": "Tell me about a patient with breast cancer.",
+      "language": "en",
+      "condition": "cancer_de_mama",
+      "search_query": "Tell me about a patient with breast cancer.",
+      "search_query_source": "off",
+      "note_id": "10116999-DS-8",
+      "section": "Discharge Diagnosis",
+      "score": 0.8627,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com insuficiência cardíaca.",
+      "language": "pt",
+      "condition": "insuficiencia_cardiaca",
+      "search_query": "Me fale sobre um paciente com insuficiência cardíaca.",
+      "search_query_source": "off",
+      "note_id": "10213307-DS-11",
+      "section": "Discharge Diagnosis",
+      "score": 0.826,
+      "judge": "correct"
+    },
+    {
+      "question": "Tell me about a patient with heart failure.",
+      "language": "en",
+      "condition": "insuficiencia_cardiaca",
+      "search_query": "Tell me about a patient with heart failure.",
+      "search_query_source": "off",
+      "note_id": "10213307-DS-11",
+      "section": "Discharge Diagnosis",
+      "score": 0.8585,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com sepse.",
+      "language": "pt",
+      "condition": "sepse",
+      "search_query": "Me fale sobre um paciente com sepse.",
+      "search_query_source": "off",
+      "note_id": "10010058-DS-14",
+      "section": "Discharge Diagnosis",
+      "score": 0.8151,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient with sepsis.",
+      "language": "en",
+      "condition": "sepse",
+      "search_query": "Tell me about a patient with sepsis.",
+      "search_query_source": "off",
+      "note_id": "10098215-DS-21",
+      "section": "Chief Complaint",
+      "score": 0.8692,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com cirrose.",
+      "language": "pt",
+      "condition": "cirrose",
+      "search_query": "Me fale sobre um paciente com cirrose.",
+      "search_query_source": "off",
+      "note_id": "10252642-DS-19",
+      "section": "Discharge Diagnosis",
+      "score": 0.8131,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient with cirrhosis.",
+      "language": "en",
+      "condition": "cirrose",
+      "search_query": "Tell me about a patient with cirrhosis.",
+      "search_query_source": "off",
+      "note_id": "10161912-DS-16",
+      "section": "History of Present Illness",
+      "score": 0.8489,
+      "judge": "correct"
+    },
+    {
+      "question": "Me fale sobre um paciente com apendicite.",
+      "language": "pt",
+      "condition": "apendicite",
+      "search_query": "Me fale sobre um paciente com apendicite.",
+      "search_query_source": "off",
+      "note_id": "10180397-DS-13",
+      "section": "Chief Complaint",
+      "score": 0.8336,
+      "judge": "wrong"
+    },
+    {
+      "question": "Tell me about a patient with appendicitis.",
+      "language": "en",
+      "condition": "apendicite",
+      "search_query": "Tell me about a patient with appendicitis.",
+      "search_query_source": "off",
+      "note_id": "10052530-DS-12",
+      "section": "Brief Hospital Course",
+      "score": 0.8516,
+      "judge": "correct"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "title": "história familiar de infarto",
+  "query": "pacientes com história familiar de infarto do miocárdio",
+  "language": "pt",
+  "about": "family",
+  "criterion": "acerto quando o texto da seção mostra que um familiar do paciente teve infarto do miocárdio (IAM, MI, \"heart attack\"), inclusive morte por infarto; erro quando a seção fala só do próprio paciente (mesmo com infarto), quando o familiar tem só doença coronariana sem infarto (CAD, angina, revascularização), morte súbita ou \"cardíaca\" sem infarto dito, ou quando nega história familiar. Um vizinho de Family History pode ser acerto; uma seção de outro nome também, se trouxer o familiar com infarto.",
+  "search": "exata, acervo de 8k, sem Family History, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "never",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10096983-DS-13",
+          "section": "Brief Hospital Course",
+          "score": 0.7901,
+          "verdict": "not_relevant",
+          "reason": "infarto prévio do próprio paciente, sem familiar"
+        },
+        {
+          "rank": 2,
+          "note_id": "10137856-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.7832,
+          "verdict": "not_relevant",
+          "reason": "diagnóstico do próprio paciente (IAM prévio), sem familiar"
+        },
+        {
+          "rank": 3,
+          "note_id": "10002155-DS-8",
+          "section": "Past Medical History",
+          "score": 0.7827,
+          "verdict": "not_relevant",
+          "reason": "infarto da própria paciente, sem familiar"
+        },
+        {
+          "rank": 4,
+          "note_id": "10016150-DS-6",
+          "section": "Past Medical History",
+          "score": 0.7715,
+          "verdict": "not_relevant",
+          "reason": "doença coronariana do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 5,
+          "note_id": "10207476-DS-25",
+          "section": "Discharge Diagnosis",
+          "score": 0.7667,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 6,
+          "note_id": "10248673-DS-6",
+          "section": "Brief Hospital Course",
+          "score": 0.7628,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 7,
+          "note_id": "10131712-DS-13",
+          "section": "Past Medical History",
+          "score": 0.7626,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia e miocardite do paciente, nenhum familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10076958-DS-13",
+          "section": "Past Medical History",
+          "score": 0.7611,
+          "verdict": "not_relevant",
+          "reason": "Takotsubo com possível infarto do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 9,
+          "note_id": "10251182-DS-14",
+          "section": "Brief Hospital Course",
+          "score": 0.7591,
+          "verdict": "not_relevant",
+          "reason": "NSTEMI do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 10,
+          "note_id": "10107317-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.7584,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, sem familiar"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10076958-DS-12",
+          "section": "Past Medical History",
+          "score": 0.7611
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10039997-DS-18",
+          "section": "Social History",
+          "score": 0.8134,
+          "verdict": "relevant",
+          "reason": "mãe com infarto do miocárdio, na história familiar dentro da Social History"
+        },
+        {
+          "rank": 2,
+          "note_id": "10070614-DS-16",
+          "section": "Past Medical History",
+          "score": 0.8078,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente; \"per family\" é a fonte do hemangioma"
+        },
+        {
+          "rank": 3,
+          "note_id": "10137856-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8061,
+          "verdict": "not_relevant",
+          "reason": "diagnóstico do próprio paciente (IAM prévio), sem familiar"
+        },
+        {
+          "rank": 4,
+          "note_id": "10070614-DS-15",
+          "section": "Past Medical History",
+          "score": 0.8041,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente; \"per family\" é a fonte do hemangioma"
+        },
+        {
+          "rank": 5,
+          "note_id": "10230644-DS-3",
+          "section": "Past Medical History",
+          "score": 0.8033,
+          "verdict": "not_relevant",
+          "reason": "dois infartos do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 6,
+          "note_id": "10112163-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8028,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia não isquêmica do paciente, nenhum familiar"
+        },
+        {
+          "rank": 7,
+          "note_id": "10230644-DS-5",
+          "section": "Past Medical History",
+          "score": 0.8022,
+          "verdict": "not_relevant",
+          "reason": "dois infartos do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10108435-DS-51",
+          "section": "Past Medical History",
+          "score": 0.8002,
+          "verdict": "not_relevant",
+          "reason": "STEMI do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 9,
+          "note_id": "10174935-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.7985,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 10,
+          "note_id": "10236309-DS-18",
+          "section": "Past Medical History",
+          "score": 0.7983,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia isquêmica do próprio paciente, nenhum familiar"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10070614-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8041
+        },
+        {
+          "note_id": "10230644-DS-4",
+          "section": "Past Medical History",
+          "score": 0.8022
+        },
+        {
+          "note_id": "10108435-DS-52",
+          "section": "Past Medical History",
+          "score": 0.8002
+        },
+        {
+          "note_id": "10108435-DS-50",
+          "section": "Past Medical History",
+          "score": 0.8002
+        }
+      ]
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10039997-DS-18",
+          "section": "Social History",
+          "score": 0.8134,
+          "verdict": "relevant",
+          "reason": "mãe com infarto do miocárdio, na história familiar dentro da Social History"
+        },
+        {
+          "rank": 2,
+          "note_id": "10070614-DS-16",
+          "section": "Past Medical History",
+          "score": 0.8078,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente; \"per family\" é a fonte do hemangioma"
+        },
+        {
+          "rank": 3,
+          "note_id": "10137856-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8061,
+          "verdict": "not_relevant",
+          "reason": "diagnóstico do próprio paciente (IAM prévio), sem familiar"
+        },
+        {
+          "rank": 4,
+          "note_id": "10070614-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8041,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente; \"per family\" é a fonte do hemangioma"
+        },
+        {
+          "rank": 5,
+          "note_id": "10230644-DS-3",
+          "section": "Past Medical History",
+          "score": 0.8033,
+          "verdict": "not_relevant",
+          "reason": "dois infartos do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 6,
+          "note_id": "10112163-DS-14",
+          "section": "Past Medical History",
+          "score": 0.8028,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia não isquêmica do paciente, nenhum familiar"
+        },
+        {
+          "rank": 7,
+          "note_id": "10230644-DS-5",
+          "section": "Past Medical History",
+          "score": 0.8022,
+          "verdict": "not_relevant",
+          "reason": "dois infartos do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 8,
+          "note_id": "10141505-DS-20",
+          "section": "Brief Hospital Course",
+          "score": 0.8019,
+          "verdict": "not_relevant",
+          "reason": "infarto prévio do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 9,
+          "note_id": "10174935-DS-12",
+          "section": "Discharge Diagnosis",
+          "score": 0.7985,
+          "verdict": "not_relevant",
+          "reason": "infarto do próprio paciente, nenhum familiar"
+        },
+        {
+          "rank": 10,
+          "note_id": "10236309-DS-18",
+          "section": "Past Medical History",
+          "score": 0.7983,
+          "verdict": "not_relevant",
+          "reason": "miocardiopatia isquêmica do próprio paciente, nenhum familiar"
+        }
+      ],
+      "collapsed": [
+        {
+          "note_id": "10070614-DS-15",
+          "section": "Past Medical History",
+          "score": 0.8041
+        },
+        {
+          "note_id": "10230644-DS-4",
+          "section": "Past Medical History",
+          "score": 0.8022
+        }
+      ]
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "pacientes com história familiar de infarto do miocárdio",
+    "source": "off"
+  }
+}

@@ -1,0 +1,355 @@
+{
+  "title": "paciente que teve AVC",
+  "query": "paciente que teve AVC",
+  "language": "pt",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History quando a pergunta não fala de família, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "subject",
+  "query_rewrite": "on",
+  "search_query": {
+    "text": "Patient with history of cerebrovascular accident (stroke)",
+    "source": "rewrite"
+  },
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10236661-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.8154,
+          "verdict": "not_relevant",
+          "reason": "AVC só possível, não confirmado"
+        },
+        {
+          "rank": 2,
+          "note_id": "10130111-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8087,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10202580-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.8087,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10224486-DS-20",
+          "section": "Discharge Diagnosis",
+          "score": 0.8087,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10138540-DS-9",
+          "section": "Brief Hospital Course",
+          "score": 0.8068,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar embólico nesta internação"
+        },
+        {
+          "rank": 6,
+          "note_id": "10224486-DS-20",
+          "section": "History of Present Illness",
+          "score": 0.7962,
+          "verdict": "relevant",
+          "reason": "dois AVCs prévios do paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10165636-DS-17",
+          "section": "History of Present Illness",
+          "score": 0.7957,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico na infância com sequela"
+        },
+        {
+          "rank": 8,
+          "note_id": "10205923-DS-10",
+          "section": "History of Present Illness",
+          "score": 0.7922,
+          "verdict": "relevant",
+          "reason": "AVC hemisférico direito prévio do paciente"
+        },
+        {
+          "rank": 9,
+          "note_id": "10039990-DS-9",
+          "section": "Brief Hospital Course",
+          "score": 0.7917,
+          "verdict": "not_relevant",
+          "reason": "AIT sem infarto na imagem"
+        },
+        {
+          "rank": 10,
+          "note_id": "10031850-DS-14",
+          "section": "Social History",
+          "score": 0.7886,
+          "verdict": "not_relevant",
+          "reason": "nega AVC na família; nada sobre o paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10130111-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8367,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10029776-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8318,
+          "verdict": "relevant",
+          "reason": "AVC do próprio paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10242464-DS-20",
+          "section": "Past Medical History",
+          "score": 0.8273,
+          "verdict": "relevant",
+          "reason": "AVC prévio com sequela motora"
+        },
+        {
+          "rank": 4,
+          "note_id": "10056612-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8264,
+          "verdict": "relevant",
+          "reason": "AVC do próprio paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10202580-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.826,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10224486-DS-20",
+          "section": "Discharge Diagnosis",
+          "score": 0.8244,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10233942-DS-6",
+          "section": "History of Present Illness",
+          "score": 0.8239,
+          "verdict": "not_relevant",
+          "reason": "mielopatia cervical, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10202580-DS-17",
+          "section": "Brief Hospital Course",
+          "score": 0.8238,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar nesta internação e AVC de ACM prévio"
+        },
+        {
+          "rank": 9,
+          "note_id": "10202010-DS-7",
+          "section": "Discharge Instructions",
+          "score": 0.8232,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico agudo do paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10109015-DS-13",
+          "section": "Discharge Instructions",
+          "score": 0.8224,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico agudo do paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "on",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10130111-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8367,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10029776-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8318,
+          "verdict": "relevant",
+          "reason": "AVC do próprio paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10242464-DS-20",
+          "section": "Past Medical History",
+          "score": 0.8273,
+          "verdict": "relevant",
+          "reason": "AVC prévio com sequela motora"
+        },
+        {
+          "rank": 4,
+          "note_id": "10056612-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8264,
+          "verdict": "relevant",
+          "reason": "AVC do próprio paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10202580-DS-17",
+          "section": "Discharge Diagnosis",
+          "score": 0.826,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 6,
+          "note_id": "10224486-DS-20",
+          "section": "Discharge Diagnosis",
+          "score": 0.8244,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 7,
+          "note_id": "10233942-DS-6",
+          "section": "History of Present Illness",
+          "score": 0.8239,
+          "verdict": "not_relevant",
+          "reason": "mielopatia cervical, sem AVC"
+        },
+        {
+          "rank": 8,
+          "note_id": "10236661-DS-10",
+          "section": "Discharge Diagnosis",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "AVC só possível, não confirmado"
+        },
+        {
+          "rank": 9,
+          "note_id": "10103795-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8191,
+          "verdict": "relevant",
+          "reason": "AVC hemisférico direito prévio do paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10110363-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.819,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico do paciente"
+        }
+      ],
+      "collapsed": []
+    }
+  ]
+}

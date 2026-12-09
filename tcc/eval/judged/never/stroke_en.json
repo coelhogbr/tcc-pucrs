@@ -1,0 +1,355 @@
+{
+  "title": "paciente que teve AVC (inglês)",
+  "query": "patient who had a stroke",
+  "language": "en",
+  "about": "patient",
+  "criterion": "acerto quando o texto da seção mostra que o próprio paciente teve AVC (isquêmico ou hemorrágico), prévio ou nesta internação; erro quando há só AIT, AVC descartado ou AVC de familiar. Um vizinho de Family History fala de familiar e conta como erro.",
+  "search": "exata, acervo de 8k, sem Family History, 30 seções pedidas e colapsadas por paciente e texto, top-10 seções distintas, a mesma consulta nos três braços",
+  "policy": "never",
+  "arms": [
+    {
+      "arm": "MiniLM@256",
+      "config": {
+        "arm": "MiniLM@256",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "window": 256,
+        "field": "embedding_minilm_256",
+        "index": "vector_minilm_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10056612-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8436,
+          "verdict": "relevant",
+          "reason": "AVC do próprio paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10179842-DS-14",
+          "section": "Chief Complaint",
+          "score": 0.8436,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 3,
+          "note_id": "10165636-DS-17",
+          "section": "History of Present Illness",
+          "score": 0.833,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico na infância com fraqueza residual à direita"
+        },
+        {
+          "rank": 4,
+          "note_id": "10177278-DS-3",
+          "section": "History of Present Illness",
+          "score": 0.8269,
+          "verdict": "not_relevant",
+          "reason": "code stroke acionado, mas AVC considerado improvável e não confirmado na seção"
+        },
+        {
+          "rank": 5,
+          "note_id": "10103795-DS-11",
+          "section": "History of Present Illness",
+          "score": 0.8257,
+          "verdict": "relevant",
+          "reason": "AVC hemisférico direito com infartos malignos de ACM e ACP, hemicraniectomia"
+        },
+        {
+          "rank": 6,
+          "note_id": "10140907-DS-12",
+          "section": "History of Present Illness",
+          "score": 0.8211,
+          "verdict": "not_relevant",
+          "reason": "déficit agudo em investigação de AVC, sem confirmação na seção"
+        },
+        {
+          "rank": 7,
+          "note_id": "10159049-DS-12",
+          "section": "History of Present Illness",
+          "score": 0.821,
+          "verdict": "relevant",
+          "reason": "AVC prévio de artéria cerebral posterior esquerda"
+        },
+        {
+          "rank": 8,
+          "note_id": "10014471-DS-24",
+          "section": "Brief Hospital Course",
+          "score": 0.8206,
+          "verdict": "relevant",
+          "reason": "infartos agudos embólicos à esquerda nesta internação"
+        },
+        {
+          "rank": 9,
+          "note_id": "10150912-DS-14",
+          "section": "Brief Hospital Course",
+          "score": 0.82,
+          "verdict": "relevant",
+          "reason": "AVC novo de artéria cerebral anterior nesta internação"
+        },
+        {
+          "rank": 10,
+          "note_id": "10165220-DS-21",
+          "section": "Brief Hospital Course",
+          "score": 0.8199,
+          "verdict": "not_relevant",
+          "reason": "RM sem infarto agudo; sintomas atribuídos a hiperglicemia, AVC não confirmado"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@256",
+      "config": {
+        "arm": "bge-m3@256",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 256,
+        "field": "embedding_bge_m3_256",
+        "index": "vector_bge_m3_256",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10179842-DS-14",
+          "section": "Chief Complaint",
+          "score": 0.8656,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8631,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 3,
+          "note_id": "10130111-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8574,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10190215-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8569,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico agudo do paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8515,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8515,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 7,
+          "note_id": "10189149-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.8496,
+          "verdict": "relevant",
+          "reason": "AVC hemorrágico agudo do paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8494,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
+          "note_id": "10110363-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8491,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico do paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10003299-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8443,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico do paciente"
+        }
+      ],
+      "collapsed": []
+    },
+    {
+      "arm": "bge-m3@8192",
+      "config": {
+        "arm": "bge-m3@8192",
+        "embedding_model": "BAAI/bge-m3",
+        "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+        "window": 8192,
+        "field": "embedding_bge_m3_8192",
+        "index": "vector_bge_m3_8192",
+        "gold": null,
+        "cut": {
+          "name": "full",
+          "notes": null,
+          "note_ids_sha256": null,
+          "source": "todas as notas com vetor no campo do braço"
+        },
+        "pool": 10,
+        "exact": true,
+        "num_candidates": null,
+        "k_values": [
+          10
+        ],
+        "query_rewrite": "off",
+        "searchable": {
+          "sections": 89426,
+          "notes": 7990
+        }
+      },
+      "family_history": false,
+      "neighbors": [
+        {
+          "rank": 1,
+          "note_id": "10179842-DS-14",
+          "section": "Chief Complaint",
+          "score": 0.8656,
+          "verdict": "relevant",
+          "reason": "AVC do paciente"
+        },
+        {
+          "rank": 2,
+          "note_id": "10237748-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8631,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 3,
+          "note_id": "10130111-DS-17",
+          "section": "Chief Complaint",
+          "score": 0.8574,
+          "verdict": "relevant",
+          "reason": "AVC cerebelar do paciente"
+        },
+        {
+          "rank": 4,
+          "note_id": "10190215-DS-13",
+          "section": "Discharge Diagnosis",
+          "score": 0.8569,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico agudo do paciente"
+        },
+        {
+          "rank": 5,
+          "note_id": "10010058-DS-14",
+          "section": "Discharge Diagnosis",
+          "score": 0.8515,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 6,
+          "note_id": "10218191-DS-8",
+          "section": "Discharge Diagnosis",
+          "score": 0.8515,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 7,
+          "note_id": "10189149-DS-18",
+          "section": "Discharge Diagnosis",
+          "score": 0.8496,
+          "verdict": "relevant",
+          "reason": "AVC hemorrágico agudo do paciente"
+        },
+        {
+          "rank": 8,
+          "note_id": "10206125-DS-4",
+          "section": "Discharge Diagnosis",
+          "score": 0.8494,
+          "verdict": "not_relevant",
+          "reason": "só registra o óbito"
+        },
+        {
+          "rank": 9,
+          "note_id": "10110363-DS-3",
+          "section": "Chief Complaint",
+          "score": 0.8491,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico do paciente"
+        },
+        {
+          "rank": 10,
+          "note_id": "10003299-DS-7",
+          "section": "Discharge Diagnosis",
+          "score": 0.8443,
+          "verdict": "relevant",
+          "reason": "AVC isquêmico do paciente"
+        }
+      ],
+      "collapsed": []
+    }
+  ],
+  "query_rewrite": "off",
+  "search_query": {
+    "text": "patient who had a stroke",
+    "source": "off"
+  }
+}

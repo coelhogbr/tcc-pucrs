@@ -1,0 +1,402 @@
+{
+  "config": {
+    "arm": "bge-m3@256",
+    "embedding_model": "BAAI/bge-m3",
+    "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "window": 256,
+    "field": "embedding_bge_m3_256",
+    "index": "vector_bge_m3_256",
+    "gold": "eval/gold_set_pt_colloquial.json",
+    "cut": {
+      "name": "full",
+      "notes": null,
+      "note_ids_sha256": null,
+      "source": "todas as notas com vetor no campo do braço"
+    },
+    "pool": 50,
+    "exact": true,
+    "num_candidates": null,
+    "k_values": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "query_rewrite": "on",
+    "searchable": {
+      "sections": 89426,
+      "notes": 7990
+    },
+    "rewrite": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5",
+      "search_queries": "eval/ab/rewrite/search_queries/gold_sets.json",
+      "rewritten_now": 0,
+      "median_ms": null,
+      "max_ms": null,
+      "fallbacks": 0
+    }
+  },
+  "reproduction": null,
+  "aggregate": {
+    "n_queries": 12,
+    "mean_recall_at_k": {
+      "1": 0.3333333333333333,
+      "3": 0.3333333333333333,
+      "5": 0.5,
+      "10": 0.6666666666666666
+    },
+    "mrr": 0.3956349206349206,
+    "elapsed_s": 6.2
+  },
+  "per_query": [
+    {
+      "id": "q01",
+      "query": "pessoa com hemofilia que levou um tombo e ficou com sangue acumulado no músculo do lado direito da cintura",
+      "search_query": "Patient with hemophilia presenting with right iliopsoas hematoma following fall",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000248-DS-10"
+      ],
+      "first_relevant_rank": 8,
+      "reciprocal_rank": 0.125,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10203974-DS-17",
+        "10094629-DS-15",
+        "10148710-DS-25",
+        "10165902-DS-19",
+        "10090148-DS-12",
+        "10078805-DS-22",
+        "10123940-DS-19",
+        "10000248-DS-10",
+        "10038852-DS-29",
+        "10154074-DS-8"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "a ferida da cirurgia na cabeça abriu e deixou o metal aparecendo, tiveram que tirar o metal e fazer enxerto de pele",
+      "search_query": "Craniotomy wound dehiscence with hardware exposure, requiring hardware removal and skin grafting",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001186-DS-9"
+      ],
+      "first_relevant_rank": 4,
+      "reciprocal_rank": 0.25,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001186-DS-8",
+        "10148145-DS-7",
+        "10255799-DS-21",
+        "10001186-DS-9",
+        "10148145-DS-6",
+        "10197435-DS-3",
+        "10105747-DS-7",
+        "10105515-DS-14",
+        "10105747-DS-5",
+        "10010440-DS-6"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "infecção no sangue e bolsa de pus na barriga depois da operação de câncer de bexiga",
+      "search_query": "Postoperative sepsis with intra-abdominal abscess following cystectomy for bladder cancer",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001401-DS-18"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10203163-DS-3",
+        "10224048-DS-9",
+        "10094132-DS-18",
+        "10154376-DS-15",
+        "10224048-DS-10",
+        "10169662-DS-10",
+        "10001401-DS-22",
+        "10122182-DS-17",
+        "10025425-DS-4",
+        "10155766-DS-11"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "fala enrolada que passou sozinha e não era derrame, com vitamina B12 baixa",
+      "search_query": "Transient slurred speech, not stroke, with low vitamin B12",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001667-DS-10"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001667-DS-10",
+        "10155841-DS-16",
+        "10094629-DS-14",
+        "10253146-DS-10",
+        "10031358-DS-9",
+        "10017041-DS-8",
+        "10239721-DS-11",
+        "10250304-DS-6",
+        "10213338-DS-39",
+        "10029776-DS-4"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "diabético que usa insulina, com uma ferida no pé que não sara, e que teve uma crise de açúcar alto no sangue",
+      "search_query": "Insulin-dependent diabetic patient with non-healing foot ulcer and hyperglycemic crisis",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002013-DS-12"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10007462-DS-11",
+        "10039138-DS-13",
+        "10121316-DS-10",
+        "10031358-DS-7",
+        "10235387-DS-13",
+        "10013097-DS-6",
+        "10136921-DS-12",
+        "10136921-DS-6",
+        "10040025-DS-28",
+        "10232836-DS-17"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "ataque cardíaco em alguém que talvez tenha câncer de pulmão",
+      "search_query": "Myocardial infarction in patient with suspected lung cancer",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002155-DS-8"
+      ],
+      "first_relevant_rank": 21,
+      "reciprocal_rank": 0.0476,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10104335-DS-5",
+        "10003299-DS-6",
+        "10164277-DS-18",
+        "10168921-DS-23",
+        "10138762-DS-9",
+        "10122772-DS-14",
+        "10013049-DS-17",
+        "10017531-DS-18",
+        "10204648-DS-4",
+        "10250159-DS-7"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "câncer de estômago já espalhado, em fase 4, e o canal da urina estreitado",
+      "search_query": "Stage IV metastatic gastric cancer with urethral stricture",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001919-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10001919-DS-20",
+        "10191482-DS-21",
+        "10036821-DS-6",
+        "10250672-DS-22",
+        "10105017-DS-19",
+        "10067195-DS-12",
+        "10116310-DS-17",
+        "10150279-DS-10",
+        "10084586-DS-22",
+        "10021493-DS-18"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "diarreia por bactéria no intestino que virou infecção generalizada, e água no pulmão que precisou de um dreno",
+      "search_query": "Sepsis secondary to bacterial enteritis with pleural effusion requiring chest tube drainage",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002428-DS-16"
+      ],
+      "first_relevant_rank": 5,
+      "reciprocal_rank": 0.2,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10214395-DS-12",
+        "10208468-DS-3",
+        "10038332-DS-21",
+        "10186925-DS-22",
+        "10002428-DS-16",
+        "10252177-DS-3",
+        "10192748-DS-25",
+        "10014610-DS-37",
+        "10169328-DS-21",
+        "10160202-DS-7"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "coágulo no pulmão junto com uma veia inflamada na perna",
+      "search_query": "Pulmonary embolism with deep vein thrombosis",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10002221-DS-8"
+      ],
+      "first_relevant_rank": null,
+      "reciprocal_rank": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "ranked_notes_top10": [
+        "10253119-DS-16",
+        "10226756-DS-15",
+        "10176087-DS-11",
+        "10196241-DS-8",
+        "10199399-DS-16",
+        "10108132-DS-19",
+        "10074858-DS-16",
+        "10123103-DS-2",
+        "10232455-DS-21",
+        "10184057-DS-2"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "dificuldade para engolir e sensação de algo entalado na garganta por causa do refluxo",
+      "search_query": "Dysphagia and globus sensation secondary to gastroesophageal reflux disease (GERD)",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000117-DS-21"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10000117-DS-21",
+        "10105430-DS-17",
+        "10128988-DS-13",
+        "10128988-DS-14",
+        "10021938-DS-20",
+        "10207476-DS-28",
+        "10218466-DS-4",
+        "10021927-DS-24",
+        "10151713-DS-13",
+        "10132628-DS-21"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "fraqueza e enjoo por causa de um câncer espalhado que ninguém sabe onde começou",
+      "search_query": "Weakness and nausea due to metastatic cancer of unknown primary origin",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10000935-DS-20"
+      ],
+      "first_relevant_rank": 1,
+      "reciprocal_rank": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10000935-DS-20",
+        "10000935-DS-21",
+        "10237339-DS-13",
+        "10070594-DS-16",
+        "10167765-DS-18",
+        "10206536-DS-10",
+        "10046592-DS-5",
+        "10000935-DS-19",
+        "10236108-DS-6",
+        "10134367-DS-15"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "diverticulite que sempre volta, com o corte da cirurgia infeccionado e febre depois da operação",
+      "search_query": "Recurrent diverticulitis with postoperative surgical site infection and fever",
+      "search_query_source": "rewrite",
+      "relevant": [
+        "10001338-DS-6"
+      ],
+      "first_relevant_rank": 8,
+      "reciprocal_rank": 0.125,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0,
+        "10": 1.0
+      },
+      "ranked_notes_top10": [
+        "10067821-DS-3",
+        "10175944-DS-7",
+        "10062498-DS-15",
+        "10082560-DS-18",
+        "10045874-DS-19",
+        "10053000-DS-6",
+        "10026011-DS-4",
+        "10001338-DS-6",
+        "10148710-DS-28",
+        "10230644-DS-5"
+      ]
+    }
+  ]
+}
